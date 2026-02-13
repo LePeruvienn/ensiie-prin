@@ -1,0 +1,93 @@
+#ifndef PARTICULES_H
+#define PARTICULES_H
+
+/**
+* \file particules.h
+* 
+* Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
+*/
+
+/**
+* \brief Type représentant une particule
+*/
+typedef struct particule particule;
+
+/** 
+* \brief Fonction qui prend en entrée quatre floats \a x, \a y, \a vx, \a vy,
+* qui alloue la mémoire pour une particule positionnée en ( \a x, \a y)
+* et dont la vitesse est le vecteur ( \a vx, \a vy).
+* \attention Si la vitesse n'est pas unitaire, le vecteur est normalisé
+* \param x : Abscisse de la particule
+* \param y : Ordonnée de la particule
+* \param vx : Vitesse horizontale de la particule
+* \param vy : Vitesse verticale de la particule
+*/
+void create_particule(float x, float y, float vx, float vy);
+
+/** 
+* \brief Fonction qui prend en entrée une particule \a p, libère la mémoire allouée 
+* pour la créer et ne renvoie rien.
+* \param p : Particule à libérer
+*/
+void free_particule(particule p);
+
+/** 
+* \brief Fonction qui retourne l'abscisse de la particule \a p
+* \param p : Particule dont on veut l'abscisse
+* \return Abscisse de la particule
+*/
+float get_x(particule p);
+
+/** 
+* \brief Fonction qui retourne l'ordonnée de la particule \a p
+* \param p : Particule dont on veut l'ordonnée
+* \return Ordonnée de la particule
+*/
+float get_y(particule p);
+
+/** 
+* \brief Fonction qui retourne la vitesse horizontale de la particule \a p
+* \param p : Particule dont on veut la vitesse horizontale
+* \return Vitesse horizontale de la particule
+*/
+float get_vx(particule p);
+
+/** 
+* \brief Fonction qui retourne la vitesse verticale de la particule \a p
+* \param p : Particule dont on veut la vitesse verticale
+* \return Vitesse verticale de la particule
+*/
+float get_vy(particule p);
+
+/** 
+* \brief Fonction qui place la particule \a p en position ( \a x, \a y )
+* \param p : Particule qu'on veut placer
+*/
+void set_position(particule p, float x, float y);
+
+/** 
+* \brief Fonction qui remplace la vitesse de la particule \a p par ( \a vx, \a vy )
+* \param p : Particule dont on veut modifier la vitesse
+* \attention Si la vitesse n'est pas unitaire, le vecteur est normalisé
+*/
+void set_speed(particule p, float x, float y);
+
+/** 
+* \brief Fonction qui prend en entrée une particule \a p
+* et un float \a dt et qui modifie la position de la particule 
+* comme si elle se déplaçait en ligne droite pendant \a dt secondes.
+* \param p : Particule qu'on veut déplacer
+* \param dt : Temps du déplacement en secondes
+*/
+void move(particule p, float dt);
+
+/** 
+* \brief Fonction qui prend en entrée deux particules et 
+* renvoie la distance euclidienne entre leurs positions.
+* \param p1 : Particule 1
+* \param p2 : Particule 2
+* \return Distance euclidienne entre les positions des particules
+*/
+float distanceve(particule p1, particule p2);
+
+#endif // PARTICULES_H
