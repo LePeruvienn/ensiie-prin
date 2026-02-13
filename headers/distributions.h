@@ -27,8 +27,6 @@
 
  * \return Un float aléatoire dans l’intervalle [a, b]. 
  */
-
-
 float uniform(float a, float b);
 
 
@@ -42,10 +40,8 @@ float uniform(float a, float b);
  * \param mu Moyenne de la loi normale.
  * \param sigma Écart-type de la loi normale.
 
- * \return Un float aléatoire suivant N(mu, sigma). 
- 
+ * \return Un float aléatoire suivant N(mu, sigma).  
  */
-
 float normal(float mu, float sigma);
 
 
@@ -61,7 +57,6 @@ float normal(float mu, float sigma);
  * \return Float aléatoire \a c suivant une loi exponentielle de paramètre k.
  * \pre k > 0
  */
-
 float exponential(float k);
 
 
@@ -82,8 +77,7 @@ float exponential(float k);
  * \pre La somme des p[i] vaut 1
  * \pre Tous les p[i] sont positifs
  */
-
- float discrete(int n, float t[], float p[]);
+float discrete(int n, float t[], float p[]);
 
 
 
