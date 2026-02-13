@@ -1,6 +1,30 @@
 #ifndef ENVIRONNEMENT_H
 #define ENVIRONNEMENT_H
 
+/**
+ * \file environnement
+ * propose des fonctions qui permettront de gérer
+ * l'ensemble des particules, leurs déplacements, 
+ * leurs intéractions et les intérations entre les
+ * particules et les bords.
+ * Il contient 8 fonction et un type env :
+ * 
+ * − le type env représente un environnement de particules
+ * − create_environnement(n, w, h, r);
+ * − free_environnement(env);
+ * − get_n(env);
+ * − get_particule(env);
+ * − get_w(env);
+ * − get_h(env);
+ * − get_dt(env);
+ * − get_r(env);
+ * − move_particules(env);
+ * 
+ */
+
+/** 
+ * \brief type qui représente un environnement de particules
+ */
 typedef struct env env;
 
 /** 
