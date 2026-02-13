@@ -5,6 +5,7 @@
 
 .git
 obj/
+bin/
 
 compile_commands.json
 main
