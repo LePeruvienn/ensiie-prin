@@ -1,7 +1,7 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
-#include "particule.h"
+#include "particules.h"
 #include "environnement.h"
 
 /**
@@ -11,7 +11,15 @@
  * en texte dans la console ou en image/gif.
  * Seules les fonctions déclarées dans ce fichier sont autorisées à afficher des informations en sortie standard 
  * et a utiliser l'entree standard.
- */
+ * Il contient 7 fonctions:
+ * - print_particule(particule p) qui affiche les informations d'une particule
+ * - print_environnement(env env) qui affiche les informations d'un environnement
+ * - print_message(char * msg) qui affiche un message
+ * - get_int() qui retourne un entier de l'entree standard
+ * - get_float() qui retourne un float de l'entree standard
+ * - snapshot(env env, char * path, int wp, int hp)
+ * - animate(env env, char * path, int wp, int hp, int t)
+ * /
 
 /**
  * \brief Affiche les informations de la particule \a p sur la sortie standard.
@@ -25,7 +33,7 @@ void print_particule(particule p);
  * 
  * \param env Un environnement
  */
-void print_environnement(environnement env);
+void print_environnement(env env);
 
 /**
  * \brief Affiche la chaine de caractere \a msg sur la sortie standard.
@@ -56,7 +64,7 @@ int get_float();
  * \param wp Un entier representant la largeur de l'image 
  * \param hp Un entier representant la hauteur de l'image
  */
-void snapshot(environnement env, char * path, int wp, int hp);
+void snapshot(env env, char * path, int wp, int hp);
 
 /**
  * \brief Ecrit dans le dossier \a path, \a t fichiers pbm de taille \a wp x \a hp
@@ -68,7 +76,7 @@ void snapshot(environnement env, char * path, int wp, int hp);
  * \param hp Un entier representant la hauteur des images
  * \param t Un entier representant le nombre d'iteration
  */
-void animate(environnement env, char * path, int wp, int hp, int t);
+void animate(env env, char * path, int wp, int hp, int t);
 
 
 #endif // INTERFACE_H
