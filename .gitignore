@@ -1,0 +1,10 @@
+.vs-code
+.vscode
+.vs
+.cache
+
+.git
+obj/
+
+compile_commands.json
+main

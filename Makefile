@@ -1,0 +1,31 @@
+DEB = 1
+
+HEADDIR = headers
+SRCDIR = src
+OBJDIR = obj
+BINDIR = bin
+BIN = $(BINDIR)/main
+
+CC = gcc
+CFLAGS = -g -Wall -Werror -std=c99 -I$(HEADDIR)
+
+SRCS := $(wildcard $(SRCDIR)/*.c)
+OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
+
+ifeq ($(DEBUG),1)
+	CFLAGS += -g -O0
+endif
+
+all: $(BIN)
+
+$(BIN): $(OBJS)
+	$(CC) $(OBJS) -o $@
+
+$(OBJDIR)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -rf $(OBJDIR) $(BIN)
+
+.PHONY: all clean
