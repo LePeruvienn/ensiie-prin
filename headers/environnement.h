@@ -1,0 +1,85 @@
+#ifndef environnement
+#define environnement
+
+typedef struct env env;
+
+/** 
+ * \brief alloue la mémoire pour un environnement avec n particules, 
+ * dont la durée des itérations de déplacement est dt
+ * Les particules sont toutes placées au centre de l'environnement 
+ * avec une vitesse qui les envoie vers la droite.
+ * 
+ * \param n nombre de particules
+ * \param w longeur de l'environnement
+ * \param h hauteur de l'environnement
+ * \param r rayon d'interaction entre les particules
+ * \return env environnement crée
+ */
+env create_environnement(int n, float w, float h, float r);
+
+/** 
+ * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer
+ * 
+ * \param env environement 
+ * \return void
+ */
+void free_environnement(env env);
+
+/** 
+ * \brief renvoie un entier égal au nombre de particules dans l'environnement. 
+ * 
+ * \param env environement 
+ * \return nombre de particules 
+ */
+int get_n(env env);
+
+/** 
+ * \brief renvoie la i-ieme particule de environnement.
+ * 
+ * \param env environnement
+ * \param i i-ieme particule 
+ * \return particule 
+ */
+particule get_particule(env env, int i);
+
+/** 
+ * \brief renvoie un float égal à la largeur de l'environnement
+ * 
+ * \param env environement 
+ * \return largeur de l'environnement 
+ */
+float get_w(env env);
+
+/** 
+ * \brief renvoie un float égal à la hauteur de l'environnement
+ * 
+ * \param env environement 
+ * \return hauteur de l'environnement 
+ */
+float get_h(env env);
+
+/** 
+ * \brief renvoie un float égal à la durée des itérations de déplacement des particules.
+ * 
+ * \param env environement 
+ * \return float 
+ */
+float get_dt(env env);
+
+/** 
+ * \brief renvoie un float égal au rayon d'intéraction des particules. 
+ * 
+ * \param env environement 
+ * \return float 
+ */
+float get_r(env env); 
+
+/** 
+ * \brief effectue une itération de déplacement sur l'environement.
+ * 
+ * \param env environement 
+ * \return void 
+ */
+void move_particules(env env); 
+
+#endif
