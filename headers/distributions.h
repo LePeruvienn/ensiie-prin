@@ -25,7 +25,8 @@
  * @param a Borne inférieure.
  * @param b Borne supérieure.
 
- * @return Un float aléatoire dans l’intervalle [a, b]. */
+ * @return Un float aléatoire dans l’intervalle [a, b]. 
+ */
 
 
 float uniform(float a, float b);
@@ -73,15 +74,16 @@ float exponential(float k);
  * @attention La somme des éléments de p doit être égale à 1. Tout élément du tableau de p se doit d'être positif
  *
  * @param n Taille des tableaux (n >= 1).
- * @param t Tableau des valeurs possibles.
- * @param p Tableau des probabilités associées.
+ * @param t Tableau des valeurs possibles de taille n.
+ * @param p Tableau des probabilités associées de taille n.
  * @return Une valeur t[i] choisie selon la distribution p.
 
  * @pre n >= 1
  * @pre La somme des p[i] vaut 1
  * @pre Tous les p[i] sont positifs
  */
- float discrete(int n, float t[n], float p[n]);
+ 
+ float discrete(int n, float t[], float p[]);
 
 
 
