@@ -1,0 +1,74 @@
+#ifndef INTERFACE_H
+#define INTERFACE_H
+
+#include "particule.h"
+#include "environnement.h"
+
+/**
+ * \file interface.h
+ * 
+ * Ce fichier decrit un ensemble de fonctions qui s'occupe de l'affichage des differentes informations, 
+ * en texte dans la console ou en image/gif.
+ * Seules les fonctions déclarées dans ce fichier sont autorisées à afficher des informations en sortie standard 
+ * et a utiliser l'entree standard.
+ */
+
+/**
+ * \brief Affiche les informations de la particule \a p sur la sortie standard.
+ * 
+ * \param p Une particule
+ */
+void print_particule(particule p);
+
+/**
+ * \brief Affiche les informations de l'environnement \a env et de ses particules sur la sortie standard.
+ * 
+ * \param env Un environnement
+ */
+void print_environnement(environnement env);
+
+/**
+ * \brief Affiche la chaine de caractere \a msg sur la sortie standard.
+ * 
+ * \param msg Une chaine de caractere
+ */
+void print_message(char * msg);
+
+/**
+ * \brief Renvoie un entier provenant de l'entrée standard. 
+ * 
+ * \return Un entier provenant de l'entrée standard
+ */
+int get_int();
+
+/**
+ * \brief Renvoie un float provenant de l'entrée standard. 
+ * 
+ * \return Un float provenant de l'entrée standard
+ */
+int get_float();
+
+/**
+ * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp représentant l'environnement \a env. 
+ * 
+ * \param env Un environnement
+ * \param path Le chemin relatif ou absolu valide d'une image de type bpm
+ * \param wp Un entier representant la largeur de l'image 
+ * \param hp Un entier representant la hauteur de l'image
+ */
+void snapshot(environnement env, char * path, int wp, int hp);
+
+/**
+ * \brief Ecrit dans le dossier \a path, \a t fichiers pbm de taille \a wp x \a hp
+ * représentant l'environnement \a env pendant \a t itérations de déplacement.
+ * \details L'image correspondant à l'itération i aura pour nom \a env-i.pbm  
+ * \param env Un environnement
+ * \param path Le chemin relatif ou absolu valide d'un dossier existant pour y stocker les images pbm
+ * \param wp Un entier representant la largeur des images 
+ * \param hp Un entier representant la hauteur des images
+ * \param t Un entier representant le nombre d'iteration
+ */
+void animate(environnement env, char * path, int wp, int hp, int t);
+
+
+#endif // INTERFACE_H
