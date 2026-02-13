@@ -1,5 +1,5 @@
-#ifndef environnement
-#define environnement
+#ifndef ENVIRONNEMENT_H
+#define ENVIRONNEMENT_H
 
 typedef struct env env;
 
