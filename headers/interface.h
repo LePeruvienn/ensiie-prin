@@ -19,7 +19,7 @@
  * - get_float() qui retourne un float de l'entree standard
  * - snapshot(env env, char * path, int wp, int hp)
  * - animate(env env, char * path, int wp, int hp, int t)
- * /
+ */
 
 /**
  * \brief Affiche les informations de la particule \a p sur la sortie standard.
@@ -54,7 +54,7 @@ int get_int();
  * 
  * \return Un float provenant de l'entrée standard
  */
-int get_float();
+float get_float_int();
 
 /**
  * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp représentant l'environnement \a env. 
