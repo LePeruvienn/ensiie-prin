@@ -16,7 +16,7 @@
  * - print_environnement(env env) qui affiche les informations d'un environnement
  * - print_message(char * msg) qui affiche un message
  * - get_int() qui retourne un entier de l'entree standard
- * - get_float() qui retourne un float de l'entree standard
+ * - get_float_int() qui retourne un float de l'entree standard
  * - snapshot(env env, char * path, int wp, int hp)
  * - animate(env env, char * path, int wp, int hp, int t)
  */
