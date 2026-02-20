@@ -11,9 +11,9 @@
  * l'ensemble des particules, leurs déplacements, 
  * leurs intéractions et les intérations entre les
  * particules et les bords.
- * Il contient 8 fonction et un type env :
+ *  Il contient 8 fonction et un type env :
  * 
- *  - le type env représente un environnement de particules
+ *  - env type représente un environnement de particules
  *  - create_environment(int n, float w, float h, float r);
  *  - free_environment(env environment);
  *  - get_n(env environment);
@@ -29,7 +29,7 @@
 /** 
  * \brief type qui représente un environnement de particules
  */
-typedef struct env_s *env;
+typedef struct env_s* env;
 
 /** 
  * \brief alloue la mémoire pour un environnement avec n particules, 
