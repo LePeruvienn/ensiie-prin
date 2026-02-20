@@ -5,6 +5,19 @@
 * \file particule.h
 * 
 * \brief Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
+Il contient 10 fonction et un type particule :
+ * 
+ *  - le type particule représente les particules
+ *  - create_particule(float x, float y, float vx, float vy);
+ *  - free_particule(particule p);
+ *  - get_x(particule p);
+ *  - get_y(particule p);
+ *  - get_vx(particule p);
+ *  - get_vy(particule p);
+ *  - set_position(particule p, float x, float y);
+ *  - set_speed(particule p, float x, float y);
+ *  - move(particule p, float dt);
+ *  - distanceve(particule p1, particule p2);
 */
 
 /**
