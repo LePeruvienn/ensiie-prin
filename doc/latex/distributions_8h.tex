@@ -1,0 +1,144 @@
+\doxysection{headers/\+distributions.h File Reference}
+\hypertarget{distributions_8h}{}\label{distributions_8h}\index{headers/distributions.h@{headers/distributions.h}}
+
+
+Ensemble de fonctions de générations de nombres aléatoires.  
+
+
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+float \doxymbox{\hyperlink{distributions_8h_a9c06f9da82e1c14605c2e40a360670ab}{uniform}} (float a, float b)
+\begin{DoxyCompactList}\small\item\em Génère un float aléatoire {\itshape c} compris entre les paramètres {\itshape a} et {\itshape b}. \end{DoxyCompactList}\item 
+float \doxymbox{\hyperlink{distributions_8h_a7bc2a490a3d675da247275cb349a890c}{normal}} (float mu, float sigma)
+\begin{DoxyCompactList}\small\item\em Génère un float aléatoire {\itshape c} tout en suivant un loi Normal N de paramètres {\itshape mu} et {\itshape sigma}. \end{DoxyCompactList}\item 
+float \doxymbox{\hyperlink{distributions_8h_a3afd12bfedc8b675ce020a4972e7f5c3}{exponential}} (float k)
+\begin{DoxyCompactList}\small\item\em Génère un float aléatoire {\itshape c} tout en suivant un loi exponentielle de paramètre {\itshape k}. \end{DoxyCompactList}\item 
+float \doxymbox{\hyperlink{distributions_8h_aa9f7df5955d22073547eb22901a5a4d1}{discrete}} (int n, float t\+[$\,$]\+, float p\+[$\,$]\+)
+\begin{DoxyCompactList}\small\item\em Génère un float aléatoire {\itshape c} tout en suivant une loi de probabilité discrète. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Ensemble de fonctions de générations de nombres aléatoires. 
+
+Ce fichier décrit un ensemble de fonctions de générations aléatoires de nombres. Il contient 4 fonctions :\+
+\begin{DoxyItemize}
+\item \doxylink{distributions_8h_a9c06f9da82e1c14605c2e40a360670ab}{uniform(float a, float b)} permet de générer un float aléatoire compris entre a et b
+\item \doxylink{distributions_8h_a7bc2a490a3d675da247275cb349a890c}{normal(float mu, float sigma)} permet de générer un float aléatoire qui suit une loi Normal N de paramètres (mu,sigma)
+\item \doxylink{distributions_8h_a3afd12bfedc8b675ce020a4972e7f5c3}{exponential(float k)} permet de générer un float aléatoire qui suit une loi exponentielle de paramètre K
+\item discrete(int n \texorpdfstring{$>$}{>}=1, float t\+[n]\+, float p\+[n]\+) permet de générer un float aléatoire dans t\+[i]\+ tout avec une probabilité p\+[i]\+ 
+\end{DoxyItemize}
+
+\label{doc-func-members}
+\Hypertarget{distributions_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{distributions_8h_aa9f7df5955d22073547eb22901a5a4d1}\index{distributions.h@{distributions.h}!discrete@{discrete}}
+\index{discrete@{discrete}!distributions.h@{distributions.h}}
+\doxysubsubsection{\texorpdfstring{discrete()}{discrete()}}
+{\footnotesize\ttfamily \label{distributions_8h_aa9f7df5955d22073547eb22901a5a4d1} 
+float discrete (\begin{DoxyParamCaption}\item[{int}]{n}{, }\item[{float}]{t}{\+[$\,$]\+, }\item[{float}]{p}{\+[$\,$]\+}\end{DoxyParamCaption})}
+
+
+
+Génère un float aléatoire {\itshape c} tout en suivant une loi de probabilité discrète. 
+
+Retourne une valeur t\+[i]\+ avec une probabilité p\+[i]\+.
+
+\begin{DoxyAttention}{Attention}
+La somme des éléments de p doit être égale à 1. Tout élément du tableau de p se doit d\textquotesingle{}être positif
+\end{DoxyAttention}
+
+\begin{DoxyParams}{Parameters}
+{\em n} & Taille des tableaux (n \texorpdfstring{$>$}{>}= 1). \\
+\hline
+{\em t} & Tableau des valeurs possibles de taille n. \\
+\hline
+{\em p} & Tableau des probabilités associées de taille n. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Une valeur t\+[i]\+ choisie selon la distribution p.
+\end{DoxyReturn}
+\begin{DoxyPrecond}{Precondition}
+n \texorpdfstring{$>$}{>}= 1 
+
+La somme des p\+[i]\+ vaut 1 
+
+Tous les p\+[i]\+ sont positifs 
+\end{DoxyPrecond}
+\Hypertarget{distributions_8h_a3afd12bfedc8b675ce020a4972e7f5c3}\index{distributions.h@{distributions.h}!exponential@{exponential}}
+\index{exponential@{exponential}!distributions.h@{distributions.h}}
+\doxysubsubsection{\texorpdfstring{exponential()}{exponential()}}
+{\footnotesize\ttfamily \label{distributions_8h_a3afd12bfedc8b675ce020a4972e7f5c3} 
+float exponential (\begin{DoxyParamCaption}\item[{float}]{k}{}\end{DoxyParamCaption})}
+
+
+
+Génère un float aléatoire {\itshape c} tout en suivant un loi exponentielle de paramètre {\itshape k}. 
+
+Génère un float {\itshape c}, suivant une loi exponentielle k.
+
+\begin{DoxyAttention}{Attention}
+k doit être un float.
+\end{DoxyAttention}
+
+\begin{DoxyParams}{Parameters}
+{\em k} & Un float. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Float aléatoire {\itshape c} suivant une loi exponentielle de paramètre k. 
+\end{DoxyReturn}
+\begin{DoxyPrecond}{Precondition}
+k \texorpdfstring{$>$}{>} 0 
+\end{DoxyPrecond}
+\Hypertarget{distributions_8h_a7bc2a490a3d675da247275cb349a890c}\index{distributions.h@{distributions.h}!normal@{normal}}
+\index{normal@{normal}!distributions.h@{distributions.h}}
+\doxysubsubsection{\texorpdfstring{normal()}{normal()}}
+{\footnotesize\ttfamily \label{distributions_8h_a7bc2a490a3d675da247275cb349a890c} 
+float normal (\begin{DoxyParamCaption}\item[{float}]{mu}{, }\item[{float}]{sigma}{}\end{DoxyParamCaption})}
+
+
+
+Génère un float aléatoire {\itshape c} tout en suivant un loi Normal N de paramètres {\itshape mu} et {\itshape sigma}. 
+
+Génère un float {\itshape c}, suivant une loi Normal N.
+
+\begin{DoxyAttention}{Attention}
+mu et sigma doivent être des floats.
+\end{DoxyAttention}
+
+\begin{DoxyParams}{Parameters}
+{\em mu} & Moyenne de la loi normale. \\
+\hline
+{\em sigma} & Écart-\/type de la loi normale.\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Un float aléatoire suivant N(mu, sigma). 
+\end{DoxyReturn}
+\Hypertarget{distributions_8h_a9c06f9da82e1c14605c2e40a360670ab}\index{distributions.h@{distributions.h}!uniform@{uniform}}
+\index{uniform@{uniform}!distributions.h@{distributions.h}}
+\doxysubsubsection{\texorpdfstring{uniform()}{uniform()}}
+{\footnotesize\ttfamily \label{distributions_8h_a9c06f9da82e1c14605c2e40a360670ab} 
+float uniform (\begin{DoxyParamCaption}\item[{float}]{a}{, }\item[{float}]{b}{}\end{DoxyParamCaption})}
+
+
+
+Génère un float aléatoire {\itshape c} compris entre les paramètres {\itshape a} et {\itshape b}. 
+
+Génère un float {\itshape c}, générés uniforméméent entre a et b.
+
+\begin{DoxyAttention}{Attention}
+a et b doivent être des floats.
+\end{DoxyAttention}
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Borne inférieure. \\
+\hline
+{\em b} & Borne supérieure.\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Un float aléatoire dans l’intervalle \+[a, b]\+. 
+\end{DoxyReturn}

@@ -1,0 +1,154 @@
+\doxysection{headers/\+interface.h File Reference}
+\hypertarget{interface_8h}{}\label{interface_8h}\index{headers/interface.h@{headers/interface.h}}
+{\ttfamily \+\#include "{}particules.\+h"{}}\newline
+{\ttfamily \+\#include "{}environnement.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{interface_8h_a3ad78604e97245cddd00bb18d3a1d0f5}{print\+\_\+particule}} (\doxymbox{\hyperlink{particules_8h_a35e343fcc51bc13a589077036b95d598}{particule}} p)
+\begin{DoxyCompactList}\small\item\em Affiche les informations de la particule {\itshape p} sur la sortie standard. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{interface_8h_ab74cb3429cb3ea9e1e45efabca2b0b86}{print\+\_\+environnement}} (env env)
+\begin{DoxyCompactList}\small\item\em Affiche les informations de l\textquotesingle{}environnement {\itshape env} et de ses particules sur la sortie standard. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{interface_8h_a61b47dbb59074abb888d08882f15ba0d}{print\+\_\+message}} (char \texorpdfstring{$\ast$}{*}msg)
+\begin{DoxyCompactList}\small\item\em Affiche la chaine de caractere {\itshape msg} sur la sortie standard. \end{DoxyCompactList}\item 
+int \doxymbox{\hyperlink{interface_8h_a292781868f4c4b971b71dbf1122c507d}{get\+\_\+int}} ()
+\begin{DoxyCompactList}\small\item\em Renvoie un entier provenant de l\textquotesingle{}entrée standard. \end{DoxyCompactList}\item 
+float \doxymbox{\hyperlink{interface_8h_acea6f34e26f8525dc2d67292183bee34}{get\+\_\+float\+\_\+int}} ()
+\begin{DoxyCompactList}\small\item\em Renvoie un float provenant de l\textquotesingle{}entrée standard. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{interface_8h_a67addb996dbeb090dbf868e35a591362}{snapshot}} (env env, char \texorpdfstring{$\ast$}{*}path, int wp, int hp)
+\begin{DoxyCompactList}\small\item\em Ecrit dans le fichier {\itshape path} le contenu d\textquotesingle{}une image pbm de taille {\itshape wp} x {\itshape hp} représentant l\textquotesingle{}environnement {\itshape env}. \end{DoxyCompactList}\item 
+void \doxymbox{\hyperlink{interface_8h_a0f0717ea7e6186b6a21de7cc76f55f1c}{animate}} (env env, char \texorpdfstring{$\ast$}{*}path, int wp, int hp, int t)
+\begin{DoxyCompactList}\small\item\em Ecrit dans le dossier {\itshape path}, {\itshape t} fichiers pbm de taille {\itshape wp} x {\itshape hp} représentant l\textquotesingle{}environnement {\itshape env} pendant {\itshape t} itérations de déplacement. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Ce fichier decrit un ensemble de fonctions qui s\textquotesingle{}occupe de l\textquotesingle{}affichage des differentes informations, en texte dans la console ou en image/\+gif. Seules les fonctions déclarées dans ce fichier sont autorisées à afficher des informations en sortie standard et a utiliser l\textquotesingle{}entree standard. Il contient 7 fonctions:\+
+\begin{DoxyItemize}
+\item \doxylink{interface_8h_a3ad78604e97245cddd00bb18d3a1d0f5}{print\+\_\+particule(particule p)} qui affiche les informations d\textquotesingle{}une particule
+\item \doxylink{interface_8h_ab74cb3429cb3ea9e1e45efabca2b0b86}{print\+\_\+environnement(env env)} qui affiche les informations d\textquotesingle{}un environnement
+\item \doxylink{interface_8h_a61b47dbb59074abb888d08882f15ba0d}{print\+\_\+message(char \texorpdfstring{$\ast$}{*} msg)} qui affiche un message
+\item \doxylink{interface_8h_a292781868f4c4b971b71dbf1122c507d}{get\+\_\+int()} qui retourne un entier de l\textquotesingle{}entree standard
+\item \doxylink{interface_8h_acea6f34e26f8525dc2d67292183bee34}{get\+\_\+float\+\_\+int()} qui retourne un float de l\textquotesingle{}entree standard
+\item \doxylink{interface_8h_a67addb996dbeb090dbf868e35a591362}{snapshot(env env, char \texorpdfstring{$\ast$}{*} path, int wp, int hp)}
+\item \doxylink{interface_8h_a0f0717ea7e6186b6a21de7cc76f55f1c}{animate(env env, char \texorpdfstring{$\ast$}{*} path, int wp, int hp, int t)} 
+\end{DoxyItemize}
+
+\label{doc-func-members}
+\Hypertarget{interface_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{interface_8h_a0f0717ea7e6186b6a21de7cc76f55f1c}\index{interface.h@{interface.h}!animate@{animate}}
+\index{animate@{animate}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{animate()}{animate()}}
+{\footnotesize\ttfamily \label{interface_8h_a0f0717ea7e6186b6a21de7cc76f55f1c} 
+void animate (\begin{DoxyParamCaption}\item[{env}]{env}{, }\item[{char \texorpdfstring{$\ast$}{*}}]{path}{, }\item[{int}]{wp}{, }\item[{int}]{hp}{, }\item[{int}]{t}{}\end{DoxyParamCaption})}
+
+
+
+Ecrit dans le dossier {\itshape path}, {\itshape t} fichiers pbm de taille {\itshape wp} x {\itshape hp} représentant l\textquotesingle{}environnement {\itshape env} pendant {\itshape t} itérations de déplacement. 
+
+L\textquotesingle{}image correspondant à l\textquotesingle{}itération i aura pour nom {\itshape env-\/i.\+pbm} ~\newline
+ 
+\begin{DoxyParams}{Parameters}
+{\em env} & Un environnement \\
+\hline
+{\em path} & Le chemin relatif ou absolu valide d\textquotesingle{}un dossier existant pour y stocker les images pbm \\
+\hline
+{\em wp} & Un entier representant la largeur des images \\
+\hline
+{\em hp} & Un entier representant la hauteur des images \\
+\hline
+{\em t} & Un entier representant le nombre d\textquotesingle{}iteration \\
+\hline
+\end{DoxyParams}
+\Hypertarget{interface_8h_acea6f34e26f8525dc2d67292183bee34}\index{interface.h@{interface.h}!get\_float\_int@{get\_float\_int}}
+\index{get\_float\_int@{get\_float\_int}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{get\_float\_int()}{get\_float\_int()}}
+{\footnotesize\ttfamily \label{interface_8h_acea6f34e26f8525dc2d67292183bee34} 
+float get\+\_\+float\+\_\+int (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Renvoie un float provenant de l\textquotesingle{}entrée standard. 
+
+\begin{DoxyReturn}{Returns}
+Un float provenant de l\textquotesingle{}entrée standard 
+\end{DoxyReturn}
+\Hypertarget{interface_8h_a292781868f4c4b971b71dbf1122c507d}\index{interface.h@{interface.h}!get\_int@{get\_int}}
+\index{get\_int@{get\_int}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{get\_int()}{get\_int()}}
+{\footnotesize\ttfamily \label{interface_8h_a292781868f4c4b971b71dbf1122c507d} 
+int get\+\_\+int (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Renvoie un entier provenant de l\textquotesingle{}entrée standard. 
+
+\begin{DoxyReturn}{Returns}
+Un entier provenant de l\textquotesingle{}entrée standard 
+\end{DoxyReturn}
+\Hypertarget{interface_8h_ab74cb3429cb3ea9e1e45efabca2b0b86}\index{interface.h@{interface.h}!print\_environnement@{print\_environnement}}
+\index{print\_environnement@{print\_environnement}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{print\_environnement()}{print\_environnement()}}
+{\footnotesize\ttfamily \label{interface_8h_ab74cb3429cb3ea9e1e45efabca2b0b86} 
+void print\+\_\+environnement (\begin{DoxyParamCaption}\item[{env}]{env}{}\end{DoxyParamCaption})}
+
+
+
+Affiche les informations de l\textquotesingle{}environnement {\itshape env} et de ses particules sur la sortie standard. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em env} & Un environnement \\
+\hline
+\end{DoxyParams}
+\Hypertarget{interface_8h_a61b47dbb59074abb888d08882f15ba0d}\index{interface.h@{interface.h}!print\_message@{print\_message}}
+\index{print\_message@{print\_message}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{print\_message()}{print\_message()}}
+{\footnotesize\ttfamily \label{interface_8h_a61b47dbb59074abb888d08882f15ba0d} 
+void print\+\_\+message (\begin{DoxyParamCaption}\item[{char \texorpdfstring{$\ast$}{*}}]{msg}{}\end{DoxyParamCaption})}
+
+
+
+Affiche la chaine de caractere {\itshape msg} sur la sortie standard. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em msg} & Une chaine de caractere \\
+\hline
+\end{DoxyParams}
+\Hypertarget{interface_8h_a3ad78604e97245cddd00bb18d3a1d0f5}\index{interface.h@{interface.h}!print\_particule@{print\_particule}}
+\index{print\_particule@{print\_particule}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{print\_particule()}{print\_particule()}}
+{\footnotesize\ttfamily \label{interface_8h_a3ad78604e97245cddd00bb18d3a1d0f5} 
+void print\+\_\+particule (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{particules_8h_a35e343fcc51bc13a589077036b95d598}{particule}}}]{p}{}\end{DoxyParamCaption})}
+
+
+
+Affiche les informations de la particule {\itshape p} sur la sortie standard. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em p} & Une particule \\
+\hline
+\end{DoxyParams}
+\Hypertarget{interface_8h_a67addb996dbeb090dbf868e35a591362}\index{interface.h@{interface.h}!snapshot@{snapshot}}
+\index{snapshot@{snapshot}!interface.h@{interface.h}}
+\doxysubsubsection{\texorpdfstring{snapshot()}{snapshot()}}
+{\footnotesize\ttfamily \label{interface_8h_a67addb996dbeb090dbf868e35a591362} 
+void snapshot (\begin{DoxyParamCaption}\item[{env}]{env}{, }\item[{char \texorpdfstring{$\ast$}{*}}]{path}{, }\item[{int}]{wp}{, }\item[{int}]{hp}{}\end{DoxyParamCaption})}
+
+
+
+Ecrit dans le fichier {\itshape path} le contenu d\textquotesingle{}une image pbm de taille {\itshape wp} x {\itshape hp} représentant l\textquotesingle{}environnement {\itshape env}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em env} & Un environnement \\
+\hline
+{\em path} & Le chemin relatif ou absolu valide d\textquotesingle{}une image de type bpm \\
+\hline
+{\em wp} & Un entier representant la largeur de l\textquotesingle{}image \\
+\hline
+{\em hp} & Un entier representant la hauteur de l\textquotesingle{}image \\
+\hline
+\end{DoxyParams}
