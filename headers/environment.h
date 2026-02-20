@@ -15,7 +15,7 @@
  *  - create_environment(int n, float w, float h, float r);
  *  - free_environment(env environment);
  *  - get_n(env environment);
- *  - get_particule(env environment);
+ *  - get_particule(env environment, int i);
  *  - get_w(env environment);
  *  - get_h(env environment);
  *  - get_dt(env environment);
