@@ -1,5 +1,5 @@
-#ifndef PARTICULES_H
-#define PARTICULES_H
+#ifndef PARTICULE_H
+#define PARTICULE_H
 
 /**
 * \file particule.h
