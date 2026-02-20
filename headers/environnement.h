@@ -27,7 +27,7 @@
 /** 
  * \brief type qui représente un environnement de particules
  */
-typedef struct env env;
+typedef struct env_s *env;
 
 /** 
  * \brief alloue la mémoire pour un environnement avec n particules, 
