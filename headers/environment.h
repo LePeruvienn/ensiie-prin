@@ -11,16 +11,16 @@
  * particules et les bords.
  * Il contient 8 fonction et un type env :
  * 
- * − le type env représente un environnement de particules
- * − create_environment(n, w, h, r);
- * − free_environment(env);
- * − get_n(env);
- * − get_particule(env);
- * − get_w(env);
- * − get_h(env);
- * − get_dt(env);
- * − get_r(env);
- * − move_particules(env);
+ *  − le type env représente un environnement de particules
+ *  − create_environment(n, w, h, r);
+ *  − free_environment(env);
+ *  − get_n(env);
+ *  − get_particule(env);
+ *  − get_w(env);
+ *  − get_h(env);
+ *  − get_dt(env);
+ *  − get_r(env);
+ *  − move_particules(env);
  * 
  */
 
