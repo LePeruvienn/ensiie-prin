@@ -11,7 +11,7 @@
  *  - uniform(float a, float b) permet de générer un float aléatoire compris entre a et b
  *  - normal(float mu, float sigma) permet de générer un float aléatoire qui suit une loi Normal N de paramètres (mu,sigma)
  *  - exponential(float k) permet de générer un float aléatoire qui suit une loi exponentielle de paramètre K 
- *  - discrete(int  n >=1, float t[n], float p[n]) permet de générer un float aléatoire dans t[i] tout avec une probabilité p[i]
+ *  - discrete(int  , float t[], float p[]) permet de générer un float aléatoire dans t[i] tout avec une probabilité p[i]
  
  */
  
