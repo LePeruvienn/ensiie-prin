@@ -11,16 +11,16 @@
  * et a utiliser l'entree standard.
  * Il contient 7 fonctions:
  *  - print_particule(particule p) qui affiche les informations d'une particule
- *  - print_environnement(env env) qui affiche les informations d'un environnement
+ *  - print_environment(env env) qui affiche les informations d'un environnement
  *  - print_message(char * msg) qui affiche un message
  *  - get_int() qui retourne un entier de l'entree standard
- *  - get_float_int() qui retourne un float de l'entree standard
+ *  - get_float() qui retourne un float de l'entree standard
  *  - snapshot(env env, char * path, int wp, int hp)
  *  - animate(env env, char * path, int wp, int hp, int t)
  */
 
-#include "particules.h"
-#include "environnement.h"
+#include "particule.h"
+#include "environment.h"
 
 /**
  * \brief Affiche les informations de la particule \a p sur la sortie standard.
@@ -34,7 +34,7 @@ void print_particule(particule p);
  * 
  * \param env Un environnement
  */
-void print_environnement(env env);
+void print_environment(env env);
 
 /**
  * \brief Affiche la chaine de caractere \a msg sur la sortie standard.
@@ -55,7 +55,7 @@ int get_int();
  * 
  * \return Un float provenant de l'entrée standard
  */
-float get_float_int();
+float get_float();
 
 /**
  * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp représentant l'environnement \a env. 
