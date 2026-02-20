@@ -1,4 +1,4 @@
-DEB = 1
+DEBUG = 1
 
 HEADDIR = headers
 SRCDIR = src
@@ -13,12 +13,13 @@ SRCS := $(wildcard $(SRCDIR)/*.c)
 OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
 
 ifeq ($(DEBUG),1)
-	CFLAGS += -g -O0
+	CFLAGS += -g
 endif
 
 all: $(BIN)
 
 $(BIN): $(OBJS)
+	@mkdir -p $(BINDIR)
 	$(CC) $(OBJS) -o $@
 
 $(OBJDIR)/%.o: %.c

@@ -4,7 +4,7 @@
 /**
 * \file particules.h
 * 
-* Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
+* \brief Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
 */
 
 /**
