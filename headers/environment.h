@@ -12,15 +12,15 @@
  * Il contient 8 fonction et un type env :
  * 
  *  - le type env représente un environnement de particules
- *  - create_environment(n, w, h, r);
- *  - free_environment(env);
- *  - get_n(env);
- *  - get_particule(env);
- *  - get_w(env);
- *  - get_h(env);
- *  - get_dt(env);
- *  - get_r(env);
- *  - move_particules(env);
+ *  - create_environment(int n, float w, float h, float r);
+ *  - free_environment(env environment);
+ *  - get_n(env environment);
+ *  - get_particule(env environment);
+ *  - get_w(env environment);
+ *  - get_h(env environment);
+ *  - get_dt(env environment);
+ *  - get_r(env environment);
+ *  - move_particules(env environment);
  * 
  */
 
@@ -46,66 +46,66 @@ env create_environment(int n, float w, float h, float r);
 /** 
  * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer
  * 
- * \param env environement 
+ * \param environment environement 
  * \return void
  */
-void free_environment(env env);
+void free_environment(env environment);
 
 /** 
  * \brief renvoie un entier égal au nombre de particules dans l'environnement. 
  * 
- * \param env environement 
+ * \param environment environement 
  * \return nombre de particules 
  */
-int get_n(env env);
+int get_n(env environment);
 
 /** 
  * \brief renvoie la i-ieme particule de environnement.
  * 
- * \param env environnement
+ * \param environment environnement
  * \param i i-ieme particule 
  * \return particule 
  */
-particule get_particule(env env, int i);
+particule get_particule(env environment, int i);
 
 /** 
  * \brief renvoie un float égal à la largeur de l'environnement
  * 
- * \param env environement 
+ * \param environment environement 
  * \return largeur de l'environnement 
  */
-float get_w(env env);
+float get_w(env environment);
 
 /** 
  * \brief renvoie un float égal à la hauteur de l'environnement
  * 
- * \param env environement 
+ * \param environment environement 
  * \return hauteur de l'environnement 
  */
-float get_h(env env);
+float get_h(env environment);
 
 /** 
  * \brief renvoie un float égal à la durée des itérations de déplacement des particules.
  * 
- * \param env environement 
+ * \param environment environement 
  * \return float 
  */
-float get_dt(env env);
+float get_dt(env environment);
 
 /** 
  * \brief renvoie un float égal au rayon d'intéraction des particules. 
  * 
- * \param env environement 
+ * \param environment environement 
  * \return float 
  */
-float get_r(env env); 
+float get_r(env environment); 
 
 /** 
  * \brief effectue une itération de déplacement sur l'environement.
  * 
- * \param env environement 
+ * \param environment environement 
  * \return void 
  */
-void move_particules(env env); 
+void move_particules(env environment); 
 
 #endif
