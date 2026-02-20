@@ -1,6 +1,6 @@
-#include "tony.h"
+#include <stdio.h>
 
 int main()
 {
-    maxence();
+    printf("Hello World!\n");
 }
