@@ -2,7 +2,7 @@
 #define PARTICULES_H
 
 /**
-* \file particules.h
+* \file particule.h
 * 
 * \brief Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
 */
