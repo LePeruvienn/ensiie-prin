@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <distribution.h>
+#include <assert.h> 
 
 #define M_PI 3.14159265358979323846
 #define eps 1e-9
@@ -62,4 +63,5 @@ float discrete(int n, float t[], float p[]){
             return t[i];
         }
     }
+    exit(1);
 }
