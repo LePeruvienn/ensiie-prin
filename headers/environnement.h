@@ -1,9 +1,11 @@
 #ifndef ENVIRONNEMENT_H
 #define ENVIRONNEMENT_H
 
+#include "particules.h"
+
 /**
- * \file environnement
- * propose des fonctions qui permettront de gérer
+ * \file environnement.h
+ * \brief propose des fonctions qui permettront de gérer
  * l'ensemble des particules, leurs déplacements, 
  * leurs intéractions et les intérations entre les
  * particules et les bords.
