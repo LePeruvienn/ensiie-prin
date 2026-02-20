@@ -1,10 +1,10 @@
-#ifndef ENVIRONNEMENT_H
-#define ENVIRONNEMENT_H
+#ifndef ENVIRONMENT_H
+#define ENVIRONMENT_H
 
-#include "particules.h"
+#include "particule.h"
 
 /**
- * \file environnement.h
+ * \file environment.h
  * \brief propose des fonctions qui permettront de gérer
  * l'ensemble des particules, leurs déplacements, 
  * leurs intéractions et les intérations entre les
@@ -12,8 +12,8 @@
  * Il contient 8 fonction et un type env :
  * 
  * − le type env représente un environnement de particules
- * − create_environnement(n, w, h, r);
- * − free_environnement(env);
+ * − create_environment(n, w, h, r);
+ * − free_environment(env);
  * − get_n(env);
  * − get_particule(env);
  * − get_w(env);
@@ -41,7 +41,7 @@ typedef struct env_s *env;
  * \param r rayon d'interaction entre les particules
  * \return env environnement crée
  */
-env create_environnement(int n, float w, float h, float r);
+env create_environment(int n, float w, float h, float r);
 
 /** 
  * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer
@@ -49,7 +49,7 @@ env create_environnement(int n, float w, float h, float r);
  * \param env environement 
  * \return void
  */
-void free_environnement(env env);
+void free_environment(env env);
 
 /** 
  * \brief renvoie un entier égal au nombre de particules dans l'environnement. 
