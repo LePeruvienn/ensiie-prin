@@ -10,7 +10,7 @@
 /**
 * \brief Type représentant une particule
 */
-typedef struct particule particule;
+typedef struct particule_s* particule;
 
 /** 
 * \brief Fonction qui prend en entrée quatre floats \a x, \a y, \a vx, \a vy,
@@ -22,7 +22,7 @@ typedef struct particule particule;
 * \param vx Vitesse horizontale de la particule
 * \param vy Vitesse verticale de la particule
 */
-void create_particule(float x, float y, float vx, float vy);
+particule create_particule(float x, float y, float vx, float vy);
 
 /** 
 * \brief Fonction qui prend en entrée une particule \a p, libère la mémoire allouée 
