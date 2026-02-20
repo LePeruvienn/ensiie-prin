@@ -6,6 +6,7 @@
 .git
 obj/
 bin/
+doxygen/
 
 compile_commands.json
 main
