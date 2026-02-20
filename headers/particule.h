@@ -5,6 +5,7 @@
 * \file particule.h
 * 
 * \brief Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
+*
 * Il contient 10 fonction et un type particule :
 * 
 *  - le type particule représente les particules
