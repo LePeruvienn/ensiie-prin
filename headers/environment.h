@@ -5,7 +5,8 @@
 
 /**
  * \file environment.h
- * \brief propose des fonctions qui permettront de gérer
+ * \brief Ensemble de fonctions dédiées à la gestion de l’environnement.
+ * propose des fonctions qui permettront de gérer
  * l'ensemble des particules, leurs déplacements, 
  * leurs intéractions et les intérations entre les
  * particules et les bords.
