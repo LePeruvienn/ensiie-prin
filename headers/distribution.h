@@ -1,9 +1,9 @@
-#ifndef DISTRIBUTIONS_H
-#define DISTRIBUTIONS_H
+#ifndef DISTRIBUTION_H
+#define DISTRIBUTION_H
 
 
 /**
- * \file distributions.h
+ * \file distribution.h
  * \brief Ensemble de fonctions de générations de nombres aléatoires
  *
  * Ce fichier décrit un ensemble de fonctions de générations aléatoires de nombres.
@@ -81,4 +81,4 @@ float discrete(int n, float t[], float p[]);
 
 
 
-#endif // DISTRIBUTIONS_H
+#endif // DISTRIBUTION_H
