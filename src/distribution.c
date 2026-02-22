@@ -52,7 +52,7 @@ float discrete(int n, float t[], float p[]){
         }
     
     }
-    if (abs(total-1) > eps){ // Permet de voir si la somme des probas ~= 1 
+    if (fabs(total-1) > eps){ // Permet de voir si la somme des probas ~= 1 
         //fprintf(stderr, "Somme des probabilités différent à 1\n");
         exit(1);
     }
