@@ -41,9 +41,10 @@ typedef struct env_s* env;
  * \param w longeur de l'environnement
  * \param h hauteur de l'environnement
  * \param r rayon d'interaction entre les particules
+ * \param dt durée d'une iteration
  * \return env environnement crée
  */
-env create_environment(int n, float w, float h, float r);
+env create_environment(int n, float w, float h, float r, float dt);
 
 /** 
  * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer

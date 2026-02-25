@@ -11,7 +11,7 @@ struct env_s {
 	particule* particules;		// Tableau de pointeurs struct particules
 };
 
-env create_environment(int n, float w, float h, float r) {
+env create_environment(int n, float w, float h, float r, float dt) {
 	
 	env environment = malloc(sizeof(struct env_s));
 
@@ -19,6 +19,7 @@ env create_environment(int n, float w, float h, float r) {
 	environment->w = w;
 	environment->h = h;
 	environment->r = r;
+	environment->dt = dt;
 
 	// Malloc pour la list de particules
 	environment->particules = malloc(n * sizeof(particule));
