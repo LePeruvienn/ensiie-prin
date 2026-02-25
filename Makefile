@@ -8,6 +8,7 @@ BIN = $(BINDIR)/main
 
 CC = gcc
 CFLAGS = -g -Wall -Werror -std=c99 -I$(HEADDIR)
+ENDFLAGS = -lm
 
 SRCS := $(wildcard $(SRCDIR)/*.c)
 OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
@@ -20,7 +21,7 @@ all: $(BIN)
 
 $(BIN): $(OBJS)
 	@mkdir -p $(BINDIR)
-	$(CC) $(OBJS) -o $@
+	$(CC) $(OBJS) -o $@ $(ENDFLAGS)
 
 $(OBJDIR)/%.o: %.c
 	@mkdir -p $(dir $@)

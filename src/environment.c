@@ -11,7 +11,7 @@ struct env_s {
 	particule* particules;		// Tableau de pointeurs struct particules
 };
 
-env create_environnement(int n, float w, float h, float r) {
+env create_environment(int n, float w, float h, float r) {
 	
 	env environment = malloc(sizeof(struct env_s));
 
@@ -35,7 +35,7 @@ env create_environnement(int n, float w, float h, float r) {
 	return environment;
 }
 
-void free_environnement(env environment) {
+void free_environment(env environment) {
 	
 	// Libérer les particules
 	for (int i = 0; i < environment->n; i++) {

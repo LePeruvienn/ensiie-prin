@@ -58,8 +58,10 @@ void snapshot(env env, char * path, int wp, int hp){
 		int x = (int)((get_x(p) / w_env) * (wp - 1));	// normalisation des coordonnees (car dim env != dim img)
 		int y = (int)((get_y(p) / h_env) * (hp - 1));	
 
-		if (x < 0) x = 0; if (x >= wp) x = wp - 1;		// securite supplementaire si arrondi bizarre des floats
-		if (y < 0) y = 0; if (y >= hp) y = hp - 1;
+		if (x < 0) x = 0;
+        if (x >= wp) x = wp - 1;		// securite supplementaire si arrondi bizarre des floats
+		if (y < 0) y = 0;
+        if (y >= hp) y = hp - 1;
 
 		tab[y][x] = 1;        // inversion x y car tab construit par la hauteur
 	}
