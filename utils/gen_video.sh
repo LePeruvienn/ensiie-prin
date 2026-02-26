@@ -1,8 +1,8 @@
 #!/bin/bash
 
-FRAME_RATE=10
+FRAME_RATE=30
 OUT_FILE="out/env.mp4"
-PATTERN="out/*.pbm"
+PATTERN="out/env-%d.pbm"
 
 if [[ ! -z $1 ]]; then
     FRAME_RATE=$1
@@ -14,7 +14,7 @@ fi
 
 echo "Generating video ..."
 
-ffmpeg -loglevel error -y -framerate "$FRAME_RATE" -pattern_type glob -i "$PATTERN" "$OUT_FILE"
+ffmpeg -loglevel error -y -framerate "$FRAME_RATE" -i "$PATTERN" "$OUT_FILE"
 
 if [ $? -eq 0 ]; then
     echo "Writted file at : $OUT_FILE"
