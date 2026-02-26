@@ -34,6 +34,7 @@ int w;
 int h;
 float r;
 int t;
+float dt;
 
 /**
  * \brief Récupère les entrée utilisateurs
@@ -54,6 +55,9 @@ void get_user_inputs()
 
 	print_message("iterations: ");
 	t = get_int();
+
+	print_message("dt: ");
+	dt = get_int();
 }
 
 int main(int argc, char** argv)
@@ -73,7 +77,7 @@ int main(int argc, char** argv)
 	get_user_inputs();
 
 	// Lancement du logiciel
-	env e = create_environment(n, w, h, r);
+	env e = create_environment(n, w, h, r, dt);
 
 	animate(e, path, w, h, t);
 
