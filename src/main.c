@@ -24,9 +24,6 @@
  *
  */
 
-/*
- * \brief test
- */
 char* path;
 
 int n;
@@ -64,14 +61,15 @@ int main(int argc, char** argv)
 {
 	print_message(" --- PRIN GROUPE 1 --- ");
 
-	// Vérifications de l'argument
+	// Par défault le dossier de sortie est out/
 	if (argc < 2)
 	{
-		print_message("Error: You must enter a file path.");
-		return EXIT_FAILURE;
+		path = "out";
 	}
-
-	path = argv[1];
+	else
+	{
+		path = argv[1];
+	}
 
 	// Récupérations des entrée utilisateurs
 	get_user_inputs();

@@ -7,7 +7,7 @@
 obj/
 bin/
 doxygen/
-out/
+out/*.pbm
 
 compile_commands.json
 main
