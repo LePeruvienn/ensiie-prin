@@ -1,6 +1,7 @@
 #include "interface.h"
 #include "environment.h"
-#include <stdlib.h>
+#include "distribution.h"
+#include "particule.h"
 
 /**
  * \file main.c
@@ -32,6 +33,7 @@ int h;
 float r;
 int t;
 float dt;
+int loi;
 
 /**
  * \brief Récupère les entrée utilisateurs
@@ -55,6 +57,49 @@ void get_user_inputs()
 
 	print_message("dt: ");
 	dt = get_int();
+
+	print_message("Loi:");
+	print_message(" 1) Uniform");
+	print_message(" 2) Normal");
+
+	loi = get_int();
+	while(loi < 0 && loi > 2)
+	{
+		print_message("Veuillez entrez un nombre entre 1 et 2 compris.");
+		loi = get_int();
+	}
+}
+
+/**
+ * \brief Initialise la position des particules en fonction de la loi
+ */
+void set_particles_positions(env e)
+{
+	for (unsigned int i = 0; i < n; i++)
+	{
+		particule p = get_particule(e, i);
+
+		float x;
+		float y;
+
+		float vx = uniform(0, 1);
+		float vy = uniform(0, 1);
+
+		switch(loi)
+		{
+			case 1:
+				x = uniform(0, w);
+				y = uniform(0, w);
+				break;
+			case 2:
+				x = normal((float) w / 2, w / 6);
+				y = normal((float) h / 2, h / 6);
+				break;
+		}
+
+		set_position(p, x, y);
+		set_speed(p, vx, vy);
+	}
 }
 
 int main(int argc, char** argv)
@@ -76,6 +121,9 @@ int main(int argc, char** argv)
 
 	// Lancement du logiciel
 	env e = create_environment(n, w, h, r, dt);
+
+	// Mise en place de la position des particules selon la loi
+	set_particles_positions(e);
 
 	animate(e, path, w, h, t);
 
