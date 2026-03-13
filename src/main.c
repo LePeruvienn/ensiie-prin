@@ -63,11 +63,6 @@ void get_user_inputs()
 	print_message(" 2) Normal");
 
 	loi = get_int();
-	while(loi < 0 && loi > 2)
-	{
-		print_message("Veuillez entrez un nombre entre 1 et 2 compris.");
-		loi = get_int();
-	}
 }
 
 /**
@@ -82,8 +77,8 @@ void set_particles_positions(env e)
 		float x;
 		float y;
 
-		float vx = uniform(0, 1);
-		float vy = uniform(0, 1);
+		float vx = uniform(-1, 1);
+		float vy = uniform(-1, 1);
 
 		switch(loi)
 		{
@@ -92,8 +87,8 @@ void set_particles_positions(env e)
 				y = uniform(0, w);
 				break;
 			case 2:
-				x = normal((float) w / 2, w / 6);
-				y = normal((float) h / 2, h / 6);
+				x = normal((float) w / 2.0, (float) w / 6.0);
+				y = normal((float) h / 2.0, (float) h / 6.0);
 				break;
 		}
 
