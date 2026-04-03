@@ -6,7 +6,7 @@
 * 
 * \brief Ce fichier décrit le type \a particule ainsi que toutes les fonctions qui lui sont propres
 *
-* Il contient 10 fonction et un type particule :
+* Il contient 11 fonction et un type particule :
 * 
 *  - le type particule représente les particules
 *  - create_particule(float x, float y, float vx, float vy);
@@ -15,6 +15,7 @@
 *  - get_y(particule p);
 *  - get_vx(particule p);
 *  - get_vy(particule p);
+*  - get_masse(particule p);
 *  - set_position(particule p, float x, float y);
 *  - set_speed(particule p, float x, float y);
 *  - move(particule p, float dt);
@@ -72,6 +73,13 @@ float get_vx(particule p);
 * \return Vitesse verticale de la particule
 */
 float get_vy(particule p);
+
+/** 
+* \brief Fonction qui retourne la masse de la particule \a p
+* \param p Particule dont on veut la vitesse verticale
+* \return masse de la particule
+*/
+float get_masse(particule p);
 
 /** 
 * \brief Fonction qui place la particule \a p en position ( \a x, \a y )

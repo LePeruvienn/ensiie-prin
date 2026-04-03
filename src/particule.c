@@ -8,15 +8,17 @@ struct particule_s {
     float y;
     float vx;
     float vy;
+	float masse; // pour a = F/m
 };
 
 
-particule create_particule(float x,	float y, float vx, float vy) {
+particule create_particule(float x,	float y, float vx, float vy, float masse) {
     particule p = malloc(sizeof(struct particule_s)); // Alloue assez d'espace pour une particule
     p->x = x;
     p->y = y;
     p->vx = vx;
     p->vy = vy;
+    p->masse = masse;
 
     return p;
 }
@@ -48,6 +50,10 @@ float get_vx(particule p) {
 
 float get_vy(particule p) {
     return p->vy;
+}
+
+float get_masse(){
+    return p->masse;
 }
 
 void set_position(particule p, float x, float y) {
