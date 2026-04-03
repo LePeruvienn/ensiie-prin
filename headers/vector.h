@@ -31,5 +31,6 @@ void vec_substract_to(vec v1, vec v2);
 void vec_scal_to(vec v1, float lambda);
 void vec_normalize(vec v);
 
+float vec_dot(vec v1, vec v2);
 
 #endif // VECTOR_H

@@ -194,3 +194,21 @@ void vec_normalize(vec v)
     float norm = vec_get_norm(v);
     vec_scal_to(v, 1 / norm);
 }
+
+float vec_dot(vec v1, vec v2)
+{
+    // ERROR !! BAD VALUE
+    if (v1->size != v2->size)
+    {
+        return 0.0;
+    }
+
+    float sum = 0.0;
+
+    for (unsigned int i = 0; i < v1->size; i++)
+    {
+        sum += v1->buf[i] * v2->buf[i];
+    }
+
+    return sum;
+}
