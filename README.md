@@ -6,15 +6,12 @@
 - Tony UY
 - Arthur PINEL
 
+## Répartition des taches LOT_E
+
+- Maxence : Tache E.5
+- Arthur : Tache E.2
+
 ## TODO
-
-- A chaque itération, si, au cours du déplacement, une particule vient à rencontrer le bord de l'espace, elle rebondit dessus et sa vitesse est modifiée comme une réflexion sur un miroir. Si une particule rencontre une autre particule au cours de son déplacement, il ne se passe rien. \
-
-- A l'issue d'un déplacement, si deux particules sont à une distance inférieure à R, elles se repoussent. Plus précisément, chaque particule regarde l'ensemble de ses voisines à distance inférieure à R, calcule le barycentre de leurs positions (autrement dit la position égale à la moyenne de ces positions) et modifie sa vitesse pour s'éloigner de ce barycentre. Si le barycentre est exactement sur l'emplacement de la particule, la nouvelle vitesse est choisie aléatoirement. Attention, on rappelle que la vitesse est toujours un vecteur unitaire.\
-
-- Spawn aléatoirement les particules sur l'env
-
-
 
 
 ## Conventions
