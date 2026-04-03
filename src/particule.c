@@ -52,7 +52,7 @@ float get_vy(particule p) {
     return p->vy;
 }
 
-float get_masse(){
+float get_masse(particule p){
     return p->masse;
 }
 

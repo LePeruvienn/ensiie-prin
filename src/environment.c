@@ -5,6 +5,10 @@
 #include <math.h>
 
 #define M_PI 3.14159265358979323846
+#define K_REP    500.0f
+#define K_OBJ    800.0f
+#define K_FROT     0.8f
+#define EPSILON    0.01f
 
 struct env_s {
 	int n;						// Nb particules
@@ -34,7 +38,8 @@ env create_environment(int n, float w, float h, float r, float dt) {
 										environment->w/2,
 										environment->h/2,
 										1,
-										0);
+										0,
+										2);
 	}
 
 	return environment;
@@ -78,6 +83,54 @@ float get_r(env environment) {
 	return environment->r;
 } 
 
+float get_somme_forces_x(particule p, env environment) {
+    float x  = get_x(p);
+    float y  = get_y(p);
+    float r  = get_r(environment);
+    int   n  = get_n(environment);
+    float fx = 0.0f;
+
+    for (int j = 0; j < n; j++) {
+        particule voisin = get_particule(environment, j);
+        if (voisin == p) continue;
+
+        float dx = x - get_x(voisin);
+        float dy = y - get_y(voisin);
+        float d2 = dx * dx + dy * dy;
+
+        if (d2 < r * r) {
+            float d_c = fmaxf(sqrtf(d2), EPSILON);
+            fx += (K_REP / (d_c * d_c)) * (dx / d_c);
+        }
+    }
+
+    return fx;
+}
+
+float get_somme_forces_y(particule p, env environment) {
+    float x  = get_x(p);
+    float y  = get_y(p);
+    float r  = get_r(environment);
+    int   n  = get_n(environment);
+    float fy = 0.0f;
+
+    for (int j = 0; j < n; j++) {
+        particule voisin = get_particule(environment, j);
+        if (voisin == p) continue;
+
+        float dx = x - get_x(voisin);
+        float dy = y - get_y(voisin);
+        float d2 = dx * dx + dy * dy;
+
+        if (d2 < r * r) {
+            float d_c = fmaxf(sqrtf(d2), EPSILON);
+            fy += (K_REP / (d_c * d_c)) * (dy / d_c);
+        }
+    }
+
+    return fy;
+}
+
 void move_particules(env environment) {
 	int n = get_n(environment);
     float r = get_r(environment);
@@ -94,9 +147,11 @@ void move_particules(env environment) {
 		float y = get_y(p);
 		float vx = get_vx(p);
 		float vy = get_vy(p);
+		float masse = get_masse(p);
 		float sumX = 0, sumY = 0;
 		int nbVoisin = 0;
 
+		// Rebond sur les murs 
 		if (x < 0 || x > w) {
 			vx = -vx;
 			x = (x < 0) ? 0 : w;
@@ -111,6 +166,17 @@ void move_particules(env environment) {
 			set_speed(p, vx, vy);
 		}
 
+		// calcule l'accélération
+		float forceX = get_somme_forces_x(p, environment);
+		float forceY = get_somme_forces_y(p, environment);
+		float ax = forceX / masse;
+		float ay = forceY / masse;
+
+		float new_vx = get_vx(p) + (ax * dt);
+		float new_vy = get_vy(p) + (ay * dt);
+		set_speed(p, new_vx, new_vy);
+
+		// repultion 
 		for (int j = 0; j < n; j++) {
 			if (i == j) continue;
 			particule voisin = get_particule(environment, j);
@@ -139,4 +205,3 @@ void move_particules(env environment) {
 		}
 	}
 } 
-

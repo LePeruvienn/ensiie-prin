@@ -37,7 +37,7 @@ typedef struct particule_s* particule;
 * \param vx Vitesse horizontale de la particule
 * \param vy Vitesse verticale de la particule
 */
-particule create_particule(float x, float y, float vx, float vy);
+particule create_particule(float x, float y, float vx, float vy, float masse);
 
 /** 
 * \brief Fonction qui prend en entrée une particule \a p, libère la mémoire allouée 
