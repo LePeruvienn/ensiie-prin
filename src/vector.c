@@ -1,4 +1,6 @@
 #include "vector.h"
+#include "logger.h"
+
 #include <stdlib.h>
 #include <math.h>
 
@@ -30,6 +32,7 @@ float vec_get_value(vec v, unsigned int index)
     // ERROR !! BAD VALUE
     if (index >= v->size)
     {
+        LOG_ERROR("Index >= vector size ! Returned 0.0.");
         return 0.0;
     }
 
@@ -74,6 +77,7 @@ void vec_set_value(vec v, unsigned int index, float value)
     // ERROR !! BAD VALUE
     if (index >= v->size)
     {
+        LOG_ERROR("Index >= vector size ! Returned 0.0.");
         return;
     }
 
@@ -85,6 +89,7 @@ void vec_set_values(vec v, float* buf, unsigned int size)
     // ERROR !! BAD VALUE
     if (size > v->size)
     {
+        LOG_ERROR("Size > vector size !");
         return;
     }
 
@@ -119,6 +124,7 @@ void vec_set_xy(vec v, float x, float y)
     // ERROR !! BAD VALUE
     if (v->size < 2)
     {
+        LOG_ERROR("vector size < 2");
         return;
     }
 
@@ -131,6 +137,7 @@ void vec_set_xyz(vec v, float x, float y, float z)
     // ERROR !! BAD VALUE
     if (v->size < 3)
     {
+        LOG_ERROR("vector size < 3");
         return;
     }
 
@@ -144,6 +151,7 @@ void vec_set_xyzw(vec v, float x, float y, float z, float w)
     // ERROR !! BAD VALUE
     if (v->size < 4)
     {
+        LOG_ERROR("vector size < 4");
         return;
     }
 
@@ -158,6 +166,7 @@ void vec_add_to(vec v1, vec v2)
     // ERROR !! BAD VALUE
     if (v1->size != v2->size)
     {
+        LOG_ERROR("Vectors sizes doesnt match !");
         return;
     }
 
@@ -172,6 +181,7 @@ void vec_substract_to(vec v1, vec v2)
     // ERROR !! BAD VALUE
     if (v1->size != v2->size)
     {
+        LOG_ERROR("Vectors sizes doesnt match !");
         return;
     }
 
@@ -200,6 +210,7 @@ float vec_dot(vec v1, vec v2)
     // ERROR !! BAD VALUE
     if (v1->size != v2->size)
     {
+        LOG_ERROR("Vectors size doesnt match ! Returned 0.0.");
         return 0.0;
     }
 
