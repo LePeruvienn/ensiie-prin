@@ -111,7 +111,7 @@ void set_particles_positions(env e)
 /**
 * \brief Initialise la position des sources en fonction de la loi
 */
-void set_sources_positions(env e) //ajouté a la tache E
+void set_sources_positions(env e) //ajouté a la tache E.5
 {
 	for (unsigned int i = 0; i < ns; i++)
 	{

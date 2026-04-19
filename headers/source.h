@@ -1,6 +1,6 @@
 #ifndef SOURCE_H
 #define SOURCE_H
-//Fichier ajouté a la tache E
+//Fichier ajouté a la tache E.5
 
 #include "particule.h"
 

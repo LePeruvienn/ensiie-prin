@@ -85,7 +85,7 @@ int get_np(env environment) {
 	return environment->np;
 }
 
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 int get_ns(env environment) {
 	return environment->ns;
 }
@@ -94,7 +94,7 @@ float get_rp(env environment) {
 	return environment->rp;
 } 
 
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 float get_is(env environment) {
 	return environment->is;
 } 
@@ -103,7 +103,7 @@ particule get_particule(env environment, int i) {
 	return environment->particules[i];
 }
 
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 source get_source(env environment, int i) {
 	return environment->sources[i];
 }
@@ -120,7 +120,7 @@ float get_dt(env environment) {
 	return environment->dt;
 }
 
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 float get_somme_forces_x(particule p, env environment) {
     float x  = get_x(p);
     float y  = get_y(p);
@@ -154,7 +154,7 @@ float get_somme_forces_x(particule p, env environment) {
     return fx;
 }
 
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 float get_somme_forces_y(particule p, env environment) {
     float x  = get_x(p);
     float y  = get_y(p);
@@ -190,7 +190,7 @@ float get_somme_forces_y(particule p, env environment) {
 }
 
 /* 
-    Fonction ajouté a la tache E
+    Fonction ajouté a la tache E.5
 	Attraction des sources (Loi de Coulomb : F = k * i / d²) pour y
 	La force attire la particule vers chaque source.
 	Elle est plafonnée à MAX_FORCE pour éviter les accélérations infinies
@@ -219,7 +219,7 @@ float get_force_source_x(particule p, env environment) {
 }
 
 /* 
-    Fonction ajouté a la tache E
+    Fonction ajouté a la tache E.5
 	Attraction des sources (Loi de Coulomb : F = k * i / d²) pour y
 	La force attire la particule vers chaque source.
 	Elle est plafonnée à MAX_FORCE pour éviter les accélérations infinies
@@ -248,7 +248,7 @@ float get_force_source_y(particule p, env environment) {
 }
 
 // Rebond sur les murs
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 void handle_walls(particule p, float w, float h) {
     float x  = get_x(p);
     float y  = get_y(p);
@@ -271,7 +271,7 @@ void handle_walls(particule p, float w, float h) {
 }
 
 // Applique l'accélération
-// Fonction ajouté a la tache E
+// Fonction ajouté a la tache E.5
 void apply_acceleration(particule p, env environment) {
     float masse = get_masse(p);
     float dt    = get_dt(environment);

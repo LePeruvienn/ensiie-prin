@@ -24,7 +24,7 @@
  *  - get_w                largeur de l'environnement
  *  - get_h                hauteur de l'environnement
  *  - get_dt               durée d'une itération
- * Fonction ajouté a la tache E
+ * Fonction ajouté a la tache E.5
  *  - get_ns               nombre de sources
  *  - get_is               intensité des sources
  *  - get_source           i-ième source
