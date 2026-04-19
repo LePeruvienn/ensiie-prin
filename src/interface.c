@@ -3,6 +3,7 @@
 #include <string.h>
 #include "interface.h"
 #include "particule.h"
+#include "source.h"
 #include "environment.h"
 
 
@@ -11,8 +12,8 @@ void print_particule(particule p) {
 }
 
 void print_environment(env env) {
-	int n = get_n(env);
-	printf("Environnement (%fx%f) avec %d particules, de rayon d'interaction %f\n",get_w(env), get_h(env), n, get_r(env));
+	int n = get_np(env);
+	printf("Environnement (%fx%f) avec %d particules, de rayon d'interaction %f\n",get_w(env), get_h(env), n, get_rp(env));
 	printf("== Particules de l'environnement ==\n");
 	for (int i = 0; i < n; i++){
 		print_particule(get_particule(env, i)); // print les infos de toutes les particules de l'env
@@ -50,7 +51,7 @@ void snapshot(env env, char * path, int wp, int hp){
 
 	fprintf(file, "P1\n# Image generee\n%d %d\n", wp, hp);     // ecriture de l'entete du fichier pbm (LIGNE 1: P1) (LIGNE 2: COMMENTAIRE) (LIGNE 3: LARGEUR HAUTEUR) 
 
-	int n = get_n(env);
+	int n = get_np(env);
     float w_env = get_w(env);
     float h_env = get_h(env);
 	for (int i = 0; i < n; i++){
@@ -64,6 +65,22 @@ void snapshot(env env, char * path, int wp, int hp){
         if (y >= hp) y = hp - 1;
 
 		tab[y][x] = 1;        // inversion x y car tab construit par la hauteur
+	}
+
+	// ajout des sources dans le display ajouté a la tache E
+	int ns = get_ns(env);
+	for (int i = 0; i < ns; i++){
+		source s = get_source(env, i);
+
+		int x = (int)((get_source_x(s) / w_env) * (wp - 1));
+		int y = (int)((get_source_y(s) / h_env) * (hp - 1));
+
+		if (x < 0) x = 0;
+		if (x >= wp) x = wp - 1;
+		if (y < 0) y = 0;
+		if (y >= hp) y = hp - 1;
+
+		tab[y][x] = 1; // ou 2 si tu veux les distinguer
 	}
 	
 	for (int i = 0; i < hp; i++){   		// remplit le fichier ligne par ligne (en parcourant par la hauteur) 

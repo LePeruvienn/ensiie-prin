@@ -2,6 +2,7 @@
 #include "environment.h"
 #include "distribution.h"
 #include "particule.h"
+#include "source.h"
 
 /**
  * \file main.c
@@ -17,20 +18,24 @@
  *  Il possède trois variable global :
  *
  *  - \b path : Chemin vers le fichier de sortie.
- *  - \b n : Nombre de particules.
+ *  - \b np : Nombre de particules.
+ *  - \b ns : Nombre de sources.
+ *  - \b rp : Rayon d'intéraction des particules.
+ *  - \b is : Rayon d'intéraction des sources.
  *  - \b w : Largeur de l'environment.
  *  - \b h : Hauteur de l'environment.
- *  - \b r : Rayon d'intéraction des particules.
  *  - \b t : Nombre d'intérations.
  *
  */
 
 char* path;
 
-int n;
+int np;
+int ns;
+float rp;
+float is;
 int w;
 int h;
-float r;
 int t;
 float dt;
 int loi;
@@ -40,17 +45,23 @@ int loi;
  */
 void get_user_inputs()
 {
-	print_message("N: ");
-	n = get_int();
+	print_message("Number of particules: ");
+	np = get_int();
+
+	print_message("rayon de repousse particules: ");
+	rp = get_float();
+
+	//print_message("Number of sources: ");
+	ns = 10;//get_int();
+
+	//print_message("Force de repousse sources: ");
+	is = 1;//get_float();
 
 	print_message("width: ");
 	w = get_int();
 
 	print_message("height: ");
 	h = get_int();
-
-	print_message("radius: ");
-	r = get_float();
 
 	print_message("iterations: ");
 	t = get_int();
@@ -70,7 +81,7 @@ void get_user_inputs()
  */
 void set_particles_positions(env e)
 {
-	for (unsigned int i = 0; i < n; i++)
+	for (unsigned int i = 0; i < np; i++)
 	{
 		particule p = get_particule(e, i);
 
@@ -97,6 +108,34 @@ void set_particles_positions(env e)
 	}
 }
 
+/**
+* \brief Initialise la position des sources en fonction de la loi
+*/
+void set_sources_positions(env e) //ajouté a la tache E
+{
+	for (unsigned int i = 0; i < ns; i++)
+	{
+		source s = get_source(e, i);
+
+		float x;
+		float y;
+
+		switch(loi)
+		{
+			case 1:
+				x = uniform(0, w);
+				y = uniform(0, w);
+				break;
+			case 2:
+				x = normal((float) w / 2.0, (float) w / 6.0);
+				y = normal((float) h / 2.0, (float) h / 6.0);
+				break;
+		}
+
+		set_source_position(s, x, y);
+	}
+}
+
 int main(int argc, char** argv)
 {
 	print_message(" --- PRIN GROUPE 1 --- ");
@@ -115,10 +154,11 @@ int main(int argc, char** argv)
 	get_user_inputs();
 
 	// Lancement du logiciel
-	env e = create_environment(n, w, h, r, dt);
+	env e = create_environment(np, ns, rp, is, w, h, dt);
 
 	// Mise en place de la position des particules selon la loi
 	set_particles_positions(e);
+	set_sources_positions(e);
 
 	animate(e, path, w, h, t);
 
