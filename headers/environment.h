@@ -126,6 +126,14 @@ source get_source(env environment, int i);
 float get_w(env environment);
 
 /** 
+ * \brief renvoie un float égal à la longeur de l'environnement
+ * 
+ * \param environment environement 
+ * \return longeur de l'environnement 
+ */
+float get_l(env environment);
+
+/** 
  * \brief renvoie un float égal à la hauteur de l'environnement
  * 
  * \param environment environement 

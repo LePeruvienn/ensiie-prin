@@ -3,223 +3,412 @@
 
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
+
+#define CHECK_VEC_NULL(v, msg, ret) \
+	do {                            \
+		if (v == NULL)              \
+		{                           \
+			LOG_ERROR(msg);         \
+			return ret;             \
+		}                           \
+	} while (0)
+
+#define CHECK_VEC_NULL2(u, v, msg, ret) \
+	do {                                \
+		if (u == NULL || v == NULL)     \
+		{                               \
+			LOG_ERROR(msg);             \
+			return ret;                 \
+		}                               \
+	} while (0)
+
+#define CHECK_VEC_SAME_SIZE(u, v, msg, ret) \
+	do {                                    \
+		if (u->size != v->size)             \
+		{                                   \
+			LOG_ERROR(msg);                 \
+			return ret;                     \
+		}                                   \
+	} while (0)
 
 struct vec
 {
-    float* buf;
-    unsigned int size;
+	float* buf;
+	unsigned int size;
 };
 
 vec create_vec(unsigned int size)
 {
-    vec v = malloc(sizeof(struct vec));
-    float* buf = malloc(sizeof(float) * size);
+	vec v = malloc(sizeof(struct vec));
+	float* buf = malloc(sizeof(float) * size);
 
-    v->size = size;
-    v->buf = buf;
+	v->size = size;
+	v->buf = buf;
 
-    return v;
+	for (unsigned int i = 0; i < size; i++)
+	{
+		v->buf[i] = 0.0;
+	}
+
+	return v;
 }
 
-void destroy_vec(vec v)
+vec create_vec2(float x, float y)
 {
-    free(v->buf);
-    free(v);
+	vec v = create_vec(2);
+	vec_set_xy(v, x, y);
+	return v;
+}
+
+vec create_vec3(float x, float y, float z)
+{
+	vec v = create_vec(3);
+	vec_set_xyz(v, x, y, z);
+	return v;
+}
+
+vec create_vec4(float x, float y, float z, float w)
+{
+	vec v = create_vec(4);
+	vec_set_xyzw(v, x, y, z, w);
+	return v;
+}
+
+vec vec_copy(vec v)
+{
+	CHECK_VEC_NULL(v, "Trying to copy a NULL vector ! Returned NULL.", NULL);
+
+	vec u = create_vec(v->size);
+
+	vec_copy_inplace(u, v);
+	
+	return u;
+}
+
+void vec_copy_inplace(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to copy NULL vector.", );
+	CHECK_VEC_SAME_SIZE(u, v, "Tried to copy values from a vector that have not the same size", );
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		u->buf[i] = v->buf[i];
+	}
+}
+
+void free_vec(vec v)
+{
+	CHECK_VEC_NULL(v, "Trying to free a NULL vector.", );
+
+	free(v->buf);
+	free(v);
+}
+
+bool vec_same_size(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to same size a NULL vector ! Returned false.", false);
+	return (u->size == v->size);
+}
+
+bool vec_equal(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to equal a NULL vector ! Returned false.", false);
+
+	if(!vec_same_size(u, v))
+	{
+		return false;
+	}
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		if (u->buf[i] != v->buf[i])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+unsigned int vec_get_size(vec v)
+{
+	CHECK_VEC_NULL(v, "Trying to get size of a NULL vector ! Returned 0.", 0);
+	return v->size;
 }
 
 float vec_get_value(vec v, unsigned int index)
 {
-    // ERROR !! BAD VALUE
-    if (index >= v->size)
-    {
-        LOG_ERROR("Index >= vector size ! Returned 0.0.");
-        return 0.0;
-    }
+	CHECK_VEC_NULL(v, "Trying to get value of a NULL vector ! Returned 0.0.", 0.0);
 
-    return v->buf[index];
+	// ERROR !! BAD VALUE
+	if (index >= v->size)
+	{
+		LOG_ERROR("Index >= vector size ! Returned 0.0.");
+		return 0.0;
+	}
+
+	return v->buf[index];
 }
 
 float vec_get_x(vec v)
 {
-    return vec_get_value(v, 0);
+	return vec_get_value(v, 0);
 }
 
 float vec_get_y(vec v)
 {
-    return vec_get_value(v, 1);
+	return vec_get_value(v, 1);
 }
 
 float vec_get_z(vec v)
 {
-    return vec_get_value(v, 2);
+	return vec_get_value(v, 2);
 }
 
 float vec_get_w(vec v)
 {
-    return vec_get_value(v, 3);
+	return vec_get_value(v, 3);
 }
-
-float vec_get_norm(vec v)
-{
-    float sum = 0.0;
-
-    for (unsigned int i = 0; i < v->size; i++)
-    {
-        sum += v->buf[i] * v->buf[i];
-    }
-
-    return sqrtf(sum);
-}
-
 
 void vec_set_value(vec v, unsigned int index, float value)
 {
-    // ERROR !! BAD VALUE
-    if (index >= v->size)
-    {
-        LOG_ERROR("Index >= vector size ! Returned 0.0.");
-        return;
-    }
+	CHECK_VEC_NULL(v, "Trying to set value of a NULL vector.", );
 
-    v->buf[index] = value;
+	// ERROR !! BAD VALUE
+	if (index >= v->size)
+	{
+		LOG_ERROR("Index >= vector size ! Returned 0.0.");
+		return;
+	}
+
+	v->buf[index] = value;
 }
 
 void vec_set_values(vec v, float* buf, unsigned int size)
 {
-    // ERROR !! BAD VALUE
-    if (size > v->size)
-    {
-        LOG_ERROR("Size > vector size !");
-        return;
-    }
+	CHECK_VEC_NULL(v, "Trying to set values of a NULL vector.", );
 
-    for (unsigned int i = 0; i < size; i++)
-    {
-        v->buf[i] = buf[i];
-    }
+	// ERROR !! BAD VALUE
+	if (size > v->size)
+	{
+		LOG_ERROR("Size > vector size !");
+		return;
+	}
+
+	for (unsigned int i = 0; i < size; i++)
+	{
+		v->buf[i] = buf[i];
+	}
 }
 
 void vec_set_x(vec v, float value)
 {
-    vec_set_value(v, 0, value);
+	vec_set_value(v, 0, value);
 }
 
 void vec_set_y(vec v, float value)
 {
-    vec_set_value(v, 1, value);
+	vec_set_value(v, 1, value);
 }
 
 void vec_set_z(vec v, float value)
 {
-    vec_set_value(v, 2, value);
+	vec_set_value(v, 2, value);
 }
 
 void vec_set_w(vec v, float value)
 {
-    vec_set_value(v, 3, value);
+	vec_set_value(v, 3, value);
 }
 
 void vec_set_xy(vec v, float x, float y)
 {
-    // ERROR !! BAD VALUE
-    if (v->size < 2)
-    {
-        LOG_ERROR("vector size < 2");
-        return;
-    }
+	CHECK_VEC_NULL(v, "Trying to set values of a NULL vector.", );
 
-    v->buf[0] = x;
-    v->buf[1] = y;
+	// ERROR !! BAD VALUE
+	if (v->size < 2)
+	{
+		LOG_ERROR("vector size < 2");
+		return;
+	}
+
+	v->buf[0] = x;
+	v->buf[1] = y;
 }
 
 void vec_set_xyz(vec v, float x, float y, float z)
 {
-    // ERROR !! BAD VALUE
-    if (v->size < 3)
-    {
-        LOG_ERROR("vector size < 3");
-        return;
-    }
+	CHECK_VEC_NULL(v, "Trying to set values of a NULL vector.", );
 
-    v->buf[0] = x;
-    v->buf[1] = y;
-    v->buf[2] = z;
+	// ERROR !! BAD VALUE
+	if (v->size < 3)
+	{
+		LOG_ERROR("vector size < 3");
+		return;
+	}
+
+	v->buf[0] = x;
+	v->buf[1] = y;
+	v->buf[2] = z;
 }
 
 void vec_set_xyzw(vec v, float x, float y, float z, float w)
 {
-    // ERROR !! BAD VALUE
-    if (v->size < 4)
-    {
-        LOG_ERROR("vector size < 4");
-        return;
-    }
+	CHECK_VEC_NULL(v, "Trying to set values of a NULL vector.", );
 
-    v->buf[0] = x;
-    v->buf[1] = y;
-    v->buf[2] = z;
-    v->buf[3] = w;
+	// ERROR !! BAD VALUE
+	if (v->size < 4)
+	{
+		LOG_ERROR("vector size < 4");
+		return;
+	}
+
+	v->buf[0] = x;
+	v->buf[1] = y;
+	v->buf[2] = z;
+	v->buf[3] = w;
 }
 
-void vec_add_to(vec v1, vec v2)
+float vec_length(vec v)
 {
-    // ERROR !! BAD VALUE
-    if (v1->size != v2->size)
-    {
-        LOG_ERROR("Vectors sizes doesnt match !");
-        return;
-    }
+	CHECK_VEC_NULL(v, "Trying to get length of a NULL vector ! Returned 0.0.", 0.0);
 
-    for (unsigned int i = 0; i < v1->size; i++)
-    {
-        v1->buf[i] += v2->buf[i];
-    }
+	float sum = 0.0;
+
+	for (unsigned int i = 0; i < v->size; i++)
+	{
+		sum += v->buf[i] * v->buf[i];
+	}
+
+	return sqrtf(sum);
 }
 
-void vec_substract_to(vec v1, vec v2)
+float vec_dist(vec u, vec v)
 {
-    // ERROR !! BAD VALUE
-    if (v1->size != v2->size)
-    {
-        LOG_ERROR("Vectors sizes doesnt match !");
-        return;
-    }
+	CHECK_VEC_NULL2(u, v, "Trying to get distance of a NULL vector ! Returned 0.0.", 0.0);
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match ! Returned 0.0.", 0.0);
 
-    for (unsigned int i = 0; i < v1->size; i++)
-    {
-        v1->buf[i] -= v2->buf[i];
-    }
+	vec w = vec_substract(u, v);
+	float l = vec_length(w);
+	free_vec(w);
+	return l;
 }
 
-void vec_scal_to(vec v, float lambda)
+float vec_dot(vec u, vec v)
 {
-    for (unsigned int i = 0; i < v->size; i++)
-    {
-        v->buf[i] *= lambda;
-    }
+	CHECK_VEC_NULL2(u, v, "Trying to dot a NULL vector ! Returned 0.0.", 0.0);
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match ! Returned 0.0.", 0.0);
+
+	float sum = 0.0;
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		sum += u->buf[i] * v->buf[i];
+	}
+
+	return sum;
 }
 
-void vec_normalize(vec v)
+vec vec_add(vec u, vec v)
 {
-    float norm = vec_get_norm(v);
-    vec_scal_to(v, 1 / norm);
+	CHECK_VEC_NULL2(u, v, "Trying to add a NULL vector ! Returned NULL.", NULL);
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match ! Returned NULL.", NULL);
+
+	vec w = create_vec(u->size);
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		w->buf[i] = u->buf[i] + v->buf[i];
+	}
+
+	return w;
 }
 
-float vec_dot(vec v1, vec v2)
+vec vec_substract(vec u, vec v)
 {
-    // ERROR !! BAD VALUE
-    if (v1->size != v2->size)
-    {
-        LOG_ERROR("Vectors size doesnt match ! Returned 0.0.");
-        return 0.0;
-    }
+	CHECK_VEC_NULL2(u, v, "Trying to substract a NULL vector ! Returned NULL.", NULL);
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match ! Returned NULL.", NULL);
 
-    float sum = 0.0;
+	vec w = create_vec(u->size);
 
-    for (unsigned int i = 0; i < v1->size; i++)
-    {
-        sum += v1->buf[i] * v2->buf[i];
-    }
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		w->buf[i] = u->buf[i] - v->buf[i];
+	}
 
-    return sum;
+	return w;
+}
+
+vec vec_scale(vec u, float lambda)
+{
+	CHECK_VEC_NULL(u, "Trying to scale a NULL vector ! Returned NULL.", NULL);
+
+	vec v = create_vec(u->size);
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		v->buf[i] = u->buf[i] * lambda;
+	}
+
+	return v;
+}
+
+vec vec_normalize(vec v)
+{
+	CHECK_VEC_NULL(v, "Trying to normalize a NULL vector ! Returned NULL.", NULL);
+
+	float l = vec_length(v);
+
+	if (l == 0.0)
+	{
+		return vec_copy(v);
+	}
+	return vec_scale(v, 1 / l);
+}
+
+void vec_add_inplace(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to add a NULL vector" , );
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match", );
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		u->buf[i] += v->buf[i];
+	}
+}
+
+void vec_substract_inplace(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to substract a NULL vector" , );
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match", );
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		u->buf[i] -= v->buf[i];
+	}
+}
+
+void vec_scale_inplace(vec v, float lambda)
+{
+	CHECK_VEC_NULL(v, "Trying to scale a NULL vector" , );
+
+	for (unsigned int i = 0; i < v->size; i++)
+	{
+		v->buf[i] *= lambda;
+	}
+}
+
+void vec_normalize_inplace(vec v)
+{
+	CHECK_VEC_NULL(v, "Trying to normalize a NULL vector" , );
+
+	float l = vec_length(v);
+
+	if (l == 0.0)
+	{
+		return;
+	}
+
+	vec_scale_inplace(v, 1 / l);
 }

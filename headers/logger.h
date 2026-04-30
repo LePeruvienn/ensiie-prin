@@ -1,7 +1,9 @@
 #ifndef LOG_H
 #define LOG_H
 
-#define LOG_ENABLED 1
+#ifndef LOG_ENABLED
+	#define LOG_ENABLED 1
+#endif
 
 #include <stdio.h>
 
