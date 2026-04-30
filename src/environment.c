@@ -106,7 +106,8 @@ float get_is(env environment) {
 	return environment->is;
 } 
 
-particule get_particule(env environment, int i) {
+particule get_particule(env environment, int i)
+{
 	return environment->particules[i];
 }
 
@@ -167,7 +168,7 @@ float get_somme_forces_x(particule p, env environment)
         fx += force * (dx / d);
     }
 
-    return fx;
+	return fx;
 }
 
 // Fonction ajouté a la tache E.5
@@ -259,6 +260,7 @@ float get_somme_forces_z(particule p, env environment)
 	Elle est plafonnée à MAX_FORCE pour éviter les accélérations infinies
 */
 float get_force_source_x(particule p, env environment) {
+
     float fx = 0.0f;
     int   ns = get_ns(environment);
 
@@ -266,8 +268,7 @@ float get_force_source_x(particule p, env environment) {
         source s = get_source(environment, j);
 
         float dx = get_source_x(s) - get_x(p);
-        float dy = get_source_y(s) - get_y(p);
-        float d  = sqrtf(dx*dx + dy*dy);
+        float d  = distance_source_particule(s, p);
 
         if (d < EPSILON) continue;
 
@@ -294,9 +295,8 @@ float get_force_source_y(particule p, env environment) {
     for (int j = 0; j < ns; j++) {
         source s = get_source(environment, j);
 
-        float dx = get_source_x(s) - get_x(p);
         float dy = get_source_y(s) - get_y(p);
-        float d  = sqrtf(dx*dx + dy*dy);
+        float d  = distance_source_particule(s, p);
 
         if (d < EPSILON) continue;
 
