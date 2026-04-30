@@ -19,6 +19,7 @@ struct env_s {
 	float rp;					// Rayon de repultion particules
 	float is;					// intensité sources
 	float w; 					// Largeur
+	float l; 					// Longeur
 	float h;					// Hauteur
 	float dt;					// Durée d'une iteration
 	particule* particules;		// Tableau de pointeurs struct particule
@@ -34,6 +35,7 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 	environment->rp = rp;
 	environment->is = is;
 	environment->w = w;
+	environment->l = l;
 	environment->h = h;
 	environment->dt = dt;
 
@@ -61,8 +63,8 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 	return environment;
 }
 
-void free_environment(env environment) {
-	
+void free_environment(env environment)
+{
 	// Libérer les particules
 	for (int i = 0; i < environment->np; i++) {
 		free_particule(environment->particules[i]); 
@@ -112,6 +114,10 @@ float get_w(env environment) {
 	return environment->w;
 }
 
+float get_l(env environment) {
+	return environment->l;
+}
+
 float get_h(env environment) {
 	return environment->h;
 }
@@ -128,9 +134,8 @@ float get_somme_forces_x(particule p, env environment) {
     int   n  = get_np(environment);
     float fx = 0.0f;
 
-    for (int j = 0; j < n; j++) {
-        particule voisin = get_particule(environment, j);
-        if (voisin == p) continue;
+	float r  = get_r(environment);
+	int   n  = get_n(environment);
 
         float dx = x - get_x(voisin);
         float dy = y - get_y(voisin);
@@ -151,7 +156,20 @@ float get_somme_forces_x(particule p, env environment) {
 		fx += force * (dx / d);
 	}
 
-    return fx;
+		if (voisin == p) continue;
+
+		float dx = x - get_x(voisin);
+		float dy = y - get_y(voisin);
+
+		float d2 = dx * dx + dy * dy;
+
+		if (d2 < r * r) {
+			float d_c = fmaxf(sqrtf(d2), EPSILON);
+			fx += (K_REP / (d_c * d_c)) * (dx / d_c);
+		}
+	}
+
+	return fx;
 }
 
 // Fonction ajouté a la tache E.5

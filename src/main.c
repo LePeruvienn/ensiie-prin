@@ -35,6 +35,7 @@ int ns;
 float rp;
 float is;
 int w;
+int l;
 int h;
 int t;
 float dt;
@@ -59,6 +60,9 @@ void get_user_inputs()
 
 	print_message("width: ");
 	w = get_int();
+
+	print_message("length: ");
+	l = get_int();
 
 	print_message("height: ");
 	h = get_int();
@@ -87,24 +91,28 @@ void set_particles_positions(env e)
 
 		float x;
 		float y;
+		float z;
 
 		float vx = uniform(-1, 1);
 		float vy = uniform(-1, 1);
+		float vz = uniform(-1, 1);
 
 		switch(loi)
 		{
 			case 1:
 				x = uniform(0, w);
-				y = uniform(0, w);
+				y = uniform(0, l);
+				z = uniform(0, h);
 				break;
 			case 2:
 				x = normal((float) w / 2.0, (float) w / 6.0);
-				y = normal((float) h / 2.0, (float) h / 6.0);
+				y = normal((float) l / 2.0, (float) l / 6.0);
+				z = normal((float) h / 2.0, (float) h / 6.0);
 				break;
 		}
 
-		set_position(p, x, y);
-		set_speed(p, vx, vy);
+		set_position(p, x, y, z);
+		set_speed(p, vx, vy, vz);
 	}
 }
 
