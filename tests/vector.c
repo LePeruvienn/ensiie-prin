@@ -265,7 +265,7 @@ void test_vec_normalize_inplace()
 void test_mismatched_sizes()
 {
 	LOG_INFO(" Testing invalid vec size manipulation, please ignore the errors messages !");
-	LOG(" - - - - - - - - - - - - - - - - - - - - - - -                                  ");
+	LOG(" - - - - - - - - - - - - - - - - - - - - - - -								  ");
 
 	vec v2 = create_vec2(1.0, 1.0);
 	vec v3 = create_vec3(1.0, 1.0, 1.0);
@@ -278,7 +278,7 @@ void test_mismatched_sizes()
 
 	free_vec(v2); free_vec(v3);
 
-	LOG(" - - - - - - - - - - - - - - - - - - - - - - -    ");
+	LOG(" - - - - - - - - - - - - - - - - - - - - - - -	");
 	LOG_INFO(" Testing invalid vec size manipulation, END.");
 }
 
@@ -300,7 +300,7 @@ void test_zero_vector()
 void test_invalid_index()
 {
 	LOG_INFO(" Testing invalid indexes manipulation, please ignore the errors messages !");
-	LOG(" - - - - - - - - - - - - - - - - - - - - - - -                                 ");
+	LOG(" - - - - - - - - - - - - - - - - - - - - - - -								 ");
 
 	vec v = create_vec2(1.0, 2.0);
 
@@ -309,14 +309,14 @@ void test_invalid_index()
 
 	free_vec(v);
 	
-	LOG(" - - - - - - - - - - - - - - - - - - - - - - -    ");
+	LOG(" - - - - - - - - - - - - - - - - - - - - - - -	");
 	LOG_INFO(" Testing invalid indexes manipulation, END.  ");
 }
 
 void test_null_ptrs()
 {
 	LOG_INFO(" Testing NULL pointers manipulation, please ignore the erros messages !.");
-	LOG(" - - - - - - - - - - - - - - - - - - - - - - -                               ");
+	LOG(" - - - - - - - - - - - - - - - - - - - - - - -							   ");
 
 	vec v = create_vec2(1.0, 1.0);
 	float buf[2] = {1.0, 2.0};
@@ -356,6 +356,44 @@ void test_null_ptrs()
 	LOG_INFO(" Testing NULL pointers manipulation, END.");
 }
 
+void test_vec3_cross(void) {
+
+	vec u = create_vec3(1.0, 0.0, 0.0);
+	vec v = create_vec3(0.0, 1.0, 0.0);
+	vec expected = create_vec3(0.0, 0.0, 1.0);
+	
+	vec res = vec3_cross(u, v);
+	CU_ASSERT_PTR_NOT_NULL(res);
+	CU_ASSERT_TRUE(vec_equal(res, expected));
+	
+	vec res_reverse = vec3_cross(v, u);
+	vec_scale_inplace(res_reverse, -1);
+	CU_ASSERT_TRUE(vec_equal(res, res_reverse));
+
+	free_vec(u); free_vec(v); free_vec(expected);
+	free_vec(res); free_vec(res_reverse);
+}
+
+void test_vec3_cross_inplace(void) {
+
+	vec u = create_vec3(1.0, 2.0, 3.0);
+	vec v = create_vec3(4.0, 5.0, 6.0);
+	vec expected = create_vec3(-3.0, 6.0, -3.0);
+	
+	vec3_cross_inplace(u, v);
+	
+	CU_ASSERT_TRUE(vec_equal(u, expected));
+
+	vec bad_v = create_vec(4);
+	vec u_copy = vec_copy(u);
+	
+	vec3_cross_inplace(u, bad_v);
+	CU_ASSERT_TRUE(vec_equal(u, u_copy));
+
+	free_vec(u); free_vec(v); free_vec(expected);
+	free_vec(bad_v); free_vec(u_copy);
+}
+
 int main()
 {
 	CU_initialize_registry();
@@ -385,12 +423,14 @@ int main()
 	CU_add_test(suite_arithm_op, "Soustraction vecteurs", test_vec_substract);
 	CU_add_test(suite_arithm_op, "Multiplication par un scalaire", test_vec_scale);
 	CU_add_test(suite_arithm_op, "Normalisation de vecteur", test_vec_normalize);
+	CU_add_test(suite_arithm_op, "Produit vectorielle", test_vec3_cross);
 
 	// Opérations "inplace"
 	CU_add_test(suite_inplace_op, "Adddition inplace", test_vec_add_inplace);
 	CU_add_test(suite_inplace_op, "Soustraction inplace", test_vec_substract_inplace);
 	CU_add_test(suite_inplace_op, "Mult Scalaire inplace", test_vec_scale_inplace);
 	CU_add_test(suite_inplace_op, "Normalisation inplace", test_vec_normalize_inplace);
+	CU_add_test(suite_inplace_op, "Produit vectorielle", test_vec3_cross_inplace);
 
 	// Tests effets de bords
 	CU_add_test(suite_edge_cases, "Vecteur pas de même taille", test_mismatched_sizes);
