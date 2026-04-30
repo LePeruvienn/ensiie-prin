@@ -412,3 +412,55 @@ void vec_normalize_inplace(vec v)
 
 	vec_scale_inplace(v, 1 / l);
 }
+
+
+vec vec3_cross(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to cross product a null vector ! Returned NULL.", NULL);
+
+	if (u->size != 3 || v->size != 3)
+	{
+		LOG_ERROR("Trying to cross product with a vector that is not of size 3 ! Returned NULL");
+		return NULL;
+	}
+
+	float ux = vec_get_x(u);
+	float uy = vec_get_y(u);
+	float uz = vec_get_z(u);
+
+	float vx = vec_get_x(v);
+	float vy = vec_get_y(v);
+	float vz = vec_get_z(v);
+
+	return create_vec3(
+		(uy * vz) - (uz * vy),
+		(uz * vx) - (ux * vz),
+		(ux * vy) - (uy * vx)
+	);
+}
+
+void vec3_cross_inplace(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to cross product a null vector.", );
+
+	if (u->size != 3 || v->size != 3)
+	{
+		LOG_ERROR("Trying to cross product with a vector that is not of size 3.");
+		return;
+	}
+
+	float ux = vec_get_x(u);
+	float uy = vec_get_y(u);
+	float uz = vec_get_z(u);
+
+	float vx = vec_get_x(v);
+	float vy = vec_get_y(v);
+	float vz = vec_get_z(v);
+
+	vec_set_xyz(
+		u,
+		(uy * vz) - (uz * vy),
+		(uz * vx) - (ux * vz),
+		(ux * vy) - (uy * vx)
+	);
+}
