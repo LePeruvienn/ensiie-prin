@@ -3,6 +3,7 @@
 #include "distribution.h"
 #include "particule.h"
 #include "source.h"
+#include "logger.h"
 
 /**
  * \file main.c
@@ -107,6 +108,38 @@ void get_user_inputs()
 		print_message(" 2) Normal");
 
 		loi = get_int();
+	}
+	if (get_env_float("iteration_dt", &dt) != 0)
+	{
+		print_message("dt: ");
+		dt = get_float();
+	}
+
+	dt = dt / 1000.0;
+
+	if (get_env_int("loi", &loi) != 0 || (loi != 1 && loi != 2))
+	{
+		print_message("Loi:");
+		print_message(" 1) Uniform");
+		print_message(" 2) Normal");
+
+		loi = get_int();
+	}
+
+	if (get_env_bool("print_config"))
+	{
+		LOG("-------- ENV CONFIG ---------");
+		LOG("- np  [ %d ]", np);
+		LOG("- ns  [ %d ]", ns);
+		LOG("- rp  [ %f ]", rp);
+		LOG("- is  [ %f ]", is);
+		LOG("- w   [ %d ]", w);
+		LOG("- l   [ %d ]", l);
+		LOG("- h   [ %d ]", h);
+		LOG("- t   [ %d ]", t);
+		LOG("- dt  [ %f ]", dt);
+		LOG("- loi [ %d ]", loi);
+		LOG("-----------------------------");
 	}
 }
 

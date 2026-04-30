@@ -1,6 +1,8 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
+#include <stdbool.h>
+
 /**
  * \file interface.h
  * \brief Ensemble de fonctions d'interface
@@ -57,6 +59,13 @@ int get_env_int(char* name, int* out);
  * \return 0 si la valeur est valide, autre sinon
  */
 int get_env_float(char* name, float* out);
+
+/**
+ * \brief Permet d'interpréter la valeur d'une variable d'environnement comme un booléen
+ * 
+ * \return faux si la valeur n'est pas vide ou si elle vaut 0 ou 'false', vrai sinon 
+ */
+bool get_env_bool(char* name);
 
 /**
  * \brief Renvoie un entier provenant de l'entrée standard. 

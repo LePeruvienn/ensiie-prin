@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
+#include <string.h>
 
 void print_particule(particule p) {
 	printf("Particule en (%f, %f), vitesse (%f, %f)\n", get_x(p), get_y(p), get_vx(p), get_vy(p));
@@ -81,6 +82,18 @@ int get_env_float(char* name, float* out)
 	*out = f;
 
 	return 0;
+}
+
+bool get_env_bool(char* name)
+{
+	char* value = getenv(name);
+
+	if (value == NULL || *value == '\0' || strcmp(value, "false") == 0 || value[0] == '0')
+	{
+		return false;
+	}
+
+	return true;
 }
 
 int get_int(){
