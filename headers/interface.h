@@ -43,6 +43,21 @@ void print_environment(env env);
  */
 void print_message(char * msg);
 
+
+/**
+ * \brief Essaye de récupérer un entier dans la variable d'environnement donner en paramêtre.
+ * 
+ * \return 0 si la valeur est valide, autre sinon
+ */
+int get_env_int(char* name, int* out);
+
+/**
+ * \brief Essaye de récupérer un flottant dans la variable d'environnement donner en paramêtre.
+ * 
+ * \return 0 si la valeur est valide, autre sinon
+ */
+int get_env_float(char* name, float* out);
+
 /**
  * \brief Renvoie un entier provenant de l'entrée standard. 
  * 

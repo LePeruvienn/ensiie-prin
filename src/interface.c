@@ -1,11 +1,11 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "interface.h"
 #include "particule.h"
 #include "source.h"
 #include "environment.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
 
 void print_particule(particule p) {
 	printf("Particule en (%f, %f), vitesse (%f, %f)\n", get_x(p), get_y(p), get_vx(p), get_vy(p));
@@ -23,6 +23,64 @@ void print_environment(env env) {
 
 void print_message(char * msg){
 	printf("%s\n", msg);
+}
+
+int get_env_int(char* name, int* out)
+{
+	char* value = getenv(name);
+
+	if (value == NULL || *value == '\0')
+	{
+		return -1;
+	}
+
+	char* end;
+	errno = 0;
+
+	long n = strtol(value, &end, 10);
+
+	if (end == value || *end != '\0') 
+	{
+		return -2;
+	}
+
+	if (errno == ERANGE)
+	{
+		return -3;
+	}
+
+	*out = (int) n;
+
+	return 0;
+}
+
+int get_env_float(char* name, float* out)
+{
+	char* value = getenv(name);
+
+	if (value == NULL || *value == '\0')
+	{
+		return -1;
+	}
+
+	char* end;
+	errno = 0;
+
+	float f = strtof(value, &end);
+
+	if (end == value || *end != '\0') 
+	{
+		return -2;
+	}
+
+	if (errno == ERANGE)
+	{
+		return -3;
+	}
+
+	*out = f;
+
+	return 0;
 }
 
 int get_int(){

@@ -46,38 +46,68 @@ int loi;
  */
 void get_user_inputs()
 {
-	print_message("Number of particules: ");
-	np = get_int();
+	if (get_env_int("nb_particules", &np) != 0)
+	{
+		print_message("Number of particules: ");
+		np = get_int();
+	}
 
-	print_message("rayon de repousse particules: ");
-	rp = get_float();
+	if (get_env_float("rayon_particule", &rp) != 0)
+	{
+		print_message("rayon de repousse particules: ");
+		rp = get_float();
+	}
 
-	//print_message("Number of sources: ");
-	ns = 10;//get_int();
+	if (get_env_int("nb_sources", &ns) != 0)
+	{
+		print_message("Number of sources: ");
+		ns = get_int();
+	}
 
-	//print_message("Force de repousse sources: ");
-	is = 1;//get_float();
+	if (get_env_float("force_sources", &is) != 0)
+	{
+		print_message("Force de repousse sources: ");
+		is = get_float();
+	}
 
-	print_message("width: ");
-	w = get_int();
+	if (get_env_int("env_width", &w) != 0)
+	{
+		print_message("width: ");
+		w = get_int();
+	}
 
-	print_message("length: ");
-	l = get_int();
+	if (get_env_int("env_height", &h) != 0)
+	{
+		print_message("height: ");
+		h = get_int();
+	}
 
-	print_message("height: ");
-	h = get_int();
+	if (get_env_int("env_length", &l) != 0)
+	{
+		print_message("length: ");
+		l = get_int();
+	}
 
-	print_message("iterations: ");
-	t = get_int();
+	if (get_env_int("nb_iteration", &t) != 0)
+	{
+		print_message("iterations: ");
+		t = get_int();
+	}
 
-	print_message("dt: ");
-	dt = get_int();
+	if (get_env_int("iteration_dt", &t) != 0)
+	{
+		print_message("dt: ");
+		dt = get_int();
+	}
 
-	print_message("Loi:");
-	print_message(" 1) Uniform");
-	print_message(" 2) Normal");
+	if (get_env_int("loi", &t) != 0 && (t == 1 || t == 2))
+	{
+		print_message("Loi:");
+		print_message(" 1) Uniform");
+		print_message(" 2) Normal");
 
-	loi = get_int();
+		loi = get_int();
+	}
 }
 
 /**
