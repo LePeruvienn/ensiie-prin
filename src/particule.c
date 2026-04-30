@@ -1,4 +1,3 @@
-#include "vector.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +43,18 @@ void move(particule p, float dt)
 	vec v = vec_scale(p->vel, dt);
 	vec_add_inplace(p->pos, v);
 	free_vec(v);
+}
+
+
+
+vec get_pos(particule p)
+{
+    return p->pos;
+}
+
+vec get_vel(particule p)
+{
+    return p->vel;
 }
 
 float get_x(particule p)

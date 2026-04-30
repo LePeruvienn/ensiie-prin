@@ -2,6 +2,8 @@
 #include "particule.h"
 #include "source.h"
 #include "distribution.h"
+#include "vector.h"
+
 #include <stdlib.h>
 #include <math.h>
 
@@ -26,7 +28,7 @@ struct env_s {
 	source* sources;		    // Tableau de pointeurs struct source
 };
 
-env create_environment(int np, int ns, float rp, float is, float w, float h, float dt) {
+env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt) {
 	
 	env environment = malloc(sizeof(struct env_s));
 
@@ -48,7 +50,9 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 		environment->particules[i] = create_particule(
 										environment->w/2,
 										environment->h/2,
+										environment->l/2,
 										1,
+										0,
 										0,
 										2);
 	}
@@ -57,6 +61,7 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 		environment->sources[i] = create_source(
 										environment->w/2,
 										environment->h/2,
+										environment->l/2,
 										environment->is);
 	}
 
@@ -127,84 +132,124 @@ float get_dt(env environment) {
 }
 
 // Fonction ajouté a la tache E.5
-float get_somme_forces_x(particule p, env environment) {
+float get_somme_forces_x(particule p, env environment)
+{
     float x  = get_x(p);
-    float y  = get_y(p);
     float r  = get_rp(environment);
     int   n  = get_np(environment);
+
     float fx = 0.0f;
 
-	float r  = get_r(environment);
-	int   n  = get_n(environment);
-
-        float dx = x - get_x(voisin);
-        float dy = y - get_y(voisin);
-        float d  = sqrtf(dx*dx + dy*dy);
-
-        if (d >= r) continue;
-
-        if (d < EPSILON) {
-            float angle = uniform(0.0f, 2.0f * M_PI);
-            fx += cosf(angle) * MAX_FORCE;;
-			continue;
-		}
-
-		// force de répulsion Loi de Coulomb
-		float force = K_REP / (d * d);
-		if (force > MAX_FORCE) force = MAX_FORCE; // Plafonnement
-
-		fx += force * (dx / d);
-	}
-
-		if (voisin == p) continue;
-
-		float dx = x - get_x(voisin);
-		float dy = y - get_y(voisin);
-
-		float d2 = dx * dx + dy * dy;
-
-		if (d2 < r * r) {
-			float d_c = fmaxf(sqrtf(d2), EPSILON);
-			fx += (K_REP / (d_c * d_c)) * (dx / d_c);
-		}
-	}
-
-	return fx;
-}
-
-// Fonction ajouté a la tache E.5
-float get_somme_forces_y(particule p, env environment) {
-    float x  = get_x(p);
-    float y  = get_y(p);
-    float r  = get_rp(environment);
-    int   n  = get_np(environment);
-    float fy = 0.0f;
-
-    for (int j = 0; j < n; j++) {
+    for (int j = 0; j < n; j++)
+    {
         particule voisin = get_particule(environment, j);
-        if (voisin == p) continue; // soi-même
+
+        if (voisin == p) continue;
 
         float dx = x - get_x(voisin);
-        float dy = y - get_y(voisin);
-        float d  = sqrtf(dx*dx + dy*dy);
+        float d  = distanceve(p, voisin);
 
         if (d >= r) continue;
 
-		// On génère une force de séparation aléatoire no => NaN
-        if (d < EPSILON) {
-            float angle = uniform(0.0f, 2.0f * M_PI);
-            fy += sinf(angle) * MAX_FORCE;;
+        if (d < EPSILON)
+        {
+            float theta = acosf(uniform(-1, 1));
+            float phi = uniform(0.0f, 2.0f * M_PI);
+
+            fx += sinf(theta) * cosf(phi) * MAX_FORCE;
             continue;
         }
 
-		// force de répulsion Loi de Coulomb
-		float force = K_REP / (d * d);
-		if (force > MAX_FORCE) force = MAX_FORCE; // Plafonnement
+        // force de répulsion Loi de Coulomb
+        float force = K_REP / (d * d);
+        if (force > MAX_FORCE) force = MAX_FORCE; // Plafonnement
+
+        fx += force * (dx / d);
+    }
+
+    return fx;
+}
+
+// Fonction ajouté a la tache E.5
+float get_somme_forces_y(particule p, env environment)
+{
+    float y  = get_y(p);
+    float r  = get_rp(environment);
+    int   n  = get_np(environment);
+
+    float fy = 0.0f;
+
+    for (int j = 0; j < n; j++) {
+
+        particule voisin = get_particule(environment, j);
+
+        if (voisin == p) continue; // soi-même
+
+        float dy = y - get_y(voisin);
+        float d  = distanceve(p, voisin);
+
+        if (d >= r) continue;
+
+        // On génère une force de séparation aléatoire no => NaN
+        if (d < EPSILON)
+        {
+            float theta = acosf(uniform(-1, 1));
+            float phi = uniform(0.0f, 2.0f * M_PI);
+
+            fy += sinf(theta)  * sinf(phi) * MAX_FORCE;
+
+            continue;
+        }
+
+        // force de répulsion Loi de Coulomb
+        float force = K_REP / (d * d);
+        if (force > MAX_FORCE) force = MAX_FORCE; // Plafonnement
 
         fy += force * (dy / d);
     }
 
     return fy;
+}
+
+// Fonction ajouté a la tache E.5
+float get_somme_forces_z(particule p, env environment)
+{
+
+    float z  = get_z(p);
+    float r  = get_rp(environment);
+    int   n  = get_np(environment);
+
+    float fz = 0.0f;
+
+    for (int j = 0; j < n; j++)
+    {
+
+        particule voisin = get_particule(environment, j);
+
+        if (voisin == p) continue; // soi-même
+
+        float dz = z - get_z(voisin);
+        float d  = distanceve(p, voisin);
+
+        if (d >= r) continue;
+
+        // On génère une force de séparation aléatoire no => NaN
+        if (d < EPSILON) {
+
+            float theta_cos = uniform(-1.0f, 1.0f);
+            fz += theta_cos * MAX_FORCE;;
+
+            continue;
+        }
+
+        // force de répulsion Loi de Coulomb
+        float force = K_REP / (d * d);
+        if (force > MAX_FORCE) force = MAX_FORCE; // Plafonnement
+
+        fz += force * (dz / d);
+    }
+
+    return fz;
 }
 
 /* 
@@ -265,65 +310,112 @@ float get_force_source_y(particule p, env environment) {
     return fy;
 }
 
+// TODO
+float get_force_source_z(particule p, env environment) {
+
+    float fz = 0.0f;
+    int   ns = get_ns(environment);
+
+    for (int j = 0; j < ns; j++) {
+
+        source s = get_source(environment, j);
+
+        float dz = get_source_z(s) - get_z(p);
+		float d  = distance_source_particule(s, p);
+
+        if (d < EPSILON) continue;
+
+        float force = K_OBJ * get_intensite(s) / (d * d); // intesite / distance = force
+
+        if (force >  MAX_FORCE) force =  MAX_FORCE;
+        if (force < -MAX_FORCE) force = -MAX_FORCE;
+
+        fz += force * (dz / d); // force * direction
+    }
+
+    return fz;
+}
+
 // Rebond sur les murs
 // Fonction ajouté a la tache E.5
-void handle_walls(particule p, float w, float h) {
+void handle_walls(particule p, float w, float h, float l) {
+
     float x  = get_x(p);
     float y  = get_y(p);
+    float z  = get_z(p);
+
     float vx = get_vx(p);
     float vy = get_vy(p);
+    float vz = get_vz(p);
 
     if (x < 0 || x > w) {
+
         vx = -vx;
         x  = (x < 0) ? 0 : w;
-        set_position(p, x, y);
-        set_speed(p, vx, vy);
+        set_position(p, x, y, z);
+        set_speed(p, vx, vy, vz);
     }
 
     if (y < 0 || y > h) {
         vy = -vy;
         y  = (y < 0) ? 0 : h;
-        set_position(p, x, y);
-        set_speed(p, vx, vy);
+        set_position(p, x, y, z);
+        set_speed(p, vx, vy, vz);
+    }
+
+    if (z < 0 || z > l)
+    {
+        vz = -vz;
+        z = (z < 0) ? 0 : l;
+        set_position(p, x, y, z);
+        set_speed(p, vx, vy, vz);
     }
 }
 
 // Applique l'accélération
 // Fonction ajouté a la tache E.5
 void apply_acceleration(particule p, env environment) {
+
     float masse = get_masse(p);
     float dt    = get_dt(environment);
+
     float vx    = get_vx(p);
     float vy    = get_vy(p);
+    float vz    = get_vz(p);
 
     // Répulsion inter-particules (Coulomb, nulle si d > rp)
     float forceX = get_somme_forces_x(p, environment);
     float forceY = get_somme_forces_y(p, environment);
+    float forceZ = get_somme_forces_z(p, environment);
 
     // Attraction/répulsion des sources
     forceX += get_force_source_x(p, environment);
     forceY += get_force_source_y(p, environment);
+    forceZ += get_force_source_z(p, environment);
 
     // Frottement fluide
     forceX += -K_FROT * vx;
     forceY += -K_FROT * vy;
+    forceZ += -K_FROT * vz;
 
     // update speed
     set_speed(p, vx + (forceX / masse) * dt, 
-                 vy + (forceY / masse) * dt);
+                 vy + (forceY / masse) * dt,
+                 vz + (forceZ / masse) * dt);
 }
 
 void move_particules(env environment) {
     int   n  = get_np(environment);
     float w  = get_w(environment);
     float h  = get_h(environment);
+    float l  = get_l(environment);
     float dt = get_dt(environment);
 
     for (int i = 0; i < n; i++) {
         particule p = get_particule(environment, i);
 
         move(p, dt);               // x += vx*dt, y += vy*dt
-        handle_walls(p, w, h);     // rebond + recalage
+        handle_walls(p, w, h, l);     // rebond + recalage
         apply_acceleration(p, environment); // F_rep + F_src + F_frot → v
     }
 }

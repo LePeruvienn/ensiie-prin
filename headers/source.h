@@ -34,10 +34,11 @@ typedef struct source_s* source;
  *
  * \param x         coordonnée x de la source
  * \param y         coordonnée y de la source
+ * \param y         coordonnée z de la source
  * \param intensite intensité de la source (positif = attraction, négatif = répulsion)
  * \return          source créée
  */
-source create_source(float x, float y, float intensite);
+source create_source(float x, float y, float z, float intensite);
 
 /**
  * \brief libère la mémoire allouée pour une source.
@@ -63,6 +64,14 @@ float get_source_x(source s);
 float get_source_y(source s);
 
 /**
+ * \brief renvoie la coordonnée z de la source.
+ *
+ * \param s source
+ * \return  coordonnée z
+ */
+float get_source_z(source s);
+
+/**
  * \brief renvoie l'intensité de la source.
  *
  * \param s source
@@ -76,8 +85,9 @@ float get_intensite(source s);
  * \param s source
  * \param x nouvelle coordonnée x
  * \param y nouvelle coordonnée y
+ * \param z nouvelle coordonnée z
  */
-void set_source_position(source s, float x, float y);
+void set_source_position(source s, float x, float y, float z);
 
 /**
  * \brief modifie l'intensité de la source.

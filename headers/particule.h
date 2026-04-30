@@ -1,6 +1,8 @@
 #ifndef PARTICULE_H
 #define PARTICULE_H
 
+#include "vector.h"
+
 /**
 * \file particule.h
 * 
@@ -49,6 +51,20 @@ particule create_particule(float x, float y, float z,
 * \param p Particule à libérer
 */
 void free_particule(particule p);
+
+/** 
+* \brief Fonction qui retourne le vecteur position de la particule
+* \param p Particule dont on veut l'abscisse
+* \return vecteur position
+*/
+vec get_pos(particule p);
+
+/** 
+* \brief Fonction qui retourne le vecteur vélocité de la particule
+* \param p Particule dont on veut l'abscisse
+* \return vecteur vélocité
+*/
+vec get_vel(particule p);
 
 /** 
 * \brief Fonction qui retourne l'abscisse de la particule \a p

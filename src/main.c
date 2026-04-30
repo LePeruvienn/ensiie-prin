@@ -127,20 +127,23 @@ void set_sources_positions(env e) //ajouté a la tache E.5
 
 		float x;
 		float y;
+		float z;
 
 		switch(loi)
 		{
 			case 1:
 				x = uniform(0, w);
 				y = uniform(0, w);
+				z = uniform(0, l);
 				break;
 			case 2:
 				x = normal((float) w / 2.0, (float) w / 6.0);
 				y = normal((float) h / 2.0, (float) h / 6.0);
+				z = normal((float) l / 2.0, (float) l / 6.0);
 				break;
 		}
 
-		set_source_position(s, x, y);
+		set_source_position(s, x, y, z);
 	}
 }
 
@@ -162,7 +165,7 @@ int main(int argc, char** argv)
 	get_user_inputs();
 
 	// Lancement du logiciel
-	env e = create_environment(np, ns, rp, is, w, h, dt);
+	env e = create_environment(np, ns, rp, is, w, h, l, dt);
 
 	// Mise en place de la position des particules selon la loi
 	set_particles_positions(e);

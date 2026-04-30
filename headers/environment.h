@@ -53,11 +53,12 @@ typedef struct env_s* env;
  * \param rp rayon de répulsion inter-particules
  * \param is intensité des sources
  * \param w  largeur de l'environnement
+ * \param l  longeur de l'environnement
  * \param h  hauteur de l'environnement
  * \param dt durée d'une itération
  * \return   environnement créé
  */
-env create_environment(int np, int ns, float rp, float is, float w, float h, float dt);
+env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt);
  
 /** 
  * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer
@@ -150,7 +151,7 @@ float get_h(env environment);
 float get_dt(env environment);
 
 /** 
- * \brief calcule la somme des forces de répulsion inter-particules selon l'axe xpour la particule p
+ * \brief calcule la somme des forces de répulsion inter-particules selon l'axe x pour la particule p
  * 
  * \param p particule
  * \param environment environnement
@@ -159,13 +160,22 @@ float get_dt(env environment);
 float get_somme_forces_x(particule p, env environment);
  
 /** 
- * \brief calcule la somme des forces de répulsion inter-particules selon l'axe ypour la particule p
+ * \brief calcule la somme des forces de répulsion inter-particules selon l'axe y pour la particule p
  * 
  * \param p particule
  * \param environment environnement
  * \return composante y de la force résultante
  */
 float get_somme_forces_y(particule p, env environment);
+
+/** 
+ * \brief calcule la somme des forces de répulsion inter-particules selon l'axe z pour la particule p
+ * 
+ * \param p particule
+ * \param environment environnement
+ * \return composante y de la force résultante
+ */
+float get_somme_forces_z(particule p, env environment);
 
 /** 
  * \brief calcule la force d'attraction exercée par les sources sur p selon l'axe x
@@ -188,6 +198,16 @@ float get_force_source_x(particule p, env environment);
 float get_force_source_y(particule p, env environment);
 
 /** 
+ * \brief calcule la force d'attraction exercée par les sources sur p selon l'axe z
+ * (loi de Coulomb, plafonnée à MAX_FORCE).
+ * 
+ * \param p particule
+ * \param environment environnement
+ * \return composante y de la force des sources
+ */
+float get_force_source_z(particule p, env environment);
+
+/** 
  * \brief gère les rebonds de p sur les bords de l'environnement :
  * inverse la composante de vitesse concernée et recale la position.
  * 
@@ -195,7 +215,7 @@ float get_force_source_y(particule p, env environment);
  * \param w largeur de l'environnement
  * \param h hauteur de l'environnement
  */
-void handle_walls(particule p, float w, float h);
+void handle_walls(particule p, float w, float h, float l);
 
 /** 
  * \brief applique toutes les forces (répulsion inter-particules, attraction des sources,
