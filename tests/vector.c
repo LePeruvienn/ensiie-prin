@@ -4,8 +4,7 @@
 #include "logger.h"
 #include "vector.h"
 
-#include "stdlib.h"
-#include "stdbool.h"
+#define M_PI 3.14159265358979323846
 
 float x = 0.0;
 float y = 1.0;
@@ -394,6 +393,66 @@ void test_vec3_cross_inplace(void) {
 	free_vec(bad_v); free_vec(u_copy);
 }
 
+void test_angles()
+{
+	vec u = create_vec2(1.0, 0.0);
+	vec v = create_vec2(0.0, 1.0);
+	CU_ASSERT_DOUBLE_EQUAL(vec_angle(u, v), M_PI / 2.0, 0.0001);
+
+	vec v_neg = create_vec2(0.0, -1.0);
+	CU_ASSERT_DOUBLE_EQUAL(vec2_angle_oriented(u, v), M_PI / 2.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec2_angle_oriented(u, v_neg), -M_PI / 2.0, 0.0001);
+
+	vec u3 = create_vec3(1.0, 0.0, 0.0);
+	vec v3 = create_vec3(0.0, 1.0, 0.0);
+	vec axis = create_vec3(0.0, 0.0, 1.0);
+	vec axis_inv = create_vec3(0.0, 0.0, -1.0);
+
+	CU_ASSERT_DOUBLE_EQUAL(vec3_angle_oriented(u3, v3, axis), M_PI / 2.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec3_angle_oriented(u3, v3, axis_inv), -M_PI / 2.0, 0.0001);
+
+	free_vec(u); free_vec(v); free_vec(v_neg);
+	free_vec(u3); free_vec(v3); free_vec(axis); free_vec(axis_inv);
+}
+
+void test_vec2_rotate()
+{
+	vec v = create_vec2(1.0, 0.0);
+	float angle = M_PI / 2.0;
+	
+	vec rotated = vec2_rotate(v, angle);
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_x(rotated), 0.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_y(rotated), 1.0, 0.0001);
+
+	vec2_rotate_inplace(v, angle);
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_x(v), 0.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_y(v), 1.0, 0.0001);
+
+	free_vec(v); free_vec(rotated);
+}
+
+void test_vec3_rotate()
+{
+	vec v = create_vec3(1.0, 0.0, 0.0);
+	vec axis = create_vec3(0.0, 0.0, 1.0);
+	
+	vec res = vec3_rotate(v, axis, M_PI / 2.0);
+	
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_x(res), 0.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_y(res), 1.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_get_z(res), 0.0, 0.0001);
+
+	free_vec(v); free_vec(axis); free_vec(res);
+}
+
+void test_conversions()
+{
+	CU_ASSERT_DOUBLE_EQUAL(vec_deg_to_rad(180.0), M_PI, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_deg_to_rad(90.0), M_PI / 2.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_rad_to_deg(M_PI), 180.0, 0.0001);
+	CU_ASSERT_DOUBLE_EQUAL(vec_rad_to_deg(M_PI / 4.0), 45.0, 0.0001);
+}
+
 int main()
 {
 	CU_initialize_registry();
@@ -402,6 +461,7 @@ int main()
 	CU_pSuite suite_bool = CU_add_suite("Opération booléennes", 0, 0);
 	CU_pSuite suite_scal_op = CU_add_suite("Opération scalaires", 0, 0);
 	CU_pSuite suite_arithm_op = CU_add_suite("Opération arithmétiques", 0, 0);
+	CU_pSuite suite_angles_op = CU_add_suite("Opération sur angles", 0, 0);
 	CU_pSuite suite_inplace_op = CU_add_suite("Opération 'inplace'", 0, 0);
 	CU_pSuite suite_edge_cases = CU_add_suite("Effets de bords", 0, 0);
 
@@ -424,6 +484,12 @@ int main()
 	CU_add_test(suite_arithm_op, "Multiplication par un scalaire", test_vec_scale);
 	CU_add_test(suite_arithm_op, "Normalisation de vecteur", test_vec_normalize);
 	CU_add_test(suite_arithm_op, "Produit vectorielle", test_vec3_cross);
+
+	// Opération sur angles
+	CU_add_test(suite_angles_op, "Angle entre deux vecteurs", test_angles);
+	CU_add_test(suite_angles_op, "Rotation sur vecteur de taille 2", test_vec2_rotate);
+	CU_add_test(suite_angles_op, "Rotation sur vecteur de taille 3", test_vec3_rotate);
+	CU_add_test(suite_angles_op, "Conversion degré radians", test_conversions);
 
 	// Opérations "inplace"
 	CU_add_test(suite_inplace_op, "Adddition inplace", test_vec_add_inplace);

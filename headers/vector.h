@@ -295,5 +295,73 @@ vec vec3_cross(vec u, vec v);
 */
 void vec3_cross_inplace(vec u, vec v);
 
+/** 
+* \brief Calcule l'angle (non-orienté) entre deux vecteurs en radians
+* \param u vecteur \a u
+* \param v vecteur \a v
+* \return angle entre u et v en radians [0, PI]
+*/
+float vec_angle(vec u, vec v);
+
+/** 
+* \brief Calcule l'angle orienté entre deux vecteurs de taille 2
+* \return angle en radians entre [-PI, PI]
+*/
+float vec2_angle_oriented(vec u, vec v);
+
+/** 
+* \brief Calcule l'angle orienté entre deux vecteurs de taille 3 par rapport à un axe de référence
+* \param u vecteur u
+* \param v vecteur v
+* \param axis vecteur normal définissant le plan de rotation
+* \return angle en radians entre [-PI, PI]
+*/
+float vec3_angle_oriented(vec u, vec v, vec axis);
+
+/** 
+* \brief Créer un nouveau vecteur qui est le résultat de la  rotation du vecteur \a v de taille 2 d'un angle \a alpha
+* \param v vecteur \a v à tourner
+* \param alpha angle de rotation en radians
+* \return nouveau vecteur de taille 2 après rotation
+*/
+vec vec2_rotate(vec v, float alpha);
+
+/** 
+* \brief Effectue une rotation du vecteur \a v de taille 2 d'un angle \a alpha et modifie le vecteur \a v de taille 2
+* \param v vecteur \a v à modifier
+* \param alpha angle de rotation en radians
+*/
+void vec2_rotate_inplace(vec v, float alpha);
+
+/** 
+* \brief Créer un nouveau vecteur qui est le résultat 3D autour d'un axe du vecteur \a v de taille 3
+* \param v vecteur \a v à tourner
+* \param axis axe de rotation (doit être normalisé)
+* \param alpha angle en radians
+* \return nouveau vecteur de taille 3 après rotation
+*/
+vec vec3_rotate(vec v, vec axis, float alpha);
+
+/** 
+* \brief Effectue une rotation autour d'un axe du vecteur \a v de taille 3 d'un angle \a alpha et modifie le vecteur \a v
+* \param v vecteur \a v à modifier
+* \param alpha angle de rotation en radians
+*/
+void vec3_rotate_inplace(vec v, vec axis, float alpha);
+
+/** 
+* \brief Convertit un angle de degrés vers radians
+* \param deg angle en degrés
+* \return angle en radians
+*/
+float vec_deg_to_rad(float deg);
+
+/** 
+* \brief Convertit un angle de radians vers degrés
+* \param rad angle en radians
+* \return angle en degrés
+*/
+float vec_rad_to_deg(float rad);
+
 #endif // VECTOR_H
 

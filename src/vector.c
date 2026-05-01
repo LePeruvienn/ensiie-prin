@@ -1,6 +1,8 @@
 #include "vector.h"
 #include "logger.h"
 
+#define M_PI 3.14159265358979323846
+
 #include <stdlib.h>
 #include <math.h>
 #include <float.h>
@@ -463,4 +465,159 @@ void vec3_cross_inplace(vec u, vec v)
 		(uz * vx) - (ux * vz),
 		(ux * vy) - (uy * vx)
 	);
+}
+
+float vec_angle(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Angle calculation with NULL vector! Returned 0.0.", 0.0);
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes don't match! Returned 0.0.", 0.0);
+
+	float dot = vec_dot(u, v);
+	float len_product = vec_length(u) * vec_length(v);
+
+	if (len_product == 0.0)
+	{
+		LOG_ERROR("Angle calculation with a zero-length vector! Returned 0.0.");
+		return 0.0;
+	}
+
+	float cos_theta = dot / len_product;
+
+	if (cos_theta > 1.0)
+	{
+		cos_theta = 1.0;
+	}
+	else if (cos_theta < -1.0)
+	{
+		cos_theta = -1.0;
+	}
+
+	return acosf(cos_theta);
+}
+
+float vec2_angle_oriented(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Angle calculation with NULL vector! Returned 0.0.", 0.0);
+
+	if (u->size != 2 || v->size != 2)
+	{
+		LOG_ERROR("vec2_angle_oriented requires vectors of size 2! Returned 0.0.");
+		return 0.0;
+	}
+
+	// atan2(det(u,v), dot(u,v))
+	float dot = (u->buf[0] * v->buf[0]) + (u->buf[1] * v->buf[1]);
+	float det = (u->buf[0] * v->buf[1]) - (u->buf[1] * v->buf[0]);
+
+	return atan2f(det, dot);
+}
+
+float vec3_angle_oriented(vec u, vec v, vec axis)
+{
+	CHECK_VEC_NULL2(u, v, "Angle calculation with NULL vector! Returned 0.0.", 0.0);
+	CHECK_VEC_NULL(axis, "Reference axis is NULL! Returned 0.0.", 0.0);
+
+	if (u->size != 3 || v->size != 3 || axis->size != 3)
+	{
+		LOG_ERROR("vec3_angle_oriented requires vectors of size 3! Returned 0.0.");
+		return 0.0;
+	}
+
+	vec cross = vec3_cross(u, v);
+
+	float angle = vec_angle(u, v);
+	float direction = vec_dot(cross, axis);
+
+	free_vec(cross);
+
+	return (direction < 0.0) ? -angle : angle;
+}
+
+vec vec2_rotate(vec v, float alpha)
+{
+	CHECK_VEC_NULL(v, "Rotating NULL vector! Returned NULL.", NULL);
+
+	if (v->size != 2)
+	{
+		LOG_ERROR("vec2_rotate requires a vector of size 2! Returned NULL.");
+		return NULL;
+	}
+
+	vec u = create_vec(2);
+
+	float c = cosf(alpha);
+	float s = sinf(alpha);
+
+	u->buf[0] = v->buf[0] * c - v->buf[1] * s;
+	u->buf[1] = v->buf[0] * s + v->buf[1] * c;
+
+	return u;
+}
+
+void vec2_rotate_inplace(vec v, float alpha)
+{
+	CHECK_VEC_NULL(v, "Rotating NULL vector!", );
+	if (v->size != 2)
+	{
+		LOG_ERROR("vec2_rotate_inplace requires a vector of size 2!");
+		return;
+	}
+
+	float x = v->buf[0];
+	float y = v->buf[1];
+	float c = cosf(alpha);
+	float s = sinf(alpha);
+
+	v->buf[0] = x * c - y * s;
+	v->buf[1] = x * s + y * c;
+}
+
+vec vec3_rotate(vec v, vec axis, float alpha)
+{
+	CHECK_VEC_NULL2(v, axis, "Rotation with NULL vector! Returned NULL.", NULL);
+
+	if (v->size != 3 || axis->size != 3)
+	{
+		LOG_ERROR("vec3_rotate requires vectors of size 3! Returned NULL.");
+		return NULL;
+	}
+
+	// Formule de Rodrigues : v_rot = v*cos(a) + (axis x v)*sin(a) + axis*(axis.v)*(1-cos(a))
+	float c = cosf(alpha);
+	float s = sinf(alpha);
+	float dot = vec_dot(axis, v);
+
+	vec cross = vec3_cross(axis, v);
+
+	vec u = create_vec(3);
+
+	for (int i = 0; i < 3; i++)
+	{
+		u->buf[i] = v->buf[i] * c + cross->buf[i] * s +  axis->buf[i] * dot * (1.0 - c);
+	}
+
+	free_vec(cross);
+
+	return u;
+}
+
+void vec3_rotate_inplace(vec v, vec axis, float alpha)
+{
+	vec rotated = vec3_rotate(v, axis, alpha);
+
+	if (rotated)
+	{
+		vec_copy_inplace(v, rotated);
+		free_vec(rotated);
+	}
+}
+
+float vec_deg_to_rad(float deg)
+{
+	return deg * (M_PI / 180.0);
+}
+
+float vec_rad_to_deg(float rad)
+{
+	return rad * (180.0 / M_PI);
 }
