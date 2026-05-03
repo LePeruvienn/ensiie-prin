@@ -95,20 +95,6 @@ void get_user_inputs()
 		t = get_int();
 	}
 
-	if (get_env_int("iteration_dt", &t) != 0)
-	{
-		print_message("dt: ");
-		dt = get_int();
-	}
-
-	if (get_env_int("loi", &t) != 0 && (t == 1 || t == 2))
-	{
-		print_message("Loi:");
-		print_message(" 1) Uniform");
-		print_message(" 2) Normal");
-
-		loi = get_int();
-	}
 	if (get_env_float("iteration_dt", &dt) != 0)
 	{
 		print_message("dt: ");
