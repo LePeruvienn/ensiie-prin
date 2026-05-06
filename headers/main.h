@@ -1,3 +1,17 @@
+/**
+ *  WARNING
+ *  WARNING
+ *  WARNING
+ *
+ *  THIS IS A COPY OF MAIN.C WITHOUT int main() FUNCTION TO MAKE OTHER .C FILES ABLE TO USE MAIN FILE FUNCTIONS !!
+ *  THIS IS A COPY OF MAIN.C WITHOUT int main() FUNCTION TO MAKE OTHER .C FILES ABLE TO USE MAIN FILE FUNCTIONS !!
+ *
+ *  THIS HEADER IS MEANT TO ONLY BE USED FOR TEST SCRIPTS !!!
+ *  THIS HEADER IS MEANT TO ONLY BE USED FOR TEST SCRIPTS !!!
+ *  THIS HEADER IS MEANT TO ONLY BE USED FOR TEST SCRIPTS !!!
+ *  THIS HEADER IS MEANT TO ONLY BE USED FOR TEST SCRIPTS !!!
+ */
+
 #include "interface.h"
 #include "environment.h"
 #include "distribution.h"
@@ -5,29 +19,6 @@
 #include "source.h"
 #include "logger.h"
 
-/**
- * \file main.c
- * \brief Gère l'articulation centrale du logiciel.
- *
- * Il se compose en 4 étapes :
- *
- *  - Vérifications des arguments.
- *  - Récupérations des entrée utilisateurs.
- *  - Lancement du logiciel.
- *  - Terminaison du logiciel.
- *
- *  Il possède trois variable global :
- *
- *  - \b path : Chemin vers le fichier de sortie.
- *  - \b np : Nombre de particules.
- *  - \b ns : Nombre de sources.
- *  - \b rp : Rayon d'intéraction des particules.
- *  - \b is : Rayon d'intéraction des sources.
- *  - \b w : Largeur de l'environment.
- *  - \b h : Hauteur de l'environment.
- *  - \b t : Nombre d'intérations.
- *
- */
 
 char* path;
 
