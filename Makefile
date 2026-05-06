@@ -11,7 +11,9 @@ TEST_BINDIR = $(BINDIR)/$(TEST_DIR)
 
 CC = gcc
 CFLAGS = -g -Wall -Werror -std=c99 -I$(HEADDIR)
-ENDFLAGS = -lm
+
+# Ajout des flags SDL2 pour le GUI
+ENDFLAGS =$(shell pkg-config --cflags --libs sdl2) -lm
 
 SRCS := $(wildcard $(SRCDIR)/*.c)
 OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))

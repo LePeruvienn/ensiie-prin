@@ -13,7 +13,7 @@ export env_height=100
 export env_length=100
 
 export nb_iteration=1
-export iteration_dt=1
+export iteration_dt=100
 
 export loi=2
 
