@@ -10,6 +10,7 @@
 
 - Maxence : Tache E.5
 - Arthur : Tache E.2
+- Tony : Tache E.3
 
 ## TODO
 

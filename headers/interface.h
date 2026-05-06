@@ -17,12 +17,13 @@
  *  - print_message(char * msg) qui affiche un message
  *  - get_int() qui retourne un entier de l'entree standard
  *  - get_float() qui retourne un float de l'entree standard
- *  - snapshot(env env, char * path, int wp, int hp)
- *  - animate(env env, char * path, int wp, int hp, int t)
+ *  - snapshot(env env, char * path, int wp, int hp, camera cam)
+ *  - animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement)
  */
 
 #include "particule.h"
 #include "environment.h"
+#include "camera.h"
 
 /**
  * \brief Affiche les informations de la particule \a p sur la sortie standard.
@@ -82,26 +83,32 @@ int get_int();
 float get_float();
 
 /**
- * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp représentant l'environnement \a env. 
+ * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp
+ * représentant l'environnement \a env vu depuis la caméra \a cam.
+ * Modifié à la tâche E.3 pour utiliser la projection caméra.
  * 
  * \param env Un environnement
  * \param path Le chemin relatif ou absolu valide d'une image de type bpm
  * \param wp Un entier representant la largeur de l'image 
  * \param hp Un entier representant la hauteur de l'image
+ * \param cam Une caméra 3D
  */
-void snapshot(env env, char * path, int wp, int hp);
+void snapshot(env env, char * path, int wp, int hp, camera cam);
 
 /**
  * \brief Ecrit dans le dossier \a path, \a t fichiers pbm de taille \a wp x \a hp
  * représentant l'environnement \a env pendant \a t itérations de déplacement.
+ * Modifié à la tâche E.3 pour intégrer le mouvement de caméra.
  * \details L'image correspondant à l'itération i aura pour nom \a env-i.pbm  
  * \param env Un environnement
  * \param path Le chemin relatif ou absolu valide d'un dossier existant pour y stocker les images pbm
  * \param wp Un entier representant la largeur des images 
  * \param hp Un entier representant la hauteur des images
  * \param t Un entier representant le nombre d'iteration
+ * \param cam Une caméra 3D
+ * \param mouvement Type de mouvement : CAMERA_STATIQUE, CAMERA_TRANSLATION ou CAMERA_CERCLE
  */
-void animate(env env, char * path, int wp, int hp, int t);
+void animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement);
 
 
 #endif // INTERFACE_H

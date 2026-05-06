@@ -3,6 +3,7 @@
 #include "distribution.h"
 #include "particule.h"
 #include "source.h"
+#include "camera.h"
 #include "logger.h"
 
 /**
@@ -26,6 +27,7 @@
  *  - \b w : Largeur de l'environment.
  *  - \b h : Hauteur de l'environment.
  *  - \b t : Nombre d'intérations.
+ *  - \b cam_mvt : Type de mouvement de caméra
  *
  */
 
@@ -41,6 +43,7 @@ int h;
 int t;
 float dt;
 int loi;
+int cam_mvt;
 
 /**
  * \brief Récupère les entrée utilisateurs
@@ -112,6 +115,17 @@ void get_user_inputs()
 		loi = get_int();
 	}
 
+	// Choix du mouvement de caméra
+	if (get_env_int("cam_mvt", &cam_mvt) != 0 || (cam_mvt < 0 || cam_mvt > 2))
+	{
+		print_message("Mouvement camera:");
+		print_message(" 0) Statique");
+		print_message(" 1) Translation");
+		print_message(" 2) Cercle autour du centre");
+
+		cam_mvt = get_int();
+	}
+
 	if (get_env_bool("print_config"))
 	{
 		LOG("-------- ENV CONFIG ---------");
@@ -125,6 +139,7 @@ void get_user_inputs()
 		LOG("- t   [ %d ]", t);
 		LOG("- dt  [ %f ]", dt);
 		LOG("- loi [ %d ]", loi);
+		LOG("- cam [ %d ]", cam_mvt);
 		LOG("-----------------------------");
 	}
 }
@@ -220,8 +235,19 @@ int main(int argc, char** argv)
 	set_particles_positions(e);
 	set_sources_positions(e);
 
-	animate(e, path, w, h, t);
+	// Création de la caméra
+	float cx = (float)w / 2.0f;
+	float cy = (float)l / 2.0f;
+	float cz = (float)h / 2.0f;
+	float dist = (w > l ? w : l) * 1.5f; // distance de recul de la caméra
+
+	camera cam = create_camera(cx, cy - dist, cz,
+	                           cx, cy, cz,
+	                           60.0f);
+
+	animate(e, path, w, h, t, cam, cam_mvt);
 
 	// Terminaison
+	free_camera(cam);
 	free_environment(e);
 }
