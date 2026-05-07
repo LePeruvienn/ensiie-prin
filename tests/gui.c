@@ -1,4 +1,5 @@
 #include "main.h"
+#include "camera.h"
 
 #include <SDL2/SDL.h>
 #include <stdio.h>
@@ -32,6 +33,8 @@ uint32_t gui_frame_buffer[GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT];
 bool gui_keep_running = true;
 
 env gui_env = NULL;
+
+camera gui_cam = NULL;
 
 void draw_pixel(int x, int y, uint32_t color)
 {
@@ -83,32 +86,40 @@ void render(env e)
 	{
 		particule p = get_particule(e, i);
 
-		int x = (get_x(p) / w) * (GUI_WINDOW_WIDTH - 1); // normalisation des coordonnees (car dim env != dim img)
-		int y = (get_y(p) / h) * (GUI_WINDOW_HEIGHT - 1);
+		float x = get_x(p);
+		float y = get_y(p);
+		float z = get_z(p);
 
-		if (x < 0) x = 0;
-		if (x >= GUI_WINDOW_WIDTH) x = GUI_WINDOW_WIDTH - 1; // securite supplementaire si arrondi bizarre des floats
-		if (y < 0) y = 0;
-		if (y >= GUI_WINDOW_HEIGHT) y = GUI_WINDOW_HEIGHT - 1;
+		int px;
+		int py;
 
-		draw_square(x, y, 5, COLOR_RED);
+		// Projection 3D via la camera
+		if (camera_project(gui_cam, x, y, z, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, &px, &py))
+		{
+			draw_square(px, py, 5, COLOR_RED);
+		}
 	}
 
 	for (int i = 0; i < ns; i++)
 	{
 		source s = get_source(e, i);
 
-		int x = (get_source_x(s) / w) * (GUI_WINDOW_WIDTH - 1); // normalisation des coordonnees (car dim env != dim img)
-		int y = (get_source_y(s) / h) * (GUI_WINDOW_HEIGHT - 1);
+		float x = get_source_x(s);
+		float y = get_source_y(s);
+		float z = get_source_z(s);
 
-		if (x < 0) x = 0;
-		if (x >= GUI_WINDOW_WIDTH) x = GUI_WINDOW_WIDTH - 1; // securite supplementaire si arrondi bizarre des floats
-		if (y < 0) y = 0;
-		if (y >= GUI_WINDOW_HEIGHT) y = GUI_WINDOW_HEIGHT - 1;
+		int px;
+		int py;
 
-		draw_square(x, y, 10, COLOR_BLUE);
+		// Projection 3D via la camera
+		if (camera_project(gui_cam, x, y, z, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, &px, &py))
+		{
+			draw_square(px, py, 5, COLOR_BLUE);
+		}
 	}
 }
+
+
 
 void update_gui()
 {
@@ -140,6 +151,55 @@ void update_gui_input()
 
 			if (event.type == SDL_KEYDOWN)
 			{
+				SDL_Scancode sc = event.key.keysym.scancode;
+
+				float mx = 0.0;
+				float my = 0.0;
+				float mz = 0.0;
+
+				float angle = 0.0;
+
+				float speed = 1.0;
+				float angle_speed = speed / 10;
+			
+				if(sc == SDL_SCANCODE_A)
+				{
+					mx -= speed;
+				}
+				if(sc == SDL_SCANCODE_D)
+				{
+					mx += speed;
+				}
+				if(sc == SDL_SCANCODE_W)
+				{
+					my += speed;
+				}
+				if(sc == SDL_SCANCODE_S)
+				{
+					my -= speed;
+				}
+				if(sc == SDL_SCANCODE_SPACE)
+				{
+					mz += speed;
+				}
+				if(sc == SDL_SCANCODE_LSHIFT)
+				{
+					mz -= speed;
+				}
+				if(sc == SDL_SCANCODE_LEFT)
+				{
+					angle -= angle_speed;
+				}
+				if(sc == SDL_SCANCODE_RIGHT)
+				{
+					angle += angle_speed;
+				}
+
+				// LOG("Direction: (%f, %f, %f)", mx, my, mz);
+
+				camera_translate(gui_cam, mx, my, mz);
+				camera_orbiter(gui_cam, angle);
+
 				wait_input = false;
 			}
 		}
@@ -157,6 +217,15 @@ int main()
 
 	// Lancement du logiciel
 	gui_env = create_environment(np, ns, rp, is, w, h, l, dt);
+
+	// Création de la caméra
+	float cx = (float)w / 2.0f;
+	float cy = (float)l / 2.0f;
+	float cz = (float)h / 2.0f;
+
+	float dist = (w > l ? w : l) * 1.5f; // distance de recul de la caméra
+
+	gui_cam = create_camera(cx, cy - dist, cz, cx, cy, cz, 60.0f);
 
 	// Mise en place de la position des particules selon la loi
 	set_particles_positions(gui_env);
