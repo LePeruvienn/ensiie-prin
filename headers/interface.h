@@ -17,8 +17,8 @@
  *  - print_message(char * msg) qui affiche un message
  *  - get_int() qui retourne un entier de l'entree standard
  *  - get_float() qui retourne un float de l'entree standard
- *  - snapshot(env env, char * path, int wp, int hp)
- *  - animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement)
+ *  - snapshot(env env, char * path, int wp, int hp, camera cam) qui ecrit une image pbm representant l'environnement env vu par la camera cam dans le fichier path
+ *  - animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement) qui ecrit t images pbm representant l'environnement env vu par la camera cam pendant t iterations de deplacement dans le dossier path, avec un mouvement de camera specifie par mouvement
  */
 
 #include "particule.h"
@@ -89,8 +89,9 @@ float get_float();
  * \param path Le chemin relatif ou absolu valide d'une image de type bpm
  * \param wp Un entier representant la largeur de l'image 
  * \param hp Un entier representant la hauteur de l'image
+ * \param cam Une caméra 3D
  */
-void snapshot(env env, char * path, int wp, int hp);
+void snapshot(env env, char * path, int wp, int hp, camera cam);
 
 /**
  * \brief Ecrit dans le dossier \a path, \a t fichiers pbm de taille \a wp x \a hp
