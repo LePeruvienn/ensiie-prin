@@ -17,7 +17,7 @@
  *  - print_message(char * msg) qui affiche un message
  *  - get_int() qui retourne un entier de l'entree standard
  *  - get_float() qui retourne un float de l'entree standard
- *  - snapshot(env env, char * path, int wp, int hp, camera cam)
+ *  - snapshot(env env, char * path, int wp, int hp)
  *  - animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement)
  */
 
@@ -83,17 +83,14 @@ int get_int();
 float get_float();
 
 /**
- * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp
- * représentant l'environnement \a env vu depuis la caméra \a cam.
- * Modifié à la tâche E.3 pour utiliser la projection caméra.
+ * \brief Ecrit dans le fichier \a path le contenu d'une image pbm de taille \a wp x \a hp représentant l'environnement \a env. 
  * 
  * \param env Un environnement
  * \param path Le chemin relatif ou absolu valide d'une image de type bpm
  * \param wp Un entier representant la largeur de l'image 
  * \param hp Un entier representant la hauteur de l'image
- * \param cam Une caméra 3D
  */
-void snapshot(env env, char * path, int wp, int hp, camera cam);
+void snapshot(env env, char * path, int wp, int hp);
 
 /**
  * \brief Ecrit dans le dossier \a path, \a t fichiers pbm de taille \a wp x \a hp

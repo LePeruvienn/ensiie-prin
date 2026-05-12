@@ -112,7 +112,7 @@ float get_float(){
 	return f;
 }
 
-void snapshot(env env, char * path, int wp, int hp, camera cam){
+void snapshot(env env, char * path, int wp, int hp){
 	FILE *file = fopen(path, "w"); // ouverture du fichier en ecriture
 	if (!file) {
 		perror("snapshot: fopen");
@@ -127,26 +127,35 @@ void snapshot(env env, char * path, int wp, int hp, camera cam){
 	fprintf(file, "P1\n# Image generee\n%d %d\n", wp, hp);     // ecriture de l'entete du fichier pbm (LIGNE 1: P1) (LIGNE 2: COMMENTAIRE) (LIGNE 3: LARGEUR HAUTEUR) 
 
 	int n = get_np(env);
+    float w_env = get_w(env);
+    float h_env = get_h(env);
 	for (int i = 0; i < n; i++){
 		particule p = get_particule(env, i);
-		int px, py;
+		int x = (int)((get_x(p) / w_env) * (wp - 1));	// normalisation des coordonnees (car dim env != dim img)
+		int y = (int)((get_y(p) / h_env) * (hp - 1));	
 
-		// Projection 3D via la camera
-		if (camera_project(cam, get_x(p), get_y(p), get_z(p), wp, hp, &px, &py)) {
-			tab[py][px] = 1;
-		}
+		if (x < 0) x = 0;
+        if (x >= wp) x = wp - 1;		// securite supplementaire si arrondi bizarre des floats
+		if (y < 0) y = 0;
+        if (y >= hp) y = hp - 1;
+
+		tab[y][x] = 1;        // inversion x y car tab construit par la hauteur
 	}
 
+	// ajout des sources dans le display ajout a la tache E
 	int ns = get_ns(env);
 	for (int i = 0; i < ns; i++){
 		source s = get_source(env, i);
 
-		int px, py;
+		int x = (int)((get_source_x(s) / w_env) * (wp - 1));
+		int y = (int)((get_source_y(s) / h_env) * (hp - 1));
 
-		// Projection 3D via la camera
-		if (camera_project(cam, get_source_x(s), get_source_y(s), get_source_z(s), wp, hp, &px, &py)) {
-			tab[py][px] = 1;
-		}
+		if (x < 0) x = 0;
+		if (x >= wp) x = wp - 1;
+		if (y < 0) y = 0;
+		if (y >= hp) y = hp - 1;
+
+		tab[y][x] = 1; // ou 2 si tu veux les distinguer
 	}
 	
 	for (int i = 0; i < hp; i++){   		// remplit le fichier ligne par ligne (en parcourant par la hauteur) 
@@ -170,7 +179,7 @@ void animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvem
 
     for (int i = 0; i < t; i++){
         sprintf(filepath, "%s/env-%d.pbm", path, i);	// construction path complet (dossier/env-i.pbm)
-        snapshot(env, filepath, wp, hp, cam);	 // ecriture de l'image de l'iteration i
+        snapshot(env, filepath, wp, hp);	 // ecriture de l'image de l'iteration i
         move_particules(env); 
 
         // Application du mouvement de camera
