@@ -8,9 +8,16 @@
 
 ## Répartition des taches LOT_E
 
-- Maxence : Tache E.5
+- Antonin : Tache E.1
 - Arthur : Tache E.2
 - Tony : Tache E.3
+- Soan : Tache E.4
+- Maxence : Tache E.5
+
+
+## Lien sujet
+[https://prim.pedago.ensiie.fr](https://prim.pedago.ensiie.fr)
+
 
 ## TODO
 
