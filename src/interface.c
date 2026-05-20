@@ -188,7 +188,7 @@ void animate(env env, char *path, int wp, int hp, int t, camera cam, int mouveme
 	for (int i = 0; i < t; i++)
 	{
 		sprintf(filepath, "%s/env-%d.pbm", path, i); // construction path complet (dossier/env-i.pbm)
-		snapshot(env, filepath, wp, hp, cam);			 // ecriture de l'image de l'iteration i
+		snapshot(env, filepath, wp, hp);			 // ecriture de l'image de l'iteration i
 		move_particules(env);
 
 		// Application du mouvement de camera
