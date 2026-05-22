@@ -241,7 +241,7 @@ int main()
 		update_gui_input();
 	}
 
-	SDL_DestroyWindowSurface(gui_window);
+	// SDL_DestroyWindowSurface(gui_window);
 	SDL_DestroyWindow(gui_window);
 
 	// Terminaison
