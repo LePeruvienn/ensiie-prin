@@ -33,7 +33,7 @@ void free_particule(particule p)
 	free(p);
 }
 
-float distanceve(particule p1, particule p2) {
+float distance(particule p1, particule p2) {
 	return vec_dist(p1->pos, p2->pos);
 }
 

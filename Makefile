@@ -10,7 +10,7 @@ TEST_DIR = tests
 TEST_BINDIR = $(BINDIR)/$(TEST_DIR)
 
 CC = gcc
-CFLAGS = -g -Wall -Werror -std=c99 -I$(HEADDIR)
+CFLAGS = -g -Wall -Werror -Wextra -std=c99 -I$(HEADDIR)
 
 # Ajout des flags SDL2 pour le GUI
 ENDFLAGS =$(shell pkg-config --cflags --libs sdl2) -lm

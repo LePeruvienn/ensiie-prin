@@ -148,7 +148,7 @@ float get_somme_forces_x(particule p, env environment)
         if (voisin == p) continue;
 
         float dx = x - get_x(voisin);
-        float d  = distanceve(p, voisin);
+        float d  = distance(p, voisin);
 
         if (d >= r) continue;
 
@@ -187,7 +187,7 @@ float get_somme_forces_y(particule p, env environment)
         if (voisin == p) continue; // soi-même
 
         float dy = y - get_y(voisin);
-        float d  = distanceve(p, voisin);
+        float d  = distance(p, voisin);
 
         if (d >= r) continue;
 
@@ -230,7 +230,7 @@ float get_somme_forces_z(particule p, env environment)
         if (voisin == p) continue; // soi-même
 
         float dz = z - get_z(voisin);
-        float d  = distanceve(p, voisin);
+        float d  = distance(p, voisin);
 
         if (d >= r) continue;
 
@@ -339,37 +339,36 @@ float get_force_source_z(particule p, env environment) {
 // Rebond sur les murs
 // Fonction ajouté a la tache E.5
 void handle_walls(particule p, float w, float h, float l) {
+    float x = get_x(p), y = get_y(p), z = get_z(p);
+    float vx = get_vx(p), vy = get_vy(p), vz = get_vz(p);
 
-    float x  = get_x(p);
-    float y  = get_y(p);
-    float z  = get_z(p);
+    if (x < 0) { 
+		x = -x;
+		vx = -vx;
+	}
+    if (x > w) {
+		x = 2*w - x;
+		vx = -vx;
+	}
+    if (y < 0) {
+		y = -y;
+		vy = -vy;
+	}
+    if (y > h) {
+		y = 2*h - y;
+		vy = -vy;
+	}
+    if (z < 0) {
+		z = -z;
+		vz = -vz; 
+	}
+    if (z > l) {
+		z = 2*l - z;
+		vz = -vz;
+	}
 
-    float vx = get_vx(p);
-    float vy = get_vy(p);
-    float vz = get_vz(p);
-
-    if (x < 0 || x > w) {
-
-        vx = -vx;
-        x  = (x < 0) ? 0 : w;
-        set_position(p, x, y, z);
-        set_speed(p, vx, vy, vz);
-    }
-
-    if (y < 0 || y > h) {
-        vy = -vy;
-        y  = (y < 0) ? 0 : h;
-        set_position(p, x, y, z);
-        set_speed(p, vx, vy, vz);
-    }
-
-    if (z < 0 || z > l)
-    {
-        vz = -vz;
-        z = (z < 0) ? 0 : l;
-        set_position(p, x, y, z);
-        set_speed(p, vx, vy, vz);
-    }
+    set_position(p, x, y, z);
+    set_speed(p, vx, vy, vz);
 }
 
 // Applique l'accélération
@@ -413,9 +412,16 @@ void move_particules(env environment) {
 
     for (int i = 0; i < n; i++) {
         particule p = get_particule(environment, i);
+        move(p, dt); // x += vx*dt, y += vy*dt
+    }
 
-        move(p, dt);               // x += vx*dt, y += vy*dt
-        handle_walls(p, w, h, l);     // rebond + recalage
+	for (int i = 0; i < n; i++) {
+        particule p = get_particule(environment, i);
+        handle_walls(p, w, h, l); // rebond + recalage
+    }    
+
+	for (int i = 0; i < n; i++) {
+        particule p = get_particule(environment, i);
         apply_acceleration(p, environment); // F_rep + F_src + F_frot → v
     }
 }
