@@ -413,9 +413,16 @@ void move_particules(env environment) {
 
     for (int i = 0; i < n; i++) {
         particule p = get_particule(environment, i);
+        move(p, dt); // x += vx*dt, y += vy*dt
+    }
 
-        move(p, dt);               // x += vx*dt, y += vy*dt
-        handle_walls(p, w, h, l);     // rebond + recalage
+	for (int i = 0; i < n; i++) {
+        particule p = get_particule(environment, i);
+        handle_walls(p, w, h, l); // rebond + recalage
+    }    
+
+	for (int i = 0; i < n; i++) {
+        particule p = get_particule(environment, i);
         apply_acceleration(p, environment); // F_rep + F_src + F_frot → v
     }
 }
