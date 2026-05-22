@@ -21,7 +21,7 @@
 *  - set_position(particule p, float x, float y);
 *  - set_speed(particule p, float x, float y);
 *  - move(particule p, float dt);
-*  - distanceve(particule p1, particule p2);
+*  - distance(particule p1, particule p2);
 */
 
 /**
@@ -144,6 +144,6 @@ void move(particule p, float dt);
 * \param p2 Particule 2
 * \return Distance euclidienne entre les positions des particules
 */
-float distanceve(particule p1, particule p2);
+float distance(particule p1, particule p2);
 
 #endif // PARTICULES_H

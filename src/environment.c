@@ -148,7 +148,7 @@ float get_somme_forces_x(particule p, env environment)
         if (voisin == p) continue;
 
         float dx = x - get_x(voisin);
-        float d  = distanceve(p, voisin);
+        float d  = distance(p, voisin);
 
         if (d >= r) continue;
 
@@ -187,7 +187,7 @@ float get_somme_forces_y(particule p, env environment)
         if (voisin == p) continue; // soi-même
 
         float dy = y - get_y(voisin);
-        float d  = distanceve(p, voisin);
+        float d  = distance(p, voisin);
 
         if (d >= r) continue;
 
@@ -230,7 +230,7 @@ float get_somme_forces_z(particule p, env environment)
         if (voisin == p) continue; // soi-même
 
         float dz = z - get_z(voisin);
-        float d  = distanceve(p, voisin);
+        float d  = distance(p, voisin);
 
         if (d >= r) continue;
 
