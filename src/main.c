@@ -1,253 +1,251 @@
-#include "interface.h"
-#include "environment.h"
-#include "distribution.h"
-#include "particule.h"
-#include "source.h"
+#include "main.h"
 #include "camera.h"
-#include "logger.h"
 
-/**
- * \file main.c
- * \brief Gère l'articulation centrale du logiciel.
- *
- * Il se compose en 4 étapes :
- *
- *  - Vérifications des arguments.
- *  - Récupérations des entrée utilisateurs.
- *  - Lancement du logiciel.
- *  - Terminaison du logiciel.
- *
- *  Il possède trois variable global :
- *
- *  - \b path : Chemin vers le fichier de sortie.
- *  - \b np : Nombre de particules.
- *  - \b ns : Nombre de sources.
- *  - \b rp : Rayon d'intéraction des particules.
- *  - \b is : Rayon d'intéraction des sources.
- *  - \b w : Largeur de l'environment.
- *  - \b h : Hauteur de l'environment.
- *  - \b t : Nombre d'intérations.
- *  - \b cam_mvt : Type de mouvement de caméra
- *
- */
+#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stddef.h>
+#include <stdbool.h>
 
-char* path;
+// Formatting color depending of OS colors encoding
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+    #define COLOR_WHITE 0xFFFFFFFF
+    #define COLOR_BLACK 0x000000FF
+    #define COLOR_RED   0xFF0000FF
+    #define COLOR_GREEN 0x00FF00FF
+    #define COLOR_BLUE  0x0000FFFF
+#else
+    #define COLOR_WHITE 0xFFFFFFFF
+    #define COLOR_BLACK 0xFF000000
+    #define COLOR_RED   0xFF0000FF
+    #define COLOR_GREEN 0xFF00FF00
+    #define COLOR_BLUE  0xFFFF0000
+#endif
 
-int np;
-int ns;
-float rp;
-float is;
-int w;
-int l;
-int h;
-int t;
-float dt;
-int loi;
-int cam_mvt;
+#define GUI_WINDOW_WIDTH 800
+#define GUI_WINDOW_HEIGHT 600
 
-/**
- * \brief Récupère les entrée utilisateurs
- */
-void get_user_inputs()
+SDL_Window* gui_window = NULL;
+SDL_Surface* gui_surface = NULL;
+
+uint32_t gui_frame_buffer[GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT];
+
+bool gui_keep_running = true;
+
+env gui_env = NULL;
+
+camera gui_cam = NULL;
+
+void draw_pixel(int x, int y, uint32_t color)
 {
-	if (get_env_int("nb_particules", &np) != 0)
+	size_t index = y * GUI_WINDOW_WIDTH + x;
+
+	if (index >= GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT)
 	{
-		print_message("Number of particules: ");
-		np = get_int();
+		return;
 	}
 
-	if (get_env_float("rayon_particule", &rp) != 0)
-	{
-		print_message("rayon de repousse particules: ");
-		rp = get_float();
-	}
-
-	if (get_env_int("nb_sources", &ns) != 0)
-	{
-		print_message("Number of sources: ");
-		ns = get_int();
-	}
-
-	if (get_env_float("force_sources", &is) != 0)
-	{
-		print_message("Force de repousse sources: ");
-		is = get_float();
-	}
-
-	if (get_env_int("env_width", &w) != 0)
-	{
-		print_message("width: ");
-		w = get_int();
-	}
-
-	if (get_env_int("env_height", &h) != 0)
-	{
-		print_message("height: ");
-		h = get_int();
-	}
-
-	if (get_env_int("env_length", &l) != 0)
-	{
-		print_message("length: ");
-		l = get_int();
-	}
-
-	if (get_env_int("nb_iteration", &t) != 0)
-	{
-		print_message("iterations: ");
-		t = get_int();
-	}
-
-	if (get_env_float("iteration_dt", &dt) != 0)
-	{
-		print_message("dt: ");
-		dt = get_float();
-	}
-
-	dt = dt / 1000.0;
-
-	if (get_env_int("loi", &loi) != 0 || (loi != 1 && loi != 2))
-	{
-		print_message("Loi:");
-		print_message(" 1) Uniform");
-		print_message(" 2) Normal");
-
-		loi = get_int();
-	}
-
-	// Choix du mouvement de caméra
-	if (get_env_int("cam_mvt", &cam_mvt) != 0 || (cam_mvt < 0 || cam_mvt > 2))
-	{
-		print_message("Mouvement camera:");
-		print_message(" 0) Statique");
-		print_message(" 1) Translation");
-		print_message(" 2) Cercle autour du centre");
-
-		cam_mvt = get_int();
-	}
-
-	if (get_env_bool("print_config"))
-	{
-		LOG("-------- ENV CONFIG ---------");
-		LOG("- np  [ %d ]", np);
-		LOG("- ns  [ %d ]", ns);
-		LOG("- rp  [ %f ]", rp);
-		LOG("- is  [ %f ]", is);
-		LOG("- w   [ %d ]", w);
-		LOG("- l   [ %d ]", l);
-		LOG("- h   [ %d ]", h);
-		LOG("- t   [ %d ]", t);
-		LOG("- dt  [ %f ]", dt);
-		LOG("- loi [ %d ]", loi);
-		LOG("- cam [ %d ]", cam_mvt);
-		LOG("-----------------------------");
-	}
+	gui_frame_buffer[index] = color;
 }
 
-/**
- * \brief Initialise la position des particules en fonction de la loi
- */
-void set_particles_positions(env e)
+void draw_square(int origin_x, int origin_y, int size, uint32_t color)
 {
+	int len = size / 2;
+
+	int start_x = origin_x - len;
+	int end_x = origin_x + len;
+
+	int start_y = origin_y - len;
+	int end_y = origin_y + len;
+
+	if (start_x < 0) start_x = 0;
+	if (end_x >= GUI_WINDOW_WIDTH) end_x = GUI_WINDOW_WIDTH - 1;
+	if (start_y < 0) start_y = 0;
+	if (end_y >= GUI_WINDOW_HEIGHT) end_y = GUI_WINDOW_HEIGHT - 1;
+
+	for (int y = start_y; y < end_y; ++y)
+	{
+		for (int x = start_x; x < end_x; ++x)
+		{
+			draw_pixel(x, y, color);
+		}
+	}
+
+	draw_pixel(origin_x, origin_y, color);
+}
+
+void render(env e)
+{
+	for (size_t i = 0; i < GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT; ++i)
+	{
+		// gui_frame_buffer[i] = 0xFFFFFFFF;
+		gui_frame_buffer[i] = COLOR_BLACK;
+	}
+
 	for (int i = 0; i < np; i++)
 	{
 		particule p = get_particule(e, i);
 
-		float x;
-		float y;
-		float z;
+		float x = get_x(p);
+		float y = get_y(p);
+		float z = get_z(p);
 
-		float vx = uniform(-1, 1);
-		float vy = uniform(-1, 1);
-		float vz = uniform(-1, 1);
+		int px;
+		int py;
 
-		switch(loi)
+		// Projection 3D via la camera
+		if (camera_project(gui_cam, x, y, z, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, &px, &py))
 		{
-			case 1:
-				x = uniform(0, w);
-				y = uniform(0, l);
-				z = uniform(0, h);
-				break;
-			case 2:
-				x = normal((float) w / 2.0, (float) w / 6.0);
-				y = normal((float) l / 2.0, (float) l / 6.0);
-				z = normal((float) h / 2.0, (float) h / 6.0);
-				break;
+			draw_square(px, py, 5, COLOR_RED);
 		}
-
-		set_position(p, x, y, z);
-		set_speed(p, vx, vy, vz);
 	}
-}
 
-/**
-* \brief Initialise la position des sources en fonction de la loi
-*/
-void set_sources_positions(env e) //ajouté a la tache E.5
-{
 	for (int i = 0; i < ns; i++)
 	{
 		source s = get_source(e, i);
 
-		float x;
-		float y;
-		float z;
+		float x = get_source_x(s);
+		float y = get_source_y(s);
+		float z = get_source_z(s);
 
-		switch(loi)
+		int px;
+		int py;
+
+		// Projection 3D via la camera
+		if (camera_project(gui_cam, x, y, z, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, &px, &py))
 		{
-			case 1:
-				x = uniform(0, w);
-				y = uniform(0, w);
-				z = uniform(0, l);
-				break;
-			case 2:
-				x = normal((float) w / 2.0, (float) w / 6.0);
-				y = normal((float) h / 2.0, (float) h / 6.0);
-				z = normal((float) l / 2.0, (float) l / 6.0);
-				break;
+			draw_square(px, py, 5, COLOR_BLUE);
 		}
-
-		set_source_position(s, x, y, z);
 	}
 }
 
-int main(int argc, char** argv)
-{
-	print_message(" --- PRIN GROUPE 1 --- ");
 
-	// Par défault le dossier de sortie est out/
-	if (argc < 2)
+
+void update_gui()
+{
+	SDL_Event event;
+
+	while (SDL_PollEvent(&event))
 	{
-		path = "out";
+
+		memcpy(gui_surface->pixels, gui_frame_buffer, GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT * sizeof(uint32_t));
+		SDL_UpdateWindowSurface(gui_window);
 	}
-	else
+}
+
+void update_gui_input()
+{
+	bool wait_input = true;
+
+	while(wait_input)
 	{
-		path = argv[1];
+		SDL_Event event;
+
+		if (SDL_WaitEvent(&event))
+		{
+			if (event.type == SDL_QUIT)
+			{
+				gui_keep_running = false;
+				return;
+			}
+
+			if (event.type == SDL_KEYDOWN)
+			{
+				SDL_Scancode sc = event.key.keysym.scancode;
+
+				float mx = 0.0;
+				float my = 0.0;
+				float mz = 0.0;
+
+				float angle = 0.0;
+
+				float speed = 1.0;
+				float angle_speed = speed / 10;
+			
+				if(sc == SDL_SCANCODE_A)
+				{
+					mx -= speed;
+				}
+				if(sc == SDL_SCANCODE_D)
+				{
+					mx += speed;
+				}
+				if(sc == SDL_SCANCODE_W)
+				{
+					my += speed;
+				}
+				if(sc == SDL_SCANCODE_S)
+				{
+					my -= speed;
+				}
+				if(sc == SDL_SCANCODE_SPACE)
+				{
+					mz += speed;
+				}
+				if(sc == SDL_SCANCODE_LSHIFT)
+				{
+					mz -= speed;
+				}
+				if(sc == SDL_SCANCODE_LEFT)
+				{
+					angle -= angle_speed;
+				}
+				if(sc == SDL_SCANCODE_RIGHT)
+				{
+					angle += angle_speed;
+				}
+
+				// LOG("Direction: (%f, %f, %f)", mx, my, mz);
+
+				camera_translate(gui_cam, mx, my, mz);
+				camera_orbiter(gui_cam, angle);
+
+				wait_input = false;
+			}
+		}
 	}
+
+	move_particules(gui_env);
+}
+
+int main()
+{
+	path = "out";
 
 	// Récupérations des entrée utilisateurs
 	get_user_inputs();
 
 	// Lancement du logiciel
-	env e = create_environment(np, ns, rp, is, w, h, l, dt);
-
-	// Mise en place de la position des particules selon la loi
-	set_particles_positions(e);
-	set_sources_positions(e);
+	gui_env = create_environment(np, ns, rp, is, w, h, l, dt);
 
 	// Création de la caméra
 	float cx = (float)w / 2.0f;
 	float cy = (float)l / 2.0f;
 	float cz = (float)h / 2.0f;
+
 	float dist = (w > l ? w : l) * 1.5f; // distance de recul de la caméra
 
-	camera cam = create_camera(cx, cy - dist, cz,
-	                           cx, cy, cz,
-	                           60.0f);
+	gui_cam = create_camera(cx, cy - dist, cz, cx, cy, cz, 60.0f);
 
-	animate(e, path, w, h, t, cam, cam_mvt);
+	// Mise en place de la position des particules selon la loi
+	set_particles_positions(gui_env);
+	set_sources_positions(gui_env);
+
+	gui_window = SDL_CreateWindow("Particle GUI", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, 0);
+	gui_surface = SDL_GetWindowSurface(gui_window);
+
+	while(gui_keep_running)
+	{
+		render(gui_env);
+		update_gui();
+		update_gui_input();
+	}
+
+	// SDL_DestroyWindowSurface(gui_window);
+	SDL_DestroyWindow(gui_window);
 
 	// Terminaison
-	free_camera(cam);
-	free_environment(e);
+	free_environment(gui_env);
+
+	return 0;
 }

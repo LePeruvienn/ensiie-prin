@@ -125,7 +125,7 @@ void get_user_inputs()
  */
 void set_particles_positions(env e)
 {
-	for (unsigned int i = 0; i < np; i++)
+	for (int i = 0; i < np; i++)
 	{
 		particule p = get_particule(e, i);
 
@@ -161,7 +161,7 @@ void set_particles_positions(env e)
 */
 void set_sources_positions(env e) //ajouté a la tache E.5
 {
-	for (unsigned int i = 0; i < ns; i++)
+	for (int i = 0; i < ns; i++)
 	{
 		source s = get_source(e, i);
 
