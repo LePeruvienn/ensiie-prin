@@ -61,65 +61,75 @@ void camera_set_target(camera c, float x, float y, float z)
 int camera_project(camera c, float wx, float wy, float wz,
                    int img_w, int img_h, int *px, int *py)
 {
-	// Calcul du repère caméra
-	vec forward = vec_substract(c->target, c->position);
-	vec_normalize_inplace(forward);
+	// vecteur direction de vue c
+	vec c_dir = vec_substract(c->target, c->position);
+	vec_normalize_inplace(c_dir);
 
-	// On prend Z comme axe vertical du monde
-	vec world_up = create_vec3(0, 0, 1);
+	// axe vertical du monde Z
+	vec Z = create_vec3(0.0f, 0.0f, 1.0f);
 
-	vec right = vec3_cross(forward, world_up);
-	float right_len = vec_length(right);
+	// axe horizontal R_raw = c x Z
+	vec R_raw = vec3_cross(c_dir, Z);
+	float R_len = vec_length(R_raw);
 
-	// Si la caméra regarde pile vers le haut ou le bas
-	if (right_len < 0.001f) {
-		free_vec(world_up);
-		world_up = create_vec3(0, 1, 0);
-		free_vec(right);
-		right = vec3_cross(forward, world_up);
+	// CAS : la caméra regarde pile vers le haut ou le bas
+	if (R_len < 0.001f) {
+		free_vec(Z);
+		Z = create_vec3(0.0f, 1.0f, 0.0f);
+		free_vec(R_raw);
+		R_raw = vec3_cross(c_dir, Z);
 	}
-	vec_normalize_inplace(right);
+	vec_normalize_inplace(R_raw);
+	vec R = R_raw;
 
-	vec up = vec3_cross(right, forward);
-	vec_normalize_inplace(up);
+	// axe vertical de l'écran U = R x c
+	vec U = vec3_cross(R, c_dir);
+	vec_normalize_inplace(U);
 
-	// Position du point par rapport à la caméra
-	vec point = create_vec3(wx, wy, wz);
-	vec rel = vec_substract(point, c->position);
-
-	// Coordonnées dans le repère caméra
-	float x_cam = vec_dot(rel, right);
-	float y_cam = vec_dot(rel, up);
-	float z_cam = vec_dot(rel, forward);
-
-	free_vec(forward);
-	free_vec(world_up);
-	free_vec(right);
-	free_vec(up);
-	free_vec(point);
-	free_vec(rel);
-
-	// Point derrière la caméra
-	if (z_cam <= 0.01f) {
-		return 0;
-	}
-
-	// Projection perspective avec le fov
+	// calcul de w et h physiques à la distance z=1 en fonction du FOV 
 	float fov_rad = c->fov * M_PI / 180.0f;
-	float focal = 1.0f / tanf(fov_rad / 2.0f);
+	float w_screen = 2.0f * tanf(fov_rad / 2.0f);
+	float h_screen = w_screen * ((float)img_h / (float)img_w);
 
-	float x_proj = (x_cam * focal) / z_cam;
-	float y_proj = (y_cam * focal) / z_cam;
+	// vecteur caméra vers particule v = P - C
+	vec P = create_vec3(wx, wy, wz);
+	vec v = vec_substract(P, c->position);
 
-	// Passage en coordonnées pixel
-	*px = (int)((x_proj + 1.0f) * 0.5f * (img_w - 1));
-	*py = (int)((1.0f - y_proj) * 0.5f * (img_h - 1));
+	// test de profondeur z = v . c
+	float z = vec_dot(v, c_dir);
 
-	// Vérification des bornes de l'image
+	if (z <= 0.0f) {
+		// libération mémoire
+		free_vec(c_dir); free_vec(Z); free_vec(R); free_vec(U);
+		free_vec(P); free_vec(v);
+		return 0; // Derrière la caméra
+	}
+
+	// projection sur l'écran plan
+	float X_screen = vec_dot(v, R) / z;
+	float Y_screen = vec_dot(v, U) / z;
+
+	// verifs des bornes de l'écran physique
+	if (X_screen < -(w_screen / 2.0f) || X_screen > (w_screen / 2.0f) ||
+	    Y_screen < -(h_screen / 2.0f) || Y_screen > (h_screen / 2.0f)) {
+		free_vec(c_dir); free_vec(Z); free_vec(R); free_vec(U);
+		free_vec(P); free_vec(v);
+		return 0; // Hors du champ
+	}
+
+	// conversion en pixels 
+	*px = (int)floorf(((X_screen + (w_screen / 2.0f)) / w_screen) * (float)img_w);
+	*py = (int)floorf((((h_screen / 2.0f) - Y_screen) / h_screen) * (float)img_h);
+
+	// nettoyage mémoire total
+	free_vec(c_dir); free_vec(Z); free_vec(R); free_vec(U);
+	free_vec(P); free_vec(v);
+
+	// verif finale des bornes de l'image
 	if (*px < 0 || *px >= img_w || *py < 0 || *py >= img_h) {
 		return 0;
 	}
-
+	
 	return 1;
 }
 
