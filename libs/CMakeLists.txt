@@ -1,0 +1,28 @@
+# CMakeLists.txt pour la liaison des librairie nécessaire à la compilation
+
+# Ajout des libarie présente en locale
+add_subdirectory(glad)
+add_subdirectory(nuklear)
+
+# Recherche des paquets nécessaire à la compilation du projet
+set(OpenGL_GL_PREFERENCE GLVND)
+find_package(OpenGL REQUIRED)
+find_package(glfw3 REQUIRED)
+
+# Création d'une interface regroupant toute les dépendance du projets
+add_library(deps INTERFACE)
+
+# Ajout des dépendance du projet à la libarie
+target_link_libraries(deps INTERFACE
+	glad
+	nuklear
+	glfw
+	OpenGL::GL
+)
+
+# Liaison de la librairie math (Pas obligatoire pour les système l'incluant déjà par défaut)
+find_library(MATH_LIBRARY m)
+
+if(MATH_LIBRARY)
+	target_link_libraries(deps INTERFACE ${MATH_LIBRARY})
+endif()
