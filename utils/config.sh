@@ -2,7 +2,7 @@
 
 # Project configuration (edit here)
 
-export nb_particules=50
+export nb_particules=500
 export rayon_particule=2
 
 export nb_sources=10

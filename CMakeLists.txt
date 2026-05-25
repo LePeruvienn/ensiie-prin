@@ -23,6 +23,8 @@ endif()
 
 # IMPORTANT !! A mettre à jour à chaque fois qu'on rajoute un fichier .c au programme
 add_executable(${EXECUTABLE_NAME}
+
+	# source déjà présente avant le lot_h
 	src/camera.c
 	src/distribution.c
 	src/environment.c
@@ -31,6 +33,13 @@ add_executable(${EXECUTABLE_NAME}
 	src/particule.c
 	src/source.c
 	src/vector.c
+
+	# Moteur de rendu OpenGL
+	src/renderer.c
+	src/shader.c
+	src/mesh.c
+	src/geometry.c
+	src/batcher.c
 )
 
 # Ajout des headers nécessaire à la compilation

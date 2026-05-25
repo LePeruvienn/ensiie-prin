@@ -1,5 +1,6 @@
 #include "main.h"
 #include "camera.h"
+#include "renderer.h"
 
 #define GLAD_GL_IMPLEMENTATION
 #include "glad/glad.h"
@@ -13,9 +14,34 @@
 // TODO: Refactoriser tout ça en un wrapper window.c et input.c
 //       vvvvvvvv
 
+const unsigned int window_width = 800;
+const unsigned int window_height = 600;
+
 GLFWwindow* window = NULL;
 bool close_window = false;
 
+camera c = NULL;
+
+// Pas prendre en example ce que je fais la c'est pas fou
+void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, int /*mods*/)
+{
+	float speed = 1.f;
+
+	float dx = 0.0f;
+	float dy = 0.0f;
+	float dz = 0.0f;
+
+	if (key == GLFW_KEY_W && action == GLFW_PRESS) dz += speed;
+	if (key == GLFW_KEY_A && action == GLFW_PRESS) dx -= speed;
+
+	if (key == GLFW_KEY_S && action == GLFW_PRESS) dz -= speed;
+	if (key == GLFW_KEY_D && action == GLFW_PRESS) dx += speed;
+
+	if (key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) dy -= speed;
+	if (key == GLFW_KEY_SPACE && action == GLFW_PRESS) dy += speed;
+
+	camera_translate(c, dx, dy, dz);
+}
 void window_close_callback(GLFWwindow* window)
 {
 	glfwSetWindowShouldClose(window, GLFW_TRUE);
@@ -40,7 +66,7 @@ void init_window()
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-	window = glfwCreateWindow(640, 480, "My Title", NULL, NULL);
+	window = glfwCreateWindow(window_width, window_height, "My Title", NULL, NULL);
 
 	if(window == NULL)
 	{
@@ -50,18 +76,9 @@ void init_window()
 	}
 
 	glfwSetWindowCloseCallback(window, window_close_callback);
+	glfwSetKeyCallback(window, key_callback);
 
 	glfwMakeContextCurrent(window);
-}
-
-void init_glad()
-{
-	if (!gladLoadGL())
-	{
-		fprintf(stderr, "Failed to initialize glad.\n");
-		glfwTerminate();
-		exit(EXIT_FAILURE);
-	}
 }
 
 void update_window()
@@ -80,13 +97,6 @@ void free_window()
 // TODO: ^^^^^^^^^^^^^^^^
 //       Refactoriser tout ça en un wrapper window.c et input.c
 
-// TODO :  Refactoriser cette fonction en un wrapper renderer.c
-void render()
-{
-	glClearColor(1.f, 0.1f, 0.1f, 1.0f);
-	glClear(GL_COLOR_BUFFER_BIT);
-}
-
 int main()
 {
 	path = "out";
@@ -104,25 +114,30 @@ int main()
 
 	float dist = (w > l ? w : l) * 1.5f; // distance de recul de la caméra
 
-	camera c = create_camera(cx, cy - dist, cz, cx, cy, cz, 60.0f);
+	c = create_camera(cx, cy, cz - dist, cx, cy, cz, 60.0f);
 
 	// Mise en place de la position des particules selon la loi
 	set_particles_positions(e);
 	set_sources_positions(e);
 
 	init_window();
-	init_glad();
+	init_renderer(); // IMPORTANT: a faire après init_window !!! et pas avant !!
 
 	// glfwSwapInterval(1);
 
+	// boucle principale de l'application
+	// Elle doit se dérouler en 4 étapes
+	// 1. Récupération des entrée utilisateurs
+	// 2. Mise à jour de l'environment (physique, déplacement, ...)
+	// 3. Rendu du l'environment
+	// 4. Mise à jour de la fenêtre
 	while(!close_window)
 	{
 		// On devrais calculer le delta time de la frame suivante
 		// Ensuite on déplace les particules en fonction du delta time récupérer
 		// move_particules(e); // Pas bon ! ça devrais être move_particules(env e, float dt)
 
-		// render(e) // Ici on devrais faire le rendu de l'environnement à l'état actuelle
-		render();
+		render(e, c, window_width, window_height);
 		update_window();
 	}
 
