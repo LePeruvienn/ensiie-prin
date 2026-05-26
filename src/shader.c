@@ -11,6 +11,11 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#define LOG_SHADER_IS_OK(s, n)                         \
+	do { if (s != NULL) LOG_INFO("[%s] : OK", n);      \
+	     else           LOG_ERROR("[%s] : FAILED", n); \
+	} while (0)
+
 struct shader
 {
 	// ID du shader OpenGL 
@@ -41,6 +46,7 @@ const char* U_NAME_MODEL_COLOR     = "uModelColor";
 
 // Shaders globaux précharger à l'intialisations
 shader global_default_shader = NULL;
+shader global_instancied_shader = NULL;
 
 int get_source_buf(const char* path, char** out)
 {
@@ -69,7 +75,7 @@ int get_source_buf(const char* path, char** out)
 	return 0;
 }
 
-int get_shader_status(GLuint shader, GLenum pname)
+int get_shader_status(GLuint shader, GLenum pname, const char* shader_name)
 {
 	int  success;
 	char infoLog[512];
@@ -79,7 +85,11 @@ int get_shader_status(GLuint shader, GLenum pname)
 	if(!success)
 	{
 		glGetShaderInfoLog(shader, 512, NULL, infoLog);
-		LOG_ERROR("shader status failed, %s", infoLog);
+
+		if (shader_name != NULL)
+			LOG_ERROR("shader \"%s\" status failed :\n    %s", shader_name, infoLog);
+		else
+			LOG_ERROR("shader status failed :\n    %s", infoLog);
 	}
 
 	return success;
@@ -105,28 +115,36 @@ void init_shaders()
 {
 	LOG_INFO("Loading shaders ...\n");
 
-	global_default_shader = create_shader("assets/shader/vert.glsl", "assets/shader/frag.glsl");
 
-	if (global_default_shader != NULL)
-	{
-		LOG_INFO("[global_default_shader] : OK");
-	}
-	else
-	{
-		LOG_INFO("[global_default_shader] : FAILED");
-	}
+	global_default_shader = create_shader(
+		"assets/shader/vert/default.glsl",
+		"assets/shader/frag/default.glsl"
+	);
+
+	global_instancied_shader = create_shader(
+		"assets/shader/vert/instancied.glsl",
+		"assets/shader/frag/default.glsl"
+	);
+
+	LOG_SHADER_IS_OK(global_default_shader, "global_default_shader");
+	LOG_SHADER_IS_OK(global_instancied_shader, "global_instancied_shader");
 }
 
 int compile_shader(const char* path, GLuint type, GLuint* out)
 {
 	GLuint shader = glCreateShader(type);
 
-	char* buf;
+	char* buf = NULL;
 
 	if (get_source_buf(path, &buf) != 0)
 	{
-		LOG_ERROR("Error: get_source_buf failed");
-		free(buf);
+		LOG_ERROR("failed to read shader source.");
+
+		if (buf != NULL)
+		{
+			free(buf);
+		}
+
 		return 1;
 	}
 
@@ -137,7 +155,7 @@ int compile_shader(const char* path, GLuint type, GLuint* out)
 
 	free(buf);
 
-	if (!get_shader_status(shader, GL_COMPILE_STATUS))
+	if (!get_shader_status(shader, GL_COMPILE_STATUS, path))
 	{
 		LOG_ERROR("GL_COMPILE_STATUS failed");
 		return 2;

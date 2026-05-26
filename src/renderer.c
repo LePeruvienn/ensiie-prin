@@ -35,7 +35,7 @@ void init_renderer()
 
 	g = create_cube_geometry();
 	
-	particule_batcher = create_batcher(g, global_default_shader);
+	particule_batcher = create_batcher(g, global_instancied_shader);
 }
 
 void clear_screen()

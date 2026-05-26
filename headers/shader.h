@@ -31,7 +31,9 @@ typedef enum
 
 } shader_uniform;
 
+// Shaders crées à l'initialisation
 extern shader global_default_shader;
+extern shader global_instancied_shader;
 
 void init_shaders();
 
