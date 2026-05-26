@@ -25,19 +25,19 @@ struct batch_instance
 struct batcher
 {
 	geometry geo;
-	GLuint program;
+	shader program;
 	GLuint instance_VBO;
 
 	batch_instance instances[MAX_BATCH_INSTANCE_AMOUNT];
 	size_t instances_amount;
 };
 
-batcher create_batcher(geometry g, GLuint shader_program)
+batcher create_batcher(geometry g, shader program)
 {
 	batcher b = malloc(sizeof(struct batcher));
 
 	b->geo = g;
-	b->program = shader_program;
+	b->program = program;
 	b->instances_amount = 0;
 
 	bind_geometry(b->geo);
@@ -150,7 +150,7 @@ void batch_source(batcher b, source s)
 
 void batch_bind(batcher b)
 {
-	glUseProgram(b->program);
+	bind_shader(b->program);
 	bind_geometry(b->geo);
 	glBindBuffer(GL_ARRAY_BUFFER, b->instance_VBO);
 }
@@ -169,6 +169,7 @@ void batch_draw(batcher b)
 
 void batch_unbind(batcher b)
 {
+	unbind_shader();
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	unbind_geometry(b->geo);
 }
@@ -178,4 +179,9 @@ void flush_batch(batcher b)
 	batch_bind(b);
 	batch_draw(b);
 	batch_unbind(b);
+}
+
+shader get_batcher_shader(batcher b)
+{
+	return b->program;
 }

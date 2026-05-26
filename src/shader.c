@@ -1,5 +1,7 @@
 #include "shader.h"
 #include "logger.h"
+#include "camera.h"
+#include "debug.h"
 
 #include "glad/glad.h"
 
@@ -9,77 +11,38 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#define MAX_SHADER_PROGRAM_AMOUNT 10
-
-// Disposition des attribut dan les shaders
-const GLuint VERTEX_ATTR_POSITION   = 0;
-const GLuint VERTEX_ATTR_COLOR      = 1;
-const GLuint INSTANCE_ATTR_POSITION = 2;
-const GLuint INSTANCE_ATTR_SCALE    = 3;
-const GLuint INSTANCE_ATTR_COLOR    = 4;
-
-GLuint shader_programs[MAX_SHADER_PROGRAM_AMOUNT];
-unsigned int shader_programs_size = 0;
-
-void init_shader_programs()
+struct shader
 {
-	// Set shaders programs 0 by default
-	for (int i = 0; i < MAX_SHADER_PROGRAM_AMOUNT; i++)
-	{
-		shader_programs[i] = 0;
-	}
-}
+	// ID du shader OpenGL 
+	GLuint program;
 
-void add_shader_program(GLuint program)
-{
-	shader_programs[shader_programs_size] = program;
-	shader_programs_size++;
-}
+	// location caméra
+	GLint loc_camera_position;
+	GLint loc_camera_target;
+	GLint loc_camera_fov;
+	GLint loc_aspect_ratio;
 
-void init_shaders()
-{
-	LOG_INFO("Loading shaders ...\n");
+	// locations model
+	GLint loc_model_position;
+	GLint loc_model_scale;
 
-	init_shader_programs();
+	// autres
+	GLint loc_model_color;
+};
 
-	GLuint vert_shader = create_shader("assets/shader/vert.glsl", GL_VERTEX_SHADER);
-	GLuint frag_shader = create_shader("assets/shader/frag.glsl", GL_FRAGMENT_SHADER);
+// Nom des variables uniformes
+const char* U_NAME_CAMERA_POSITION = "uCameraPosition";
+const char* U_NAME_CAMERA_TARGET   = "uCameraTarget";
+const char* U_NAME_CAMERA_FOV      = "uCameraFOV";
+const char* U_NAME_ASPECT_RATIO    = "uAspectRatio";
+const char* U_NAME_MODEL_POSITION  = "uModelPosition";
+const char* U_NAME_MODEL_SCALE     = "uModelScale";
+const char* U_NAME_MODEL_COLOR     = "uModelColor";
 
-	GLuint shaders_1[] = {vert_shader, frag_shader};
+// Shaders globaux précharger à l'intialisations
+shader global_default_shader = NULL;
 
-	shader_programs[DEFAULT_SHADER_PROGRAM] = create_shader_program(shaders_1, 2);
-
-	shader_programs_size = TOTAL_START_SHADER_AMOUNT;
-
-	/*
-	bool is_all_ok = true;
-	for (int i = 0; i < MAX_SHADER_PROGRAM_AMOUNT; i++)
-	{
-		if (!shader_programs[i] && is_all_ok)
-		{
-			is_all_ok = false;
-			LOG_ERROR("Some shader programs have not been successfully loaded.\n");
-		}
-	}
-	
-	if (is_all_ok)
-	{
-		LOG_INFO("Successfully loaded all shaders !");
-	}
-	*/
-}
-
-GLuint get_shader_program(unsigned int index)
-{
-	if (index >= shader_programs_size)
-	{
-		return 0;
-	}
-
-	return shader_programs[index];
-}
-
-int get_source_buf(char* path, char** out)
+int get_source_buf(const char* path, char** out)
 {
 	int fd = open(path, O_RDONLY);
 
@@ -138,16 +101,32 @@ int get_program_status(GLuint program, GLenum pname)
 	return success;
 }
 
-GLuint create_shader(char* path, GLuint type)
+void init_shaders()
 {
-	GLuint shader = 0;
-	shader = glCreateShader(type);
+	LOG_INFO("Loading shaders ...\n");
+
+	global_default_shader = create_shader("assets/shader/vert.glsl", "assets/shader/frag.glsl");
+
+	if (global_default_shader != NULL)
+	{
+		LOG_INFO("[global_default_shader] : OK");
+	}
+	else
+	{
+		LOG_INFO("[global_default_shader] : FAILED");
+	}
+}
+
+int compile_shader(const char* path, GLuint type, GLuint* out)
+{
+	GLuint shader = glCreateShader(type);
 
 	char* buf;
 
 	if (get_source_buf(path, &buf) != 0)
 	{
 		LOG_ERROR("Error: get_source_buf failed");
+		free(buf);
 		return 1;
 	}
 
@@ -156,19 +135,22 @@ GLuint create_shader(char* path, GLuint type)
 	glShaderSource(shader, 1, &source, NULL);
 	glCompileShader(shader);
 
+	free(buf);
+
 	if (!get_shader_status(shader, GL_COMPILE_STATUS))
 	{
 		LOG_ERROR("GL_COMPILE_STATUS failed");
+		return 2;
 	}
 
-	return shader;
+	*out = shader;
+
+	return 0;
 }
 
-GLuint create_shader_program(GLuint* shaders, unsigned int size)
+int compile_shader_program(GLuint* shaders, unsigned int size, GLuint* out)
 {
-	GLuint shader_program = 0;
-
-	shader_program = glCreateProgram();
+	GLuint shader_program = glCreateProgram();
 
 	for (size_t i = 0; i < size; i++)
 	{
@@ -180,8 +162,129 @@ GLuint create_shader_program(GLuint* shaders, unsigned int size)
 	if (!get_program_status(shader_program, GL_LINK_STATUS))
 	{
 		LOG_ERROR("GL_LINK_STATUS failed");
+		return 1;
 	}
 
-	return shader_program;
+	*out = shader_program;
+
+	return 0;
 }
+
+shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
+{
+	shader s = malloc(sizeof(struct shader));
+
+	GLuint vert_shader;
+
+	if (compile_shader(vert_shader_path, GL_VERTEX_SHADER, &vert_shader) != 0)
+	{
+		LOG_ERROR("Failed to compile vertex shader.");
+		return NULL;
+	}
+
+	GLuint frag_shader;
+
+	if (compile_shader(frag_shader_path, GL_FRAGMENT_SHADER, &frag_shader) != 0)
+	{
+		LOG_ERROR("Failed to compile fragment shader.");
+		return NULL;
+	}
+
+	GLuint shaders[2] = {vert_shader, frag_shader};
+
+	if (compile_shader_program(shaders, 2, &s->program) != 0)
+	{
+		LOG_ERROR("Failed to compile shader program.");
+		return NULL;
+	}
+
+	glDeleteShader(vert_shader);
+	glDeleteShader(frag_shader);
+
+	s->loc_camera_position = glGetUniformLocation(s->program, U_NAME_CAMERA_POSITION);
+	s->loc_camera_target   = glGetUniformLocation(s->program, U_NAME_CAMERA_TARGET);
+	s->loc_camera_fov      = glGetUniformLocation(s->program, U_NAME_CAMERA_FOV);
+	s->loc_aspect_ratio    = glGetUniformLocation(s->program, U_NAME_ASPECT_RATIO);
+	s->loc_model_position  = glGetUniformLocation(s->program, U_NAME_MODEL_POSITION);
+	s->loc_model_scale     = glGetUniformLocation(s->program, U_NAME_MODEL_SCALE);
+	s->loc_model_color     = glGetUniformLocation(s->program, U_NAME_MODEL_COLOR);
+
+	return s;
+}
+
+void free_shader(shader s)
+{
+	free(s);
+}
+
+void bind_shader(shader s)
+{
+	if (s == NULL)
+	{
+		LOG_ERROR("Tried to bind a NULL shader.");
+		return;
+	}
+
+	glUseProgram(s->program);
+}
+
+void unbind_shader()
+{
+	glUseProgram(0);
+}
+
+void set_shader_camera(shader s, camera c)
+{
+	if (s == NULL)
+	{
+		LOG_ERROR("Tried to set camera uniform to a NULL shader.");
+		return;
+	}
+
+	vec pos    = camera_get_position(c);
+	vec target = camera_get_target(c);
+	float fov  = camera_get_fov(c);
+
+	static bool print_warnining_not_used = true;
+
+	if (print_warnining_not_used  && (s->loc_camera_position == -1 ||
+	                                  s->loc_camera_target   == -1 ||
+	                                  s->loc_camera_fov      == -1))
+	{
+		LOG_WARNING("Some camera uniform location are not used (-1).");
+		print_warnining_not_used = false;
+	}
+
+	GL_CALL(glUniform3f(s->loc_camera_position,
+	                    vec_get_x(pos),
+	                    vec_get_y(pos),
+	                    vec_get_z(pos)));
+
+	GL_CALL(glUniform3f(s->loc_camera_target,
+	                    vec_get_x(target),
+	                    vec_get_y(target),
+	                    vec_get_z(target)));
+
+	GL_CALL(glUniform1f(s->loc_camera_fov, fov));
+}
+
+void set_shader_aspect_ratio(shader s, float aspect_ratio)
+{
+	if (s == NULL)
+	{
+		LOG_ERROR("Tried to set aspect ratio uniform to a NULL shader.");
+		return;
+	}
+
+	static bool print_warnining_not_used = true;
+
+	if (print_warnining_not_used  && s->loc_aspect_ratio == -1)
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+	}
+
+	glUniform1f(s->loc_aspect_ratio, aspect_ratio);
+}
+
 

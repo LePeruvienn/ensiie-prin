@@ -10,47 +10,9 @@
 
 #include <stdlib.h>
 
-// Variable uniform de la caméra
-static GLuint U_LOC_CAMERA_POSITION = 0;
-static GLuint U_LOC_CAMERA_TARGET   = 0;
-static GLuint U_LOC_CAMERA_FOV      = 0;
-static GLuint U_LOC_ASPECT_RATIO    = 0;
-
 static geometry g = NULL;
-static GLuint shader_program = 0;
 
 static batcher particule_batcher = NULL;
-
-void init_uniform(GLuint program)
-{
-	U_LOC_CAMERA_POSITION = glGetUniformLocation(program, "uCameraPosition");
-	U_LOC_CAMERA_TARGET   = glGetUniformLocation(program, "uCameraTarget");
-	U_LOC_CAMERA_FOV      = glGetUniformLocation(program, "uCameraFOV");
-	U_LOC_ASPECT_RATIO    = glGetUniformLocation(program, "uAspectRatio");
-}
-
-void update_uniform(camera c, unsigned int w, unsigned int h)
-{
-	vec pos    = camera_get_position(c);
-	vec target = camera_get_target(c);
-	float fov  = camera_get_fov(c);
-
-	float aspectRatio = (float) w / (float) h;
-
-	glUniform3f(U_LOC_CAMERA_POSITION,
-	            vec_get_x(pos),
-	            vec_get_y(pos),
-	            vec_get_z(pos));
-
-	glUniform3f(U_LOC_CAMERA_TARGET,
-	            vec_get_x(target),
-	            vec_get_y(target),
-	            vec_get_z(target));
-
-	glUniform1f(U_LOC_CAMERA_FOV, fov);
-	
-	glUniform1f(U_LOC_ASPECT_RATIO, aspectRatio);
-}
 
 void init_renderer()
 {
@@ -72,11 +34,8 @@ void init_renderer()
 	init_shaders();
 
 	g = create_cube_geometry();
-	shader_program = get_shader_program(DEFAULT_SHADER_PROGRAM);
-
-	init_uniform(shader_program);
 	
-	particule_batcher = create_batcher(g, shader_program);
+	particule_batcher = create_batcher(g, global_default_shader);
 }
 
 void clear_screen()
@@ -109,7 +68,10 @@ void render(env e, camera c, unsigned int w, unsigned int h)
 
 	batch_bind(particule_batcher);
 
-	update_uniform(c, w, h);
+	shader batcher_shader = get_batcher_shader(particule_batcher);
+
+	set_shader_camera(batcher_shader, c);
+	set_shader_aspect_ratio(batcher_shader, (float) w / (float) h);
 
 	batch_draw(particule_batcher);
 	batch_unbind(particule_batcher);
