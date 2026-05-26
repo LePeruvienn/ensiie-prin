@@ -11,6 +11,11 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#define CHECK_SHADER_IS_NULL(s, msg, ret) \
+	do { if (s == NULL) {                 \
+		LOG_ERROR(msg); return ret;       \
+	}} while(0)
+
 #define LOG_SHADER_IS_OK(s, n)                         \
 	do { if (s != NULL) LOG_INFO("[%s] : OK", n);      \
 	     else           LOG_ERROR("[%s] : FAILED", n); \
@@ -253,11 +258,7 @@ void unbind_shader()
 
 void set_shader_camera(shader s, camera c)
 {
-	if (s == NULL)
-	{
-		LOG_ERROR("Tried to set camera uniform to a NULL shader.");
-		return;
-	}
+	CHECK_SHADER_IS_NULL(s, "Tried to set camera uniform to a NULL shader.", );
 
 	vec pos    = camera_get_position(c);
 	vec target = camera_get_target(c);
@@ -288,11 +289,7 @@ void set_shader_camera(shader s, camera c)
 
 void set_shader_aspect_ratio(shader s, float aspect_ratio)
 {
-	if (s == NULL)
-	{
-		LOG_ERROR("Tried to set aspect ratio uniform to a NULL shader.");
-		return;
-	}
+	CHECK_SHADER_IS_NULL(s, "Tried to set aspect ratio uniform to a NULL shader.", );
 
 	static bool print_warnining_not_used = true;
 
@@ -300,9 +297,38 @@ void set_shader_aspect_ratio(shader s, float aspect_ratio)
 	{
 		LOG_WARNING("Uniform is not used in current shader (-1).");
 		print_warnining_not_used = false;
+		return;
 	}
 
 	glUniform1f(s->loc_aspect_ratio, aspect_ratio);
 }
 
+void set_shader_model_pos(shader s, float x, float y, float z)
+{
+	CHECK_SHADER_IS_NULL(s, "Tried to set model position uniform to a NULL shader.", );
+	
+	static bool print_warnining_not_used = true;
+	if (print_warnining_not_used  && s->loc_model_position == -1)
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+		return;
+	}
 
+	GL_CALL(glUniform3f(s->loc_model_position, x, y, z));
+}
+
+void set_shader_model_scale(shader s, float sx, float sy, float sz)
+{
+	CHECK_SHADER_IS_NULL(s, "Tried to set model scale uniform to a NULL shader.", );
+
+	static bool print_warnining_not_used = true;
+	if (print_warnining_not_used  && s->loc_model_scale == -1)
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+		return;
+	}
+
+	GL_CALL(glUniform3f(s->loc_model_scale, sx, sy, sz));
+}

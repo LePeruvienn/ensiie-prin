@@ -50,4 +50,7 @@ void unbind_shader();
 void set_shader_camera(shader s, camera c);
 void set_shader_aspect_ratio(shader s, float aspect_ratio);
 
+void set_shader_model_pos(shader s, float x, float y, float z);
+void set_shader_model_scale(shader s, float sx, float sy, float sz);
+
 #endif // SHADER_H
