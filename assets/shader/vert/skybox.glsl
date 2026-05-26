@@ -11,13 +11,17 @@ uniform vec3 uModelPosition;
 uniform vec3 uModelScale;
 
 out vec4 vColor;
+out vec3 vTexCoord;
 
 void main()
 {
 	vColor = aVertexColor;
-	
-	// vvvv PROJECTION TEMPORAIRE !!!
+
 	vec3 pos = aVertexPosition * uModelScale;
+
+	vTexCoord = vec3(pos.x, pos.y, -pos.z);
+
+	// vvvv PROJECTION TEMPORAIRE !!!
 
 	float fov = 45.0;
 	float near = 0.1;

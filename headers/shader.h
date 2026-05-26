@@ -2,6 +2,7 @@
 #define SHADER_H
 
 #include "camera.h"
+#include "texture.h"
 
 #include "glad/glad.h"
 #include <stddef.h>
@@ -53,5 +54,7 @@ void set_shader_aspect_ratio(shader s, float aspect_ratio);
 
 void set_shader_model_pos(shader s, float x, float y, float z);
 void set_shader_model_scale(shader s, float sx, float sy, float sz);
+
+void set_shader_texture_unit(shader s, GLint unit);
 
 #endif // SHADER_H

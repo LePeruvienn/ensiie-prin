@@ -35,9 +35,10 @@ struct shader
 	// locations model
 	GLint loc_model_position;
 	GLint loc_model_scale;
-
-	// autres
 	GLint loc_model_color;
+
+	// texture
+	GLint loc_texture_cube;
 };
 
 // Nom des variables uniformes
@@ -48,6 +49,7 @@ const char* U_NAME_ASPECT_RATIO    = "uAspectRatio";
 const char* U_NAME_MODEL_POSITION  = "uModelPosition";
 const char* U_NAME_MODEL_SCALE     = "uModelScale";
 const char* U_NAME_MODEL_COLOR     = "uModelColor";
+const char* U_NAME_TEXTURE_CUBE    = "uTextureCube";
 
 // Shaders globaux précharger à l'intialisations
 shader global_default_shader = NULL;
@@ -238,6 +240,7 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 	s->loc_model_position  = glGetUniformLocation(s->program, U_NAME_MODEL_POSITION);
 	s->loc_model_scale     = glGetUniformLocation(s->program, U_NAME_MODEL_SCALE);
 	s->loc_model_color     = glGetUniformLocation(s->program, U_NAME_MODEL_COLOR);
+	s->loc_texture_cube    = glGetUniformLocation(s->program, U_NAME_TEXTURE_CUBE);
 
 	return s;
 }
@@ -345,4 +348,19 @@ void set_shader_model_scale(shader s, float sx, float sy, float sz)
 	}
 
 	GL_CALL(glUniform3f(s->loc_model_scale, sx, sy, sz));
+}
+
+void set_shader_texture_unit(shader s, GLint unit)
+{
+	CHECK_SHADER_IS_NULL(s, "Tried to set texture cube uniform to a NULL shader.", );
+
+	static bool print_warnining_not_used = true;
+	if (print_warnining_not_used  && s->loc_texture_cube == -1)
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+		return;
+	}
+
+	GL_CALL(glUniform1i(s->loc_texture_cube, unit));
 }

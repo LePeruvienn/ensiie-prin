@@ -5,6 +5,7 @@
 #include "batcher.h"
 #include "camera.h"
 #include "environment.h"
+#include "texture.h"
 
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
@@ -14,6 +15,8 @@
 static geometry particule_geo = NULL;
 static geometry borders_geo = NULL;
 static geometry skybox_geo = NULL;
+
+static texture skybox_texture = NULL;
 
 static batcher particule_batcher = NULL;
 
@@ -39,6 +42,17 @@ void init_renderer()
 	particule_geo = create_cube_geometry();
 	borders_geo = create_cube_geometry();
 	skybox_geo = create_cube_geometry();
+
+	const char* skybox_images[6] = {
+		"assets/image/skybox/right.jpg",
+		"assets/image/skybox/left.jpg",
+		"assets/image/skybox/top.jpg",
+		"assets/image/skybox/bottom.jpg",
+		"assets/image/skybox/front.jpg",
+		"assets/image/skybox/back.jpg"
+	};
+
+	skybox_texture = create_texture_skybox(skybox_images);
 	
 	particule_batcher = create_batcher(particule_geo, global_instancied_shader);
 }
@@ -102,6 +116,10 @@ void draw_border(env e, camera c, unsigned int w, unsigned int h)
 void draw_skybox(camera c, unsigned int w, unsigned int h)
 {
 	bind_shader(global_skybox_shader);
+
+	GLuint texture_unit = 0;
+	bind_texture_skybox(skybox_texture, texture_unit);
+	set_shader_texture_unit(global_skybox_shader, texture_unit);
 
 	set_shader_camera(global_skybox_shader, c);
 	set_shader_aspect_ratio(global_skybox_shader, (float) w / (float) h);
