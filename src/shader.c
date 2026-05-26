@@ -52,6 +52,7 @@ const char* U_NAME_MODEL_COLOR     = "uModelColor";
 // Shaders globaux précharger à l'intialisations
 shader global_default_shader = NULL;
 shader global_instancied_shader = NULL;
+shader global_skybox_shader = NULL;
 
 int get_source_buf(const char* path, char** out)
 {
@@ -131,8 +132,14 @@ void init_shaders()
 		"assets/shader/frag/default.glsl"
 	);
 
+	global_skybox_shader = create_shader(
+		"assets/shader/vert/skybox.glsl",
+		"assets/shader/frag/skybox.glsl"
+	);
+
 	LOG_SHADER_IS_OK(global_default_shader, "global_default_shader");
 	LOG_SHADER_IS_OK(global_instancied_shader, "global_instancied_shader");
+	LOG_SHADER_IS_OK(global_skybox_shader, "global_skybox_shader");
 }
 
 int compile_shader(const char* path, GLuint type, GLuint* out)
@@ -266,24 +273,31 @@ void set_shader_camera(shader s, camera c)
 
 	static bool print_warnining_not_used = true;
 
-	if (print_warnining_not_used  && (s->loc_camera_position == -1 ||
-	                                  s->loc_camera_target   == -1 ||
-	                                  s->loc_camera_fov      == -1))
+	bool is_loc_camera_pos_used    = s->loc_camera_position != -1;
+	bool is_loc_camera_target_used = s->loc_camera_target != -1;
+	bool is_loc_camera_fov_used    = s->loc_camera_fov != -1;
+
+	if (print_warnining_not_used  && (!is_loc_camera_pos_used    ||
+	                                  !is_loc_camera_target_used || 
+	                                  !is_loc_camera_fov_used    ))
 	{
 		LOG_WARNING("Some camera uniform location are not used (-1).");
 		print_warnining_not_used = false;
 	}
 
+	if (is_loc_camera_pos_used)
 	GL_CALL(glUniform3f(s->loc_camera_position,
 	                    vec_get_x(pos),
 	                    vec_get_y(pos),
 	                    vec_get_z(pos)));
 
+	if (is_loc_camera_target_used)
 	GL_CALL(glUniform3f(s->loc_camera_target,
 	                    vec_get_x(target),
 	                    vec_get_y(target),
 	                    vec_get_z(target)));
 
+	if (is_loc_camera_fov_used)
 	GL_CALL(glUniform1f(s->loc_camera_fov, fov));
 }
 

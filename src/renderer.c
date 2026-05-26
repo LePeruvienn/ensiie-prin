@@ -11,8 +11,9 @@
 
 #include <stdlib.h>
 
-static geometry borders_geo = NULL;
 static geometry particule_geo = NULL;
+static geometry borders_geo = NULL;
+static geometry skybox_geo = NULL;
 
 static batcher particule_batcher = NULL;
 
@@ -37,45 +38,13 @@ void init_renderer()
 
 	particule_geo = create_cube_geometry();
 	borders_geo = create_cube_geometry();
+	skybox_geo = create_cube_geometry();
 	
 	particule_batcher = create_batcher(particule_geo, global_instancied_shader);
 }
 
-void draw_border(env e, camera c, unsigned int w, unsigned int h)
+void draw_env(env e, camera c, unsigned int w, unsigned int h)
 {
-	bind_shader(global_default_shader);
-
-	set_shader_camera(global_default_shader, c);
-	set_shader_aspect_ratio(global_default_shader, (float) w / (float) h);
-	
-	float env_w = get_w(e);
-	float env_h = get_h(e);
-	float env_l = get_l(e);
-
-	set_shader_model_pos(global_default_shader,
-	                     env_w / 2.0f, env_h / 2.0f, env_l / 2.0f);
-
-	set_shader_model_scale(global_default_shader,
-	                       env_w, env_h, env_l);
-
-	bind_geometry(borders_geo);
-
-	draw_geometry(borders_geo, GL_LINE_STRIP);
-
-	unbind_geometry(borders_geo);
-	unbind_shader();
-}
-
-void clear_screen()
-{
-	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-}
-
-void render(env e, camera c, unsigned int w, unsigned int h)
-{
-	clear_screen();
-
 	begin_batch(particule_batcher);
 
 	int np = get_np(e);
@@ -103,6 +72,67 @@ void render(env e, camera c, unsigned int w, unsigned int h)
 
 	batch_draw(particule_batcher);
 	batch_unbind(particule_batcher);
+}
+
+void draw_border(env e, camera c, unsigned int w, unsigned int h)
+{
+	bind_shader(global_default_shader);
+
+	set_shader_camera(global_default_shader, c);
+	set_shader_aspect_ratio(global_default_shader, (float) w / (float) h);
+	
+	float env_w = get_w(e);
+	float env_h = get_h(e);
+	float env_l = get_l(e);
+
+	set_shader_model_pos(global_default_shader,
+	                     env_w / 2.0f, env_h / 2.0f, env_l / 2.0f);
+
+	set_shader_model_scale(global_default_shader,
+	                       env_w, env_h, env_l);
+
+	bind_geometry(borders_geo);
+
+	draw_geometry(borders_geo, GL_LINE_STRIP);
+
+	unbind_geometry(borders_geo);
+	unbind_shader();
+}
+
+void draw_skybox(camera c, unsigned int w, unsigned int h)
+{
+	bind_shader(global_skybox_shader);
+
+	set_shader_camera(global_skybox_shader, c);
+	set_shader_aspect_ratio(global_skybox_shader, (float) w / (float) h);
+
+	set_shader_model_scale(global_skybox_shader,
+	                       50.f, 50.f, 50.f);
+
+
+	bind_geometry(borders_geo);
+
+	draw_geometry(borders_geo, GL_TRIANGLES);
+
+	unbind_geometry(borders_geo);
+	unbind_shader();
+
+	glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+void clear_screen()
+{
+	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
+void render(env e, camera c, unsigned int w, unsigned int h)
+{
+	clear_screen();
+
+	draw_skybox(c, w, h);
+
+	draw_env(e, c, w, h);
 
 	draw_border(e, c, w, h);
 }

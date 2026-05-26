@@ -18,7 +18,7 @@ void main()
 	vColor = aVertexColor;
 	
 	// vvvv PROJECTION TEMPORAIRE !!!
-	vec3 pos =  (aVertexPosition * uModelScale) + uModelPosition - uCameraPosition;
+	vec3 pos = (aVertexPosition * uModelScale) + uModelPosition - uCameraPosition;
 
 	float fov = 45.0;
 	float near = 0.1;
