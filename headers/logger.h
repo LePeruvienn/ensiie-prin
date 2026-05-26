@@ -14,6 +14,7 @@
 
 	#define LOG(fmt, ...) printf(fmt "\n", ##__VA_ARGS__)
 	#define LOG_ERROR(fmt, ...) LOG_HEADER_FILE(stderr, "ERROR", fmt, ##__VA_ARGS__)
+	#define LOG_WARNING(fmt, ...) LOG_HEADER(stdout, "WARNING", fmt, ##__VA_ARGS__)
 	#define LOG_INFO(fmt, ...) LOG_HEADER(stdout, "INFO", fmt, ##__VA_ARGS__)
 
 #else
