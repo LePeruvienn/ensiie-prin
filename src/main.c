@@ -135,7 +135,7 @@ int main()
 	{
 		// On devrais calculer le delta time de la frame suivante
 		// Ensuite on déplace les particules en fonction du delta time récupérer
-		// move_particules(e); // Pas bon ! ça devrais être move_particules(env e, float dt)
+		move_particules(e); // Pas bon ! ça devrais être move_particules(env e, float dt)
 
 		render(e, c, window_width, window_height);
 		update_window();

@@ -2,7 +2,6 @@
 #include "particule.h"
 #include "source.h"
 #include "distribution.h"
-#include "vector.h"
 
 #include <stdlib.h>
 #include <math.h>
@@ -54,7 +53,7 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 										1,
 										0,
 										0,
-										2);
+										uniform(1.0, 10.0));
 	}
 
 	for (int i = 0; i < ns; i++) {
