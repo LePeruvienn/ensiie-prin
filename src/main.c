@@ -130,7 +130,7 @@ int main()
 	// double last_time = glfwGetTime();
 
 	// TODO: Rajouter dans les inputs max_fps en paramêtre
-	double max_fps = 20.f;
+	double max_fps = 30.f;
 	double frame_time = 1.f / max_fps;
 
 	// boucle principale de l'application
