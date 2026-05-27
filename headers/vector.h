@@ -208,12 +208,29 @@ void vec_set_w(vec v, float value);
 float vec_length(vec v);
 
 /** 
+* \brief Calcul la norme au carré du vecteur \a v
+* \warning La norme renvoyer est à la puissance 2 !!! 
+* \param v vecteur \a v
+* \return la norme du vecteur \a v
+*/
+float vec_fast_length(vec v);
+
+/** 
 * \brief Calcul la distance entre les vecteurs \a u et \a v
 * \param v vecteur \a v
 * \param u vecteur \a u
 * \return distance entre les vecteurs \a u et \a v
 */
 float vec_dist(vec u, vec v);
+
+/** 
+* \brief Calcul la distance au carré entre les vecteurs \a u et \a v
+* \warning La distance renvoyer est à la puissance 2 !!! 
+* \param v vecteur \a v
+* \param u vecteur \a u
+* \return distance entre les vecteurs \a u et \a v
+*/
+float vec_fast_dist(vec u, vec v);
 
 /** 
 * \brief Calcul le produit scalaire entre les deux vecteurs \a u et \a v

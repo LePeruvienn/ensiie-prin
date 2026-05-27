@@ -286,15 +286,50 @@ float vec_length(vec v)
 	return sqrtf(sum);
 }
 
+float vec_fast_length(vec v)
+{
+	CHECK_VEC_NULL(v, "Trying to get length of a NULL vector ! Returned 0.0.", 0.0);
+
+	float sum = 0.0;
+
+	for (unsigned int i = 0; i < v->size; i++)
+	{
+		sum += v->buf[i] * v->buf[i];
+	}
+
+	return sum;
+}
+
 float vec_dist(vec u, vec v)
 {
 	CHECK_VEC_NULL2(u, v, "Trying to get distance of a NULL vector ! Returned 0.0.", 0.0);
 	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match ! Returned 0.0.", 0.0);
 
-	vec w = vec_substract(u, v);
-	float l = vec_length(w);
-	free_vec(w);
-	return l;
+	float sum = 0.f;
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		float diff = u->buf[i] - v->buf[i];
+		sum += diff * diff;
+	}
+
+	return sqrtf(sum);
+}
+
+float vec_fast_dist(vec u, vec v)
+{
+	CHECK_VEC_NULL2(u, v, "Trying to get distance of a NULL vector ! Returned 0.0.", 0.0);
+	CHECK_VEC_SAME_SIZE(u, v, "Vectors sizes doesnt match ! Returned 0.0.", 0.0);
+
+	float sum = 0.f;
+
+	for (unsigned int i = 0; i < u->size; i++)
+	{
+		float diff = u->buf[i] - v->buf[i];
+		sum += diff * diff;
+	}
+
+	return sum;
 }
 
 float vec_dot(vec u, vec v)
