@@ -1,6 +1,7 @@
 #ifndef MESH_H
 #define MESH_H
 
+#include "vertex.h"
 #include "vertex_layout.h"
 
 typedef struct mesh* mesh;

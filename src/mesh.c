@@ -1,23 +1,27 @@
 #include "mesh.h"
-#include "logger.h"
+#include "vertex.h"
 #include "vertex_layout.h"
+#include "logger.h"
+#include "debug.h"
 
 #include "glad/glad.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
 
 #define CUBE_VERTICES_AMOUNT 8
 #define CUBE_INDICES_AMOUNT 36
 
 struct mesh
 {
-	vertex* vertices;
+	void* vertices; // Peut contenir différent type de vertex
+	size_t vertices_size;
 	unsigned int vertices_amount;
 
 	unsigned int* indices;
 	unsigned int indices_amount;
 
-	vertex_layout layout;
+	vertex_layout layout; // doit être corda avec les type de vertex dans le buffer
 };
 
 mesh create_cube()
@@ -25,9 +29,10 @@ mesh create_cube()
 	mesh m = malloc(sizeof(struct mesh));
 
 	m->vertices = NULL;
-	m->indices = NULL;
-
+	m->vertices_size = sizeof(vertex) * CUBE_VERTICES_AMOUNT;
 	m->vertices_amount = CUBE_VERTICES_AMOUNT;
+
+	m->indices = NULL;
 	m->indices_amount = CUBE_INDICES_AMOUNT;
 
 	vertex vertices[CUBE_VERTICES_AMOUNT] = {
@@ -71,10 +76,10 @@ mesh create_cube()
 		1, 0, 4
 	};
 
-	m->vertices = malloc(sizeof(vertex) * m->vertices_amount);
-	m->indices = malloc(sizeof(unsigned int) * m->indices_amount);
+	m->vertices = malloc(m->vertices_size);
+	memcpy(m->vertices, vertices, m->vertices_size);
 
-	memcpy(m->vertices, vertices, sizeof(vertex) * m->vertices_amount);
+	m->indices = malloc(sizeof(unsigned int) * m->indices_amount);
 	memcpy(m->indices, indices, sizeof(unsigned int) * m->indices_amount);	
 
 	m->layout = create_vertex_layout();
@@ -87,12 +92,13 @@ mesh create_line(vertex* vertices, unsigned int size)
 	mesh m = malloc(sizeof(struct mesh));
 
 	m->vertices = NULL;
-	m->indices = NULL;
-
+	m->vertices_size = sizeof(vertex) * size;
 	m->vertices_amount = size;
+
+	m->indices = NULL;
 	m->indices_amount = size;
 
-	m->vertices = malloc(sizeof(vertex) * m->vertices_amount);
+	m->vertices = malloc(m->vertices_size);
 	m->indices = malloc(sizeof(vertex) * m->indices_amount);
 
 	memcpy(m->vertices, vertices, size);
@@ -107,37 +113,17 @@ mesh create_line(vertex* vertices, unsigned int size)
 
 void load_mesh_data(mesh m)
 {
-	LOG_INFO("Loaded a mesh of %u vertices and %u indices", m->vertices_amount, m->indices_amount);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertex) * m->vertices_amount, m->vertices, GL_STATIC_DRAW);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int) * m->indices_amount, m->indices, GL_STATIC_DRAW);
-}
+	LOG_INFO("Loaded a mesh to GPU of %u vertices and %u indices", m->vertices_amount, m->indices_amount);
 
-void draw_mesh(mesh m, unsigned int amount)
-{
-	if (m == NULL)
-		return;
+	GL_CALL(glBufferData(GL_ARRAY_BUFFER,
+	             m->vertices_size,
+	             m->vertices,
+	             GL_STATIC_DRAW));
 
-	glDrawElementsInstanced(
-		GL_TRIANGLES,
-		m->indices_amount,
-		GL_UNSIGNED_INT,
-		NULL,
-		amount
-	);
-}
-
-void draw_lines(mesh m, unsigned int amount)
-{
-	if (m == NULL)
-		return;
-
-	glDrawElementsInstanced(
-		GL_LINE_LOOP,
-		m->indices_amount,
-		GL_UNSIGNED_INT,
-		NULL,
-		amount
-	);
+	GL_CALL(glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+	             sizeof(unsigned int) * m->indices_amount,
+	             m->indices,
+	             GL_STATIC_DRAW));
 }
 
 void destroy_mesh(mesh m)
