@@ -1,58 +1,64 @@
+### --- Make file pour prin_groupe_1 ---- ###
+
+BINARY_NAME = prin_groupe_1
+
 DEBUG = 1
 
-HEADDIR = headers
-SRCDIR = src
-OBJDIR = obj
-BINDIR = bin
-BIN = $(BINDIR)/main
+# Dossiers
+BUILD_DIR = build
+BIN_DIR = bin
+SOURCE_DIR = src
+HEADER_DIR = headers
+OBJ_DIR = obj
+LIBS_DIR = libs
 
-TEST_DIR = tests
-TEST_BINDIR = $(BINDIR)/$(TEST_DIR)
-
+# Options de compilation
 CC = gcc
-CFLAGS = -g -Wall -Werror -Wextra -std=c99 -I$(HEADDIR)
+C_FLAGS = -Wall -Wextra -Werror -std=c11
+LINK_FLAGS = -lglfw -lGL -lm -ldl
+INCLUDES = -I$(HEADER_DIR) -I$(LIBS_DIR)/nuklear/incude -I$(LIBS_DIR)/glad/include -I$(LIBS_DIR)/stb/include
 
-# Ajout des flags SDL2 pour le GUI
-ENDFLAGS =$(shell pkg-config --cflags --libs sdl2) -lm
 
-SRCS := $(wildcard $(SRCDIR)/*.c)
-OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
-
-# On ne peut pas compiler les tests ave le main.o sinon il ya deux fonction main définit
-MAIN_OBJ = $(OBJDIR)/$(SRCDIR)/main.o
-LIB_OBJS = $(filter-out $(MAIN_OBJ), $(OBJS))
-
-TEST_SRCS := $(wildcard $(TEST_DIR)/*.c)
-TEST_BINS := $(patsubst $(TEST_DIR)/%.c,$(BINDIR)/%.tst,$(TEST_SRCS))
-
+# Ajouter -g quand on est en mode debug
 ifeq ($(DEBUG),1)
-	CFLAGS += -g
+	C_FLAGS += -g
 endif
 
-all: $(BIN) $(TEST_BINS)
+# Fichiers source
+SOURCES = $(wildcard $(SOURCE_DIR)/*.c) $(LIBS_DIR)/glad/src/glad.c
+OBJS = $(addprefix $(OBJ_DIR)/, $(notdir $(SOURCES:.c=.o)))
 
-$(BINDIR)/%.tst: $(TEST_DIR)/%.c $(LIB_OBJS)
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $< $(LIB_OBJS) -o $@ $(ENDFLAGS) -lcunit
+# Chemin vers le binaire
+BINARY = $(BIN_DIR)/$(BINARY_NAME)
 
-$(BIN): $(OBJS)
-	@mkdir -p $(BINDIR)
-	$(CC) $(OBJS) -o $@ $(ENDFLAGS)
+### Règles de compilation
+all: $(OBJ_DIR) $(BIN_DIR) $(BINARY)
 
-$(OBJDIR)/%.o: %.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BINARY): $(OBJS)
+	$(CC) $(OBJS) -o $@ $(LINK_FLAGS)
 
-test: $(TEST_BINS)
-	@for t in $(TEST_BINS); do \
-		name=$$(basename $$t .tst); \
-		if $$t > /dev/null 2>&1; then \
-			echo "$$name: OK"; \
-		else \
-			echo "$$name: NOT OK"; \
-		fi; \
-	done
+$(OBJ_DIR)/%.o: $(SOURCE_DIR)/%.c
+	$(CC) $(C_FLAGS) $(INCLUDES) -c $< -o $@
+
+# règle spécial pour glad.c car il ne se trouve pas dans le dossier source
+$(OBJ_DIR)/glad.o: $(LIBS_DIR)/glad/src/glad.c
+	$(CC) $(C_FLAGS) $(INCLUDES) -c $< -o $@
+
+### Règles pour la création des dossiers nécessaire
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
+
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+$(BUILD_DIR):
+	cmake -B $(BUILD_DIR)
+
+### Wrapper pour CMake
+cmake: $(BUILD_DIR) $(BIN_DIR)
+	cmake --build $(BUILD_DIR)
+
+### Fonction de nettoyage
 clean:
-	rm -rf $(OBJDIR) $(BINDIR)
+	rm -rf $(BUILD_DIR) $(BIN_DIR) $(OBJ_DIR)
 
-.PHONY: all clean

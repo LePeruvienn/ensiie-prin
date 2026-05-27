@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 3.10)
+project(prin_groupe_1)
+
+# Nom de l'executable
+set(EXECUTABLE_NAME prin_groupe_1 )
+
+# Passage du standart C99 en C11
+set(CMAKE_C_STANDARD 11)
+# Pour que les extension d'autocomplétion fonctionne pour nvim / vscode
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Tout les binaire sont mis dans le dossier bin/
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bin)
+
+# Configuration des flags de compilation différentes sur Windows et Linux
+if(MSVC)
+	# Flag de warnings
+	add_compile_options(/W4 /WX)
+else()
+	# Flag warnings
+	add_compile_options(-Wall -Werror -Wextra)
+endif()
+
+# IMPORTANT !! A mettre à jour à chaque fois qu'on rajoute un fichier .c au programme
+add_executable(${EXECUTABLE_NAME}
+
+	# source déjà présente avant le lot_h
+	src/camera.c
+	src/distribution.c
+	src/environment.c
+	src/interface.c
+	src/main.c
+	src/particule.c
+	src/source.c
+	src/vector.c
+
+	# Moteur de rendu OpenGL
+	src/renderer.c
+	src/shader.c
+	src/mesh.c
+	src/geometry.c
+	src/batcher.c
+)
+
+# Ajout des headers nécessaire à la compilation
+target_include_directories(${EXECUTABLE_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/headers)
+
+# Liason des libaries nécessaire à la compilation (Fichier CMake présent dans le dossier libs)
+add_subdirectory(libs)
+
+# Liaison des dépendances avec l'executable
+target_link_libraries(${EXECUTABLE_NAME} PRIVATE deps)

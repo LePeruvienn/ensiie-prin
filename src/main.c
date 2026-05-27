@@ -1,222 +1,111 @@
 #include "main.h"
 #include "camera.h"
+#include "renderer.h"
 
-#include <SDL2/SDL.h>
+#define GLAD_GL_IMPLEMENTATION
+#include "glad/glad.h"
+#define GLFW_INCLUDE_NONE
+#include <GLFW/glfw3.h>
+
 #include <stdio.h>
 #include <stdlib.h>
-#include <stddef.h>
 #include <stdbool.h>
 
-// Formatting color depending of OS colors encoding
-#if SDL_BYTEORDER == SDL_BIG_ENDIAN
-    #define COLOR_WHITE 0xFFFFFFFF
-    #define COLOR_BLACK 0x000000FF
-    #define COLOR_RED   0xFF0000FF
-    #define COLOR_GREEN 0x00FF00FF
-    #define COLOR_BLUE  0x0000FFFF
-#else
-    #define COLOR_WHITE 0xFFFFFFFF
-    #define COLOR_BLACK 0xFF000000
-    #define COLOR_RED   0xFF0000FF
-    #define COLOR_GREEN 0xFF00FF00
-    #define COLOR_BLUE  0xFFFF0000
-#endif
+// TODO: Refactoriser tout ça en un wrapper window.c et input.c
+//       vvvvvvvv
 
-#define GUI_WINDOW_WIDTH 800
-#define GUI_WINDOW_HEIGHT 600
+const unsigned int window_width = 800;
+const unsigned int window_height = 600;
 
-SDL_Window* gui_window = NULL;
-SDL_Surface* gui_surface = NULL;
+GLFWwindow* window = NULL;
+bool close_window = false;
 
-uint32_t gui_frame_buffer[GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT];
+camera c = NULL;
 
-bool gui_keep_running = true;
-
-env gui_env = NULL;
-
-camera gui_cam = NULL;
-
-void draw_pixel(int x, int y, uint32_t color)
+// Pas prendre en example ce que je fais la c'est pas fou
+void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, int /*mods*/)
 {
-	size_t index = y * GUI_WINDOW_WIDTH + x;
+	float speed = 5.f;
 
-	if (index >= GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT)
-	{
-		return;
-	}
+	float dx = 0.0f;
+	float dy = 0.0f;
+	float dz = 0.0f;
 
-	gui_frame_buffer[index] = color;
+	if (key == GLFW_KEY_W && action == GLFW_PRESS) dz += speed;
+	if (key == GLFW_KEY_A && action == GLFW_PRESS) dx -= speed;
+
+	if (key == GLFW_KEY_S && action == GLFW_PRESS) dz -= speed;
+	if (key == GLFW_KEY_D && action == GLFW_PRESS) dx += speed;
+
+	if (key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) dy -= speed;
+	if (key == GLFW_KEY_SPACE && action == GLFW_PRESS) dy += speed;
+
+	camera_translate(c, dx, dy, dz);
+}
+void window_close_callback(GLFWwindow* window)
+{
+	glfwSetWindowShouldClose(window, GLFW_TRUE);
 }
 
-void draw_square(int origin_x, int origin_y, int size, uint32_t color)
+void error_callback(int error, const char* description)
 {
-	int len = size / 2;
-
-	int start_x = origin_x - len;
-	int end_x = origin_x + len;
-
-	int start_y = origin_y - len;
-	int end_y = origin_y + len;
-
-	if (start_x < 0) start_x = 0;
-	if (end_x >= GUI_WINDOW_WIDTH) end_x = GUI_WINDOW_WIDTH - 1;
-	if (start_y < 0) start_y = 0;
-	if (end_y >= GUI_WINDOW_HEIGHT) end_y = GUI_WINDOW_HEIGHT - 1;
-
-	for (int y = start_y; y < end_y; ++y)
-	{
-		for (int x = start_x; x < end_x; ++x)
-		{
-			draw_pixel(x, y, color);
-		}
-	}
-
-	draw_pixel(origin_x, origin_y, color);
+	fprintf(stderr, "Error %d: %s.\n", error, description);
 }
 
-void render(env e)
+void init_window()
 {
-	for (size_t i = 0; i < GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT; ++i)
+	glfwSetErrorCallback(error_callback);
+
+	if(!glfwInit())
 	{
-		// gui_frame_buffer[i] = 0xFFFFFFFF;
-		gui_frame_buffer[i] = COLOR_BLACK;
+		glfwTerminate();
+		exit(EXIT_FAILURE);
 	}
 
-	for (int i = 0; i < np; i++)
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+	window = glfwCreateWindow(window_width, window_height, "My Title", NULL, NULL);
+
+	if(window == NULL)
 	{
-		particule p = get_particule(e, i);
-
-		float x = get_x(p);
-		float y = get_y(p);
-		float z = get_z(p);
-
-		int px;
-		int py;
-
-		// Projection 3D via la camera
-		if (camera_project(gui_cam, x, y, z, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, &px, &py))
-		{
-			draw_square(px, py, 5, COLOR_RED);
-		}
+		fprintf(stderr, "Failed to create GFLW window.\n");
+		glfwTerminate();
+		exit(EXIT_FAILURE);
 	}
 
-	for (int i = 0; i < ns; i++)
-	{
-		source s = get_source(e, i);
+	glfwSetWindowCloseCallback(window, window_close_callback);
+	glfwSetKeyCallback(window, key_callback);
 
-		float x = get_source_x(s);
-		float y = get_source_y(s);
-		float z = get_source_z(s);
-
-		int px;
-		int py;
-
-		// Projection 3D via la camera
-		if (camera_project(gui_cam, x, y, z, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, &px, &py))
-		{
-			draw_square(px, py, 5, COLOR_BLUE);
-		}
-	}
+	glfwMakeContextCurrent(window);
 }
 
-
-
-void update_gui()
+void update_window()
 {
-	SDL_Event event;
+	glfwSwapBuffers(window);
+	glfwPollEvents();
 
-	while (SDL_PollEvent(&event))
-	{
-
-		memcpy(gui_surface->pixels, gui_frame_buffer, GUI_WINDOW_WIDTH * GUI_WINDOW_HEIGHT * sizeof(uint32_t));
-		SDL_UpdateWindowSurface(gui_window);
-	}
+	close_window = glfwWindowShouldClose(window);
 }
 
-void update_gui_input()
+void free_window()
 {
-	bool wait_input = true;
-
-	while(wait_input)
-	{
-		SDL_Event event;
-
-		if (SDL_WaitEvent(&event))
-		{
-			if (event.type == SDL_QUIT)
-			{
-				gui_keep_running = false;
-				return;
-			}
-
-			if (event.type == SDL_KEYDOWN)
-			{
-				SDL_Scancode sc = event.key.keysym.scancode;
-
-				float mx = 0.0;
-				float my = 0.0;
-				float mz = 0.0;
-
-				float angle = 0.0;
-
-				float speed = 1.0;
-				float angle_speed = speed / 10;
-			
-				if(sc == SDL_SCANCODE_A)
-				{
-					mx -= speed;
-				}
-				if(sc == SDL_SCANCODE_D)
-				{
-					mx += speed;
-				}
-				if(sc == SDL_SCANCODE_W)
-				{
-					my += speed;
-				}
-				if(sc == SDL_SCANCODE_S)
-				{
-					my -= speed;
-				}
-				if(sc == SDL_SCANCODE_SPACE)
-				{
-					mz += speed;
-				}
-				if(sc == SDL_SCANCODE_LSHIFT)
-				{
-					mz -= speed;
-				}
-				if(sc == SDL_SCANCODE_LEFT)
-				{
-					angle -= angle_speed;
-				}
-				if(sc == SDL_SCANCODE_RIGHT)
-				{
-					angle += angle_speed;
-				}
-
-				// LOG("Direction: (%f, %f, %f)", mx, my, mz);
-
-				camera_translate(gui_cam, mx, my, mz);
-				camera_orbiter(gui_cam, angle);
-
-				wait_input = false;
-			}
-		}
-	}
-
-	move_particules(gui_env);
+	glfwDestroyWindow(window);
 }
+
+// TODO: ^^^^^^^^^^^^^^^^
+//       Refactoriser tout ça en un wrapper window.c et input.c
 
 int main()
 {
 	path = "out";
 
 	// Récupérations des entrée utilisateurs
-	get_user_inputs();
+	get_user_inputs(); // Ici le dt ne devrais pas être récupérer le dt n'est pas fixe !
 
 	// Lancement du logiciel
-	gui_env = create_environment(np, ns, rp, is, w, h, l, dt);
+	env e = create_environment(np, ns, rp, is, w, h, l, dt);
 
 	// Création de la caméra
 	float cx = (float)w / 2.0f;
@@ -225,27 +114,35 @@ int main()
 
 	float dist = (w > l ? w : l) * 1.5f; // distance de recul de la caméra
 
-	gui_cam = create_camera(cx, cy - dist, cz, cx, cy, cz, 60.0f);
+	c = create_camera(cx, cy, cz - dist, cx, cy, cz, 60.0f);
 
 	// Mise en place de la position des particules selon la loi
-	set_particles_positions(gui_env);
-	set_sources_positions(gui_env);
+	set_particles_positions(e);
+	set_sources_positions(e);
 
-	gui_window = SDL_CreateWindow("Particle GUI", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, GUI_WINDOW_WIDTH, GUI_WINDOW_HEIGHT, 0);
-	gui_surface = SDL_GetWindowSurface(gui_window);
+	init_window();
+	init_renderer(); // IMPORTANT: a faire après init_window !!! et pas avant !!
 
-	while(gui_keep_running)
+	// glfwSwapInterval(1);
+
+	// boucle principale de l'application
+	// Elle doit se dérouler en 4 étapes
+	// 1. Récupération des entrée utilisateurs
+	// 2. Mise à jour de l'environment (physique, déplacement, ...)
+	// 3. Rendu du l'environment
+	// 4. Mise à jour de la fenêtre
+	while(!close_window)
 	{
-		render(gui_env);
-		update_gui();
-		update_gui_input();
+		// On devrais calculer le delta time de la frame suivante
+		// Ensuite on déplace les particules en fonction du delta time récupérer
+		move_particules(e); // Pas bon ! ça devrais être move_particules(env e, float dt)
+
+		render(e, c, window_width, window_height);
+		update_window();
 	}
 
-	// SDL_DestroyWindowSurface(gui_window);
-	SDL_DestroyWindow(gui_window);
+	free_camera(c);
+	free_environment(e);
 
-	// Terminaison
-	free_environment(gui_env);
-
-	return 0;
+	exit(EXIT_SUCCESS);
 }
