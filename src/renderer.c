@@ -118,7 +118,7 @@ void draw_skybox(camera c, unsigned int w, unsigned int h)
 	bind_shader(global_skybox_shader);
 
 	GLuint texture_unit = 0;
-	bind_texture_skybox(skybox_texture, texture_unit);
+	bind_texture(skybox_texture, texture_unit);
 	set_shader_texture_unit(global_skybox_shader, texture_unit);
 
 	set_shader_camera(global_skybox_shader, c);
