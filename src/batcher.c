@@ -4,7 +4,7 @@
 #include "shader.h"
 #include "logger.h"
 #include "geometry.h"
-#include "vertex.h"
+#include "vertex_layout.h"
 
 #include "glad/glad.h"
 
