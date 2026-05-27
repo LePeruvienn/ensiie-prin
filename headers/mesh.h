@@ -7,6 +7,7 @@
 typedef struct mesh* mesh;
 
 mesh create_cube();
+mesh create_sphere(float R, unsigned int lat_amount, unsigned int long_amount);
 mesh create_line(vertex* vertices, unsigned int size);
 void destroy_mesh(mesh m);
 

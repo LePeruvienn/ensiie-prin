@@ -25,7 +25,7 @@ camera c = NULL;
 // Pas prendre en example ce que je fais la c'est pas fou
 void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, int /*mods*/)
 {
-	float speed = 1.f;
+	float speed = 5.f;
 
 	float dx = 0.0f;
 	float dy = 0.0f;

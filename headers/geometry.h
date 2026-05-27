@@ -8,6 +8,7 @@ typedef struct geometry* geometry;
 
 geometry create_geometry(mesh m);
 geometry create_cube_geometry();
+geometry create_sphere_geometry(float R, unsigned int lat_amount, unsigned int long_amount);
 
 void free_geometry(geometry g);
 

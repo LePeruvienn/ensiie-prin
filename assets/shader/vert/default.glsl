@@ -9,13 +9,13 @@ uniform float uCameraFOV;
 uniform float uAspectRatio;
 uniform vec3 uModelPosition;
 uniform vec3 uModelScale;
-
+uniform vec3 uModelColor;
 
 out vec4 vColor;
 
 void main()
 {
-	vColor = aVertexColor;
+	vColor = vec4(uModelColor, aVertexColor.a);
 	
 	// vvvv PROJECTION TEMPORAIRE !!!
 	vec3 pos = (aVertexPosition * uModelScale) + uModelPosition - uCameraPosition;

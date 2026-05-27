@@ -5,9 +5,13 @@
 #include "debug.h"
 
 #include "glad/glad.h"
+
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#include <math.h>
+
+#define M_PI 3.14159265358979323846
 
 #define CUBE_VERTICES_AMOUNT 8
 #define CUBE_INDICES_AMOUNT 36
@@ -87,6 +91,78 @@ mesh create_cube()
 	return m;
 }
 
+mesh create_sphere(float R, unsigned int lat_amount, unsigned int long_amount)
+{
+	unsigned int vertices_amount = (lat_amount + 1) * (long_amount + 1);
+	unsigned int indices_amount = lat_amount * long_amount * 6;
+
+	size_t vertices_size = sizeof(vertex) * vertices_amount;
+	
+	vertex* vertices = malloc(vertices_size);
+	unsigned int* indices = malloc(sizeof(unsigned int) * indices_amount);
+
+	float step_lat = M_PI / lat_amount;
+	float step_long = (2.f * M_PI) / long_amount;
+	// float len_inv = 1.f / radius;
+
+	unsigned int vertex_i = 0;
+
+	for (unsigned int i = 0; i <= lat_amount; ++i)
+	{
+		float lat_angle = i * step_lat;
+
+		for (unsigned int j = 0; j <= long_amount; ++j)
+		{
+			float long_angle = j * step_long;
+
+			float x = R * sinf(lat_angle) * cosf(long_angle);
+			float y = R * sinf(lat_angle) * sinf(long_angle);
+			float z = R * cosf(lat_angle);
+
+			vertices[vertex_i].x = x;
+			vertices[vertex_i].y = y;
+			vertices[vertex_i].z = z;
+
+			vertices[vertex_i].r = 255; vertices[vertex_i].g = 255;
+			vertices[vertex_i].b = 255; vertices[vertex_i].a = 255;
+
+			++vertex_i;
+		}
+	}
+
+	unsigned int indice_i = 0;
+
+	for (unsigned int i = 0; i < lat_amount; ++i)
+	{
+		for (unsigned int j = 0; j < long_amount; ++j)
+		{
+			unsigned int k1 = i * (long_amount + 1) + j;
+			unsigned int k2 = k1 + long_amount + 1;
+
+			indices[indice_i++] = k1;
+			indices[indice_i++] = k2;
+			indices[indice_i++] = k1 + 1;
+
+			indices[indice_i++] = k1 + 1;
+			indices[indice_i++] = k2;
+			indices[indice_i++] = k2 + 1;
+		}
+	}
+
+	mesh m = malloc(sizeof(struct mesh));
+
+	m->vertices = vertices;
+	m->vertices_size = vertices_size;
+	m->vertices_amount = vertices_amount;
+
+	m->indices = indices;
+	m->indices_amount = indices_amount;
+
+	m->layout = create_vertex_layout();
+
+	return m;
+}
+
 mesh create_line(vertex* vertices, unsigned int size)
 {
 	mesh m = malloc(sizeof(struct mesh));
@@ -107,6 +183,8 @@ mesh create_line(vertex* vertices, unsigned int size)
 	{
 		m->indices[i] = i;
 	}
+
+	m->layout = create_vertex_layout();
 
 	return m;
 }

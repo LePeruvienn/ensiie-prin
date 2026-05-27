@@ -364,3 +364,25 @@ void set_shader_texture_unit(shader s, GLint unit)
 
 	GL_CALL(glUniform1i(s->loc_texture_cube, unit));
 }
+
+void set_shader_model_color(shader s, unsigned char r,
+                                      unsigned char g,
+                                      unsigned char b)
+{
+	CHECK_SHADER_IS_NULL(s, "Tried to set model color uniform to a NULL shader.", );
+
+	static bool print_warnining_not_used = true;
+	if (print_warnining_not_used  && s->loc_model_color == -1)
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+		return;
+	}
+
+	float rf = (float) r / 255.f;
+	float gf = (float) g / 255.f;
+	float bf = (float) b / 255.f;
+
+	GL_CALL(glUniform3f(s->loc_model_color, rf, gf, bf));
+}
+

@@ -37,9 +37,16 @@ void init_renderer()
 
 	glEnable(GL_DEPTH_TEST);
 
+	/* IN RENDER DEBUG MODE
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+	*/
+
+
 	init_shaders();
 
-	particule_geo = create_cube_geometry();
+	particule_geo = create_sphere_geometry(1.5f, 10, 10);
 	borders_geo = create_cube_geometry();
 	skybox_geo = create_cube_geometry();
 
@@ -104,6 +111,8 @@ void draw_border(env e, camera c, unsigned int w, unsigned int h)
 
 	set_shader_model_scale(global_default_shader,
 	                       env_w, env_h, env_l);
+
+	set_shader_model_color(global_default_shader, 255, 255, 255);
 
 	bind_geometry(borders_geo);
 

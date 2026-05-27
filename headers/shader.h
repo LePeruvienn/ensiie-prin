@@ -48,6 +48,10 @@ void set_shader_aspect_ratio(shader s, float aspect_ratio);
 void set_shader_model_pos(shader s, float x, float y, float z);
 void set_shader_model_scale(shader s, float sx, float sy, float sz);
 
+void set_shader_model_color(shader s, unsigned char r,
+                                      unsigned char g,
+                                      unsigned char b);
+
 void set_shader_texture_unit(shader s, GLint unit);
 
 #endif // SHADER_H
