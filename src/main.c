@@ -126,7 +126,7 @@ int main()
 	init_window();
 	init_renderer(); // IMPORTANT: a faire après init_window !!! et pas avant !!
 
-	// Tache H.4 : à décommenter pour utiliser dt
+	// Est ce qu'on fait un truc avec DeltaTime ?
 	// double last_time = glfwGetTime();
 
 	// TODO: Rajouter dans les inputs max_fps en paramêtre
@@ -143,16 +143,12 @@ int main()
 	{
 		double start = glfwGetTime();
 
-		// Le DeltaTime doit être utiliser au moment du update !!
-		// - Tache H4 -> à utiliser dans move particule !
-		//     vvvvvv
+		// Est ce qu'on fait un truc avec DeltaTime ?
 		// double dt = start - last_time;
 		// last_time = start;
 
-		// Tache H4 :
-		// On devrais calculer le delta time de la frame suivante
-		// Ensuite on déplace les particules en fonction du delta time récupérer
-		move_particules(e); // Pas bon ! ça devrais être move_particules(env e, float dt)
+		// ave dt ? en vrai jsp si c'est mieux : move_particules(env e, float dt)
+		move_particules(e); 
 
 		render(e, c, window_width, window_height);
 		update_window();
