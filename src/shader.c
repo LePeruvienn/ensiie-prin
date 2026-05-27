@@ -53,7 +53,8 @@ const char* U_NAME_TEXTURE_CUBE    = "uTextureCube";
 
 // Shaders globaux précharger à l'intialisations
 shader global_default_shader = NULL;
-shader global_instancied_shader = NULL;
+shader global_particle_shader = NULL;
+shader global_source_shader = NULL;
 shader global_skybox_shader = NULL;
 
 int get_source_buf(const char* path, char** out)
@@ -129,7 +130,12 @@ void init_shaders()
 		"assets/shader/frag/default.glsl"
 	);
 
-	global_instancied_shader = create_shader(
+	global_particle_shader = create_shader(
+		"assets/shader/vert/instancied.glsl",
+		"assets/shader/frag/lighting.glsl"
+	);
+
+	global_source_shader = create_shader(
 		"assets/shader/vert/instancied.glsl",
 		"assets/shader/frag/default.glsl"
 	);
@@ -140,7 +146,8 @@ void init_shaders()
 	);
 
 	LOG_SHADER_IS_OK(global_default_shader, "global_default_shader");
-	LOG_SHADER_IS_OK(global_instancied_shader, "global_instancied_shader");
+	LOG_SHADER_IS_OK(global_particle_shader, "global_particle_shader");
+	LOG_SHADER_IS_OK(global_source_shader, "global_source_shader");
 	LOG_SHADER_IS_OK(global_skybox_shader, "global_skybox_shader");
 }
 

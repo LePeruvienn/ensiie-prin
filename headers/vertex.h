@@ -13,8 +13,8 @@ struct vertex
 struct vertex_nc
 {
 	float x, y, z;
-	float nx, ny, nz;
 	unsigned char r, g, b, a;
+	float nx, ny, nz;
 };
 
 #endif // VERTEX_H

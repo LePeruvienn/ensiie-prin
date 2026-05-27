@@ -1,11 +1,11 @@
 #version 330 core
 
-uniform samplerCube uTextureCube;
-
 in vec4 vColor;
 in vec3 vTexCoord;
 
 out vec4 fFragColor;
+
+uniform samplerCube uTextureCube;
 
 void main()
 {

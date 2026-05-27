@@ -27,7 +27,8 @@ typedef enum
 
 // Shaders crées à l'initialisation
 extern shader global_default_shader;
-extern shader global_instancied_shader;
+extern shader global_particle_shader;
+extern shader global_source_shader;
 extern shader global_skybox_shader;
 
 void init_shaders();

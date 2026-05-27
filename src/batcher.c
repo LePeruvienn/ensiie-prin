@@ -135,9 +135,9 @@ void batch_source(batcher b, source s)
 	slot->y = get_source_y(s);
 	slot->z = get_source_z(s);
 
-	slot->sx = 0.5;
-	slot->sy = 0.5;
-	slot->sz = 0.5;
+	slot->sx = 2.f;
+	slot->sy = 2.f;
+	slot->sz = 2.f;
 
 	slot->r = 0;
 	slot->g = 0;

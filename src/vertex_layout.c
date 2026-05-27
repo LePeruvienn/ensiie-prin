@@ -62,6 +62,39 @@ vertex_layout create_vertex_layout()
 	return layout;
 }
 
+vertex_layout create_vertex_nc_layout()
+{
+	vertex_layout layout = malloc(sizeof(struct vertex_layout));
+
+	layout->stride = sizeof(vertex_nc);
+	layout->attribute_amount = 3;
+
+	vertex_attr* attr = layout->attributes;
+
+	attr[0].id = VERTEX_ATTR_POSITION;
+	attr[0].size = 3;
+	attr[0].type = GL_FLOAT;
+	attr[0].normalized = GL_FALSE;
+	attr[0].offset = offsetof(vertex_nc, x);
+	attr[0].divisor = 0;
+
+	attr[1].id = VERTEX_ATTR_COLOR;
+	attr[1].size = 3;
+	attr[1].type = GL_UNSIGNED_BYTE;
+	attr[1].normalized = GL_TRUE;
+	attr[1].offset = offsetof(vertex_nc, r);
+	attr[1].divisor = 0;
+
+	attr[2].id = VERTEX_ATTR_NORMAL;
+	attr[2].size = 3;
+	attr[2].type = GL_FLOAT;
+	attr[2].normalized = GL_FALSE;
+	attr[2].offset = offsetof(vertex_nc, nx);
+	attr[2].divisor = 0;
+
+	return layout;
+}
+
 void free_vertex_layout(vertex_layout layout)
 {
 	free(layout);

@@ -93,17 +93,22 @@ mesh create_cube()
 
 mesh create_sphere(float R, unsigned int lat_amount, unsigned int long_amount)
 {
+	if (R <= 0.f)
+	{
+		LOG_ERROR("Sphere radius cannot equal to zero.");
+		return NULL;
+	}
+
 	unsigned int vertices_amount = (lat_amount + 1) * (long_amount + 1);
 	unsigned int indices_amount = lat_amount * long_amount * 6;
 
-	size_t vertices_size = sizeof(vertex) * vertices_amount;
+	size_t vertices_size = sizeof(vertex_nc) * vertices_amount;
 	
-	vertex* vertices = malloc(vertices_size);
+	vertex_nc* vertices = malloc(vertices_size);
 	unsigned int* indices = malloc(sizeof(unsigned int) * indices_amount);
 
 	float step_lat = M_PI / lat_amount;
 	float step_long = (2.f * M_PI) / long_amount;
-	// float len_inv = 1.f / radius;
 
 	unsigned int vertex_i = 0;
 
@@ -123,8 +128,14 @@ mesh create_sphere(float R, unsigned int lat_amount, unsigned int long_amount)
 			vertices[vertex_i].y = y;
 			vertices[vertex_i].z = z;
 
-			vertices[vertex_i].r = 255; vertices[vertex_i].g = 255;
-			vertices[vertex_i].b = 255; vertices[vertex_i].a = 255;
+			vertices[vertex_i].nx = x / R;
+			vertices[vertex_i].ny = y / R;
+			vertices[vertex_i].nz = z / R;
+
+			vertices[vertex_i].r = 255;
+			vertices[vertex_i].g = 255;
+			vertices[vertex_i].b = 255;
+			vertices[vertex_i].a = 255;
 
 			++vertex_i;
 		}
@@ -158,7 +169,7 @@ mesh create_sphere(float R, unsigned int lat_amount, unsigned int long_amount)
 	m->indices = indices;
 	m->indices_amount = indices_amount;
 
-	m->layout = create_vertex_layout();
+	m->layout = create_vertex_nc_layout();
 
 	return m;
 }

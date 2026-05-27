@@ -14,8 +14,8 @@
 // TODO: Refactoriser tout ça en un wrapper window.c et input.c
 //       vvvvvvvv
 
-const unsigned int window_width = 800;
-const unsigned int window_height = 600;
+const unsigned int window_width = 1200;
+const unsigned int window_height = 960;
 
 GLFWwindow* window = NULL;
 bool close_window = false;
@@ -62,9 +62,13 @@ void init_window()
 		exit(EXIT_FAILURE);
 	}
 
+	// Open GL context setup
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+	// For antialisaing
+	glfwWindowHint(GLFW_SAMPLES, 4); 
 
 	window = glfwCreateWindow(window_width, window_height, "My Title", NULL, NULL);
 

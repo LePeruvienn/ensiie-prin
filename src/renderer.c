@@ -13,12 +13,15 @@
 #include <stdlib.h>
 
 static geometry particule_geo = NULL;
+static geometry source_geo = NULL;
+
 static geometry borders_geo = NULL;
 static geometry skybox_geo = NULL;
 
 static texture skybox_texture = NULL;
 
 static batcher particule_batcher = NULL;
+static batcher source_batcher = NULL;
 
 void init_renderer()
 {
@@ -35,6 +38,11 @@ void init_renderer()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	// For antialisaing
+	glEnable(GL_MULTISAMPLE);
+	// Do not render back faces
+	glEnable(GL_CULL_FACE);
+
 	glEnable(GL_DEPTH_TEST);
 
 	/* IN RENDER DEBUG MODE
@@ -46,25 +54,64 @@ void init_renderer()
 
 	init_shaders();
 
-	particule_geo = create_sphere_geometry(1.5f, 10, 10);
+	particule_geo = create_sphere_geometry(1.5f, 25, 25);
+	source_geo = create_cube_geometry();
+
 	borders_geo = create_cube_geometry();
 	skybox_geo = create_cube_geometry();
 
+	// SKY VOID
 	const char* skybox_images[6] = {
-		"assets/image/skybox/right.jpg",
-		"assets/image/skybox/left.jpg",
-		"assets/image/skybox/top.jpg",
-		"assets/image/skybox/bottom.jpg",
-		"assets/image/skybox/front.jpg",
-		"assets/image/skybox/back.jpg"
+		"assets/image/skybox/skyvoid/right.jpg",
+		"assets/image/skybox/skyvoid/left.jpg",
+		"assets/image/skybox/skyvoid/top.jpg",
+		"assets/image/skybox/skyvoid/bottom.jpg",
+		"assets/image/skybox/skyvoid/front.jpg",
+		"assets/image/skybox/skyvoid/back.jpg"
 	};
+
+	/*
+	// YOKOHAMA
+	const char* skybox_images[6] = {
+		"assets/image/skybox/yokohama/posx.jpg",
+		"assets/image/skybox/yokohama/negx.jpg",
+		"assets/image/skybox/yokohama/posy.jpg",
+		"assets/image/skybox/yokohama/negy.jpg",
+		"assets/image/skybox/yokohama/negz.jpg",
+		"assets/image/skybox/yokohama/posz.jpg"
+	};
+	*/
+
+	/* SAN FRANSISCO
+	const char* skybox_images[6] = {
+		"assets/image/skybox/sanfransisco/posx.jpg",
+		"assets/image/skybox/sanfransisco/negx.jpg",
+		"assets/image/skybox/sanfransisco/posy.jpg",
+		"assets/image/skybox/sanfransisco/negy.jpg",
+		"assets/image/skybox/sanfransisco/negz.jpg",
+		"assets/image/skybox/sanfransisco/posz.jpg"
+	};
+	*/
+
+	/*
+	// POWERLINES
+	const char* skybox_images[6] = {
+		"assets/image/skybox/powerlines/posx.jpg",
+		"assets/image/skybox/powerlines/negx.jpg",
+		"assets/image/skybox/powerlines/posy.jpg",
+		"assets/image/skybox/powerlines/negy.jpg",
+		"assets/image/skybox/powerlines/negz.jpg",
+		"assets/image/skybox/powerlines/posz.jpg"
+	};
+	*/
 
 	skybox_texture = create_texture_skybox(skybox_images);
 	
-	particule_batcher = create_batcher(particule_geo, global_instancied_shader);
+	particule_batcher = create_batcher(particule_geo, global_particle_shader);
+	source_batcher = create_batcher(source_geo, global_source_shader);
 }
 
-void draw_env(env e, camera c, unsigned int w, unsigned int h)
+void draw_particles(env e, camera c, unsigned int w, unsigned int h)
 {
 	begin_batch(particule_batcher);
 
@@ -76,14 +123,6 @@ void draw_env(env e, camera c, unsigned int w, unsigned int h)
 		batch_particule(particule_batcher, p);
 	}
 
-	int ns = get_ns(e);
-		
-	for (int i = 0; i < ns; ++i)
-	{
-		source s = get_source(e, i);
-		batch_source(particule_batcher, s);
-	}
-
 	batch_bind(particule_batcher);
 
 	shader batcher_shader = get_batcher_shader(particule_batcher);
@@ -93,6 +132,29 @@ void draw_env(env e, camera c, unsigned int w, unsigned int h)
 
 	batch_draw(particule_batcher);
 	batch_unbind(particule_batcher);
+}
+
+void draw_sources(env e, camera c, unsigned int w, unsigned int h)
+{
+	begin_batch(source_batcher);
+
+	int ns = get_ns(e);
+		
+	for (int i = 0; i < ns; ++i)
+	{
+		source s = get_source(e, i);
+		batch_source(source_batcher, s);
+	}
+
+	batch_bind(source_batcher);
+
+	shader batcher_shader = get_batcher_shader(source_batcher);
+
+	set_shader_camera(batcher_shader, c);
+	set_shader_aspect_ratio(batcher_shader, (float) w / (float) h);
+
+	batch_draw(source_batcher);
+	batch_unbind(source_batcher);
 }
 
 void draw_border(env e, camera c, unsigned int w, unsigned int h)
@@ -159,7 +221,8 @@ void render(env e, camera c, unsigned int w, unsigned int h)
 
 	draw_skybox(c, w, h);
 
-	draw_env(e, c, w, h);
+	draw_particles(e, c, w, h);
+	draw_sources(e, c, w, h);
 
 	draw_border(e, c, w, h);
 }
