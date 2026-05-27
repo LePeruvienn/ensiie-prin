@@ -3,6 +3,7 @@
 # Ajout des libarie présente en locale
 add_subdirectory(glad)
 add_subdirectory(nuklear)
+add_subdirectory(stb)
 
 # Recherche des paquets nécessaire à la compilation du projet
 set(OpenGL_GL_PREFERENCE GLVND)
@@ -18,6 +19,7 @@ target_link_libraries(deps INTERFACE
 	nuklear
 	glfw
 	OpenGL::GL
+	stb_image
 )
 
 # Liaison de la librairie math (Pas obligatoire pour les système l'incluant déjà par défaut)

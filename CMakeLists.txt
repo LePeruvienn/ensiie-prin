@@ -40,6 +40,8 @@ add_executable(${EXECUTABLE_NAME}
 	src/mesh.c
 	src/geometry.c
 	src/batcher.c
+	src/texture.c
+	src/vertex_layout.c
 )
 
 # Ajout des headers nécessaire à la compilation
