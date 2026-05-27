@@ -22,6 +22,8 @@ struct texture
 
 texture create_texture_skybox(const char** faces_images_paths)
 {
+	LOG_INFO("Loading skybox texture ...");
+
 	texture t = malloc(sizeof(struct texture));
 	
 	t->type = GL_TEXTURE_CUBE_MAP;
@@ -61,6 +63,8 @@ texture create_texture_skybox(const char** faces_images_paths)
 				data
 			);
 
+			LOG_INFO("-> Loaded image : %s OK", faces_images_paths[i]);
+
 			stbi_image_free(data);
 		}
 		else
@@ -71,6 +75,8 @@ texture create_texture_skybox(const char** faces_images_paths)
 	}
 
 	glBindTexture(t->type, 0);
+
+	LOG_INFO("Loading skybox texture DONE !");
 
 	return t;
 }
