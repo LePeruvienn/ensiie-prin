@@ -79,6 +79,9 @@ void init_window()
 	glfwSetKeyCallback(window, key_callback);
 
 	glfwMakeContextCurrent(window);
+
+	// Sync le frame rate de l'écran au FPS (V SYNC)
+	glfwSwapInterval(1);
 }
 
 void update_window()
@@ -123,7 +126,12 @@ int main()
 	init_window();
 	init_renderer(); // IMPORTANT: a faire après init_window !!! et pas avant !!
 
-	// glfwSwapInterval(1);
+	// Tache H.4 : à décommenter pour utiliser dt
+	// double last_time = glfwGetTime();
+
+	// TODO: Rajouter dans les inputs max_fps en paramêtre
+	double max_fps = 20.f;
+	double frame_time = 1.f / max_fps;
 
 	// boucle principale de l'application
 	// Elle doit se dérouler en 4 étapes
@@ -133,12 +141,31 @@ int main()
 	// 4. Mise à jour de la fenêtre
 	while(!close_window)
 	{
+		double start = glfwGetTime();
+
+		// Le DeltaTime doit être utiliser au moment du update !!
+		// - Tache H4 -> à utiliser dans move particule !
+		//     vvvvvv
+		// double dt = start - last_time;
+		// last_time = start;
+
+		// Tache H4 :
 		// On devrais calculer le delta time de la frame suivante
 		// Ensuite on déplace les particules en fonction du delta time récupérer
 		move_particules(e); // Pas bon ! ça devrais être move_particules(env e, float dt)
 
 		render(e, c, window_width, window_height);
 		update_window();
+
+		// Limite les FPS
+		double elapsed = glfwGetTime() - start;
+		double remaining = frame_time - elapsed;
+
+		// on attend avant de gen la frame suivante si besoin
+		if (remaining > 0.f)
+		{
+			glfwWaitEventsTimeout(remaining);
+		}
 	}
 
 	free_camera(c);
