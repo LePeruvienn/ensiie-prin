@@ -1,5 +1,6 @@
 #include "mesh.h"
 #include "logger.h"
+#include "vertex.h"
 
 #include "glad/glad.h"
 #include <stdlib.h>
@@ -11,9 +12,12 @@
 struct mesh
 {
 	vertex* vertices;
+	unsigned int vertices_amount;
+
 	unsigned int* indices;
 	unsigned int indices_amount;
-	unsigned int vertices_amount;
+
+	vertex_layout layout;
 };
 
 mesh create_cube()
@@ -72,6 +76,8 @@ mesh create_cube()
 
 	memcpy(m->vertices, vertices, sizeof(vertex) * m->vertices_amount);
 	memcpy(m->indices, indices, sizeof(unsigned int) * m->indices_amount);	
+
+	m->layout = create_vertex_layout();
 
 	return m;
 }
@@ -144,4 +150,9 @@ void destroy_mesh(mesh m)
 unsigned int get_mesh_indices_amount(mesh m)
 {
 	return m->indices_amount;
+}
+
+vertex_layout get_mesh_vertex_layout(mesh m)
+{
+	return m->layout;
 }

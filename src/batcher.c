@@ -2,10 +2,9 @@
 #include "particule.h"
 #include "source.h"
 #include "shader.h"
-#include "debug.h"
 #include "logger.h"
 #include "geometry.h"
-
+#include "vertex.h"
 
 #include "glad/glad.h"
 
@@ -30,7 +29,37 @@ struct batcher
 
 	batch_instance instances[MAX_BATCH_INSTANCE_AMOUNT];
 	size_t instances_amount;
+
+	vertex_layout layout;
 };
+
+vertex_layout create_instance_layout()
+{
+	vertex_attr attributes[3];
+
+	attributes[0].id = INSTANCE_ATTR_POSITION;
+	attributes[0].size = 3;
+	attributes[0].type = GL_FLOAT;
+	attributes[0].normalized = GL_FALSE;
+	attributes[0].offset = offsetof(batch_instance, x);
+	attributes[0].divisor = 1;
+
+	attributes[1].id = INSTANCE_ATTR_SCALE;
+	attributes[1].size = 3;
+	attributes[1].type = GL_FLOAT;
+	attributes[1].normalized = GL_FALSE;
+	attributes[1].offset = offsetof(batch_instance, sx);
+	attributes[1].divisor = 1;
+
+	attributes[2].id = INSTANCE_ATTR_COLOR;
+	attributes[2].size = 3;
+	attributes[2].type = GL_UNSIGNED_BYTE;
+	attributes[2].normalized = GL_TRUE;
+	attributes[2].offset = offsetof(batch_instance, r);
+	attributes[2].divisor = 1;
+
+	return create_custom_layout(attributes, 3, sizeof(batch_instance));
+}
 
 batcher create_batcher(geometry g, shader program)
 {
@@ -39,46 +68,13 @@ batcher create_batcher(geometry g, shader program)
 	b->geo = g;
 	b->program = program;
 	b->instances_amount = 0;
+	b->layout = create_instance_layout();
 
 	bind_geometry(b->geo);
 
 	glGenBuffers(1, &b->instance_VBO);
-
 	glBindBuffer(GL_ARRAY_BUFFER, b->instance_VBO);
-	GL_CALL(glVertexAttribPointer(
-		INSTANCE_ATTR_POSITION,
-		3,
-		GL_FLOAT,
-		GL_FALSE,
-		sizeof(batch_instance),
-		(void*) offsetof(batch_instance, x)
-	));
-
-	GL_CALL(glVertexAttribPointer(
-		INSTANCE_ATTR_SCALE,
-		3,
-		GL_FLOAT,
-		GL_FALSE,
-		sizeof(batch_instance),
-		(void*) offsetof(batch_instance, sx)
-	));
-
-	GL_CALL(glVertexAttribPointer(
-		INSTANCE_ATTR_COLOR,
-		3,
-		GL_UNSIGNED_BYTE,
-		GL_TRUE,
-		sizeof(batch_instance),
-		(void*) offsetof(batch_instance, r)
-	));
-
-	glEnableVertexAttribArray(INSTANCE_ATTR_POSITION);
-	glEnableVertexAttribArray(INSTANCE_ATTR_SCALE);
-	glEnableVertexAttribArray(INSTANCE_ATTR_COLOR);
-
-	glVertexAttribDivisor(INSTANCE_ATTR_POSITION, 1);
-	glVertexAttribDivisor(INSTANCE_ATTR_SCALE, 1);
-	glVertexAttribDivisor(INSTANCE_ATTR_COLOR, 1);
+	setup_vao_attributes(b->layout);
 
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 

@@ -11,13 +11,6 @@
 #define DEFAULT_SHADER_PROGRAM 0
 #define TOTAL_START_SHADER_AMOUNT 1
 
-// Disposition des attribut dans les shaders
-#define VERTEX_ATTR_POSITION   0
-#define VERTEX_ATTR_COLOR      1
-#define INSTANCE_ATTR_POSITION 2
-#define INSTANCE_ATTR_SCALE    3
-#define INSTANCE_ATTR_COLOR    4
-
 typedef struct shader* shader;
 
 typedef enum 

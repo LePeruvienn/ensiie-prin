@@ -1,8 +1,8 @@
 #include "geometry.h"
 #include "logger.h"
-#include "debug.h"
 #include "mesh.h"
-#include "shader.h"
+#include "vertex.h"
+#include "debug.h"
 
 #include "glad/glad.h"
 #include <stdlib.h>
@@ -32,26 +32,9 @@ geometry create_geometry(mesh m)
 	glBindBuffer(GL_ARRAY_BUFFER, g->VBO);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g->EBO);
 
-	GL_CALL(glVertexAttribPointer(
-		VERTEX_ATTR_POSITION,
-		3,
-		GL_FLOAT,
-		GL_FALSE,
-		sizeof(vertex),
-		(void*) offsetof(vertex, x)
-	));
-	glEnableVertexAttribArray(VERTEX_ATTR_POSITION);
-
-	GL_CALL(glVertexAttribPointer(
-		VERTEX_ATTR_COLOR,
-		4,
-		GL_UNSIGNED_BYTE,
-		GL_TRUE,
-		sizeof(vertex),
-		(void*) offsetof(vertex, r)
-	));
-
-	glEnableVertexAttribArray(VERTEX_ATTR_COLOR);
+	vertex_layout layout = get_mesh_vertex_layout(m);
+	
+	setup_vao_attributes(layout);
 
 	load_mesh_data(m);
 
@@ -84,9 +67,9 @@ void bind_geometry(geometry g)
 		LOG_ERROR("Trying to bind a null geometry");
 	}
 
-	glBindVertexArray(g->VAO);
-	glBindBuffer(GL_ARRAY_BUFFER, g->VBO);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g->EBO);
+	GL_CALL(glBindVertexArray(g->VAO));
+	GL_CALL(glBindBuffer(GL_ARRAY_BUFFER, g->VBO));
+	GL_CALL(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g->EBO));
 }
 
 void unbind_geometry(geometry g)
@@ -109,12 +92,12 @@ void draw_geometry(geometry g, GLenum mode)
 		return;
 	}
 
-	glDrawElements(
+	GL_CALL(glDrawElements(
 		mode,
 		g->indices_amount,
 		GL_UNSIGNED_INT,
 		NULL
-	);
+	));
 }
 
 void draw_geometry_instanced(geometry g, GLenum mode, unsigned int amount)
@@ -125,11 +108,11 @@ void draw_geometry_instanced(geometry g, GLenum mode, unsigned int amount)
 		return;
 	}
 
-	glDrawElementsInstanced(
+	GL_CALL(glDrawElementsInstanced(
 		mode,
 		g->indices_amount,
 		GL_UNSIGNED_INT,
 		NULL,
 		amount
-	);
+	));
 }

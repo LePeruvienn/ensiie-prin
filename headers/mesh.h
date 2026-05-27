@@ -1,19 +1,9 @@
 #ifndef MESH_H
 #define MESH_H
 
-typedef struct vertex vertex;
-typedef struct mesh* mesh;
+#include "vertex.h"
 
-struct vertex
-{
-	float x;
-	float y;
-	float z;
-	unsigned char r;
-	unsigned char g;
-	unsigned char b;
-	unsigned char a;
-};
+typedef struct mesh* mesh;
 
 mesh create_cube();
 mesh create_line(vertex* vertices, unsigned int size);
@@ -25,5 +15,6 @@ void draw_mesh(mesh m, unsigned int amount);
 void draw_lines(mesh m, unsigned int amount );
 
 unsigned int get_mesh_indices_amount(mesh m);
+vertex_layout get_mesh_vertex_layout(mesh m);
 
 #endif // MESH_H
