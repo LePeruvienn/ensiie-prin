@@ -33,6 +33,7 @@ add_executable(${EXECUTABLE_NAME}
 	src/batcher.c
 	src/texture.c
 	src/vertex_layout.c
+	src/gui.c
 )
 
 # Configuration des flags de compilation différentes sur Windows et Linux

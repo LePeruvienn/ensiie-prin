@@ -1,6 +1,7 @@
 #include "main.h"
 #include "camera.h"
 #include "renderer.h"
+#include "gui.h"
 
 #define GLAD_GL_IMPLEMENTATION
 #include "glad/glad.h"
@@ -42,6 +43,13 @@ void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action,
 
 	camera_translate(c, dx, dy, dz);
 }
+
+// Callback combiné pour que le clavier marche avec Nuklear ET la caméra
+void combined_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
+{
+	key_callback(window, key, scancode, action, mods);
+	nk_glfw3_key_callback(window, key, scancode, action, mods);
+}
 void window_close_callback(GLFWwindow* window)
 {
 	glfwSetWindowShouldClose(window, GLFW_TRUE);
@@ -80,7 +88,10 @@ void init_window()
 	}
 
 	glfwSetWindowCloseCallback(window, window_close_callback);
-	glfwSetKeyCallback(window, key_callback);
+	glfwSetKeyCallback(window, combined_key_callback);
+	glfwSetCharCallback(window, nk_glfw3_char_callback);
+	glfwSetScrollCallback(window, nk_gflw3_scroll_callback);
+	glfwSetMouseButtonCallback(window, nk_glfw3_mouse_button_callback);
 
 	glfwMakeContextCurrent(window);
 
@@ -129,6 +140,7 @@ int main()
 
 	init_window();
 	init_renderer(); // IMPORTANT: a faire après init_window !!! et pas avant !!
+	init_gui(window); // Init interface Nuklear
 
 	// Est ce qu'on fait un truc avec DeltaTime ?
 	// double last_time = glfwGetTime();
@@ -155,6 +167,7 @@ int main()
 		move_particules(e); 
 
 		render(e, c, window_width, window_height);
+		render_gui(e); // Rendu du panneau de controle Nuklear
 		update_window();
 
 		// Limite les FPS
@@ -170,6 +183,7 @@ int main()
 
 	free_camera(c);
 	free_environment(e);
+	shutdown_gui(); // Libération Nuklear
 
 	exit(EXIT_SUCCESS);
 }
