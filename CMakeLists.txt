@@ -12,15 +12,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Tout les binaire sont mis dans le dossier bin/
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bin)
 
-# Configuration des flags de compilation différentes sur Windows et Linux
-if(MSVC)
-	# Flag de warnings
-	add_compile_options(/W4 /WX)
-else()
-	# Flag warnings
-	add_compile_options(-Wall -Werror -Wextra)
-endif()
-
 # IMPORTANT !! A mettre à jour à chaque fois qu'on rajoute un fichier .c au programme
 add_executable(${EXECUTABLE_NAME}
 
@@ -43,6 +34,15 @@ add_executable(${EXECUTABLE_NAME}
 	src/texture.c
 	src/vertex_layout.c
 )
+
+# Configuration des flags de compilation différentes sur Windows et Linux
+if(MSVC)
+	# Flag de warnings
+	# target_compile_options(${EXECUTABLE_NAME} PRIVATE /W4 /WX)
+else()
+	# Flag warnings
+	target_compile_options(${EXECUTABLE_NAME} PRIVATE -Wall -Werror -Wextra)
+endif()
 
 # Ajout des headers nécessaire à la compilation
 target_include_directories(${EXECUTABLE_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/headers)

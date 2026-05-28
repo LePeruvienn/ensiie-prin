@@ -8,7 +8,12 @@ add_subdirectory(stb)
 # Recherche des paquets nécessaire à la compilation du projet
 set(OpenGL_GL_PREFERENCE GLVND)
 find_package(OpenGL REQUIRED)
-find_package(glfw3 REQUIRED)
+
+find_package(glfw3 CONFIG QUIET)
+
+if(NOT TARGET glfw)
+	add_subdirectory(GLFW)
+endif()
 
 # Création d'une interface regroupant toute les dépendance du projets
 add_library(deps INTERFACE)
