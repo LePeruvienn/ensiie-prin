@@ -45,7 +45,8 @@ cmake --build build
 Cette fois ci GLFW peut être compiler localement avec la commande :
 
 ```bash
-git submodule --init --recursive
+git submodule init 
+git submodule update
 ```
 
 # Captures d'écran
