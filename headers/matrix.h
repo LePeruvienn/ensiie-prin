@@ -69,8 +69,7 @@ void free_mat4(mat4 m);
  */
 mat3 create_mat3(float i1, float j1, float k1,
                  float i2, float j2, float k2,
-                 float i3, float j3, float k3,
-                 float i4, float j4, float k4);
+                 float i3, float j3, float k3);
 
 
                  /**
