@@ -208,27 +208,39 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 5, 1);
         nk_spacing(s_nk_ctx, 1);
 
+        float old_h = g_gui_config.env_h;
         nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
         nk_layout_row_push(s_nk_ctx, 0.65f);
         nk_label(s_nk_ctx, "Hauteur de l'environnement", NK_TEXT_LEFT);
         nk_layout_row_push(s_nk_ctx, 0.35f);
         nk_property_float(s_nk_ctx, "#", 1.0f, &g_gui_config.env_h, 1000.0f, 1.0f, 1.0f);
         nk_layout_row_end(s_nk_ctx);
-        // H.4 : modifer la hauteur de l'env si elle change
 
+        if (g_gui_config.env_h != old_h) {
+            update_h(e);
+        }
+
+        float old_l = g_gui_config.env_l;
         nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
         nk_layout_row_push(s_nk_ctx, 0.65f);
         nk_label(s_nk_ctx, "Longueur de l'environment", NK_TEXT_LEFT);
         nk_layout_row_push(s_nk_ctx, 0.35f);
         nk_property_float(s_nk_ctx, "##", 1.0f, &g_gui_config.env_l, 1000.0f, 1.0f, 1.0f);
         nk_layout_row_end(s_nk_ctx);
+        if (g_gui_config.env_l != old_l) {
+            update_l(e);
+        }
 
+        float old_w = g_gui_config.env_w;
         nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
         nk_layout_row_push(s_nk_ctx, 0.65f);
         nk_label(s_nk_ctx, "Largeur de l'environment", NK_TEXT_LEFT);
         nk_layout_row_push(s_nk_ctx, 0.35f);
         nk_property_float(s_nk_ctx, "###", 1.0f, &g_gui_config.env_w, 1000.0f, 1.0f, 1.0f);
         nk_layout_row_end(s_nk_ctx);
+        if (g_gui_config.env_w != old_w) {
+            update_w(e);
+        }
 
         gui_separator();
 

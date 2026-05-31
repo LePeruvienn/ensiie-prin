@@ -232,7 +232,7 @@ void apply_acceleration(particule p, env environment);
  * \param environment environement 
  * \return void 
  */
-void move_particules(env environment); 
+void move_particules(env environment, float dt);
 
 /**
  * \brief Ajoute une nouvelle particule au centre de l'environnement.

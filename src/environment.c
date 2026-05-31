@@ -3,7 +3,6 @@
 #include "source.h"
 #include "distribution.h"
 #include "gui.h"
-#include "logger.h"
 
 #include <stdlib.h>
 #include <math.h>
@@ -410,7 +409,7 @@ void apply_acceleration(particule p, env environment) {
                  vz + (forceZ / masse) * dt);
 }
 
-void move_particules(env environment) {
+void move_particules(env environment, float _dt) {
 
     if (g_gui_config.is_paused) {
         return;
@@ -420,7 +419,7 @@ void move_particules(env environment) {
     float w  = get_w(environment);
     float h  = get_h(environment);
     float l  = get_l(environment);
-    float dt = get_dt(environment) * g_gui_config.time_factor;
+    float dt = _dt * g_gui_config.time_factor;
 
     for (int i = 0; i < n; i++) {
         particule p = get_particule(environment, i);
@@ -457,7 +456,6 @@ void add_particule(env environment)
     }
 
     float masse = uniform(g_gui_config.mass_min, g_gui_config.mass_max);
-    LOG("masse : %f", masse);
 
     environment->particules[environment->np++] = create_particule(
                                                         uniform(0.0, environment->w),
@@ -603,6 +601,16 @@ void update_rp(env environment) {
 
 void update_is(env environment) {
     environment->is = g_gui_config.is;
+}
 
-    LOG("is : %f", environment->is);
+void update_w(env environment) {
+    environment->w = g_gui_config.env_w;
+}
+
+void update_h(env environment) {
+    environment->h = g_gui_config.env_h;
+}
+
+void update_l(env environment) {
+    environment->l = g_gui_config.env_l;
 }
