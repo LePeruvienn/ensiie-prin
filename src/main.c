@@ -33,6 +33,9 @@ void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action,
 	float dy = 0.0f;
 	float dz = 0.0f;
 
+	float dyaw = 0.0f;
+	float dpitch = 0.0f;
+
 	if (key == GLFW_KEY_W && action == GLFW_PRESS) dz += speed;
 	if (key == GLFW_KEY_A && action == GLFW_PRESS) dx -= speed;
 
@@ -42,6 +45,13 @@ void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action,
 	if (key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS) dy -= speed;
 	if (key == GLFW_KEY_SPACE && action == GLFW_PRESS) dy += speed;
 
+	if (key == GLFW_KEY_LEFT && action == GLFW_PRESS) dyaw -= 0.1;
+	if (key == GLFW_KEY_RIGHT && action == GLFW_PRESS) dyaw += 0.1;
+
+	if (key == GLFW_KEY_UP && action == GLFW_PRESS) dpitch += 0.1;
+	if (key == GLFW_KEY_DOWN && action == GLFW_PRESS) dpitch -= 0.1;
+
+	camera_rotate(c, dyaw, dpitch);
 	camera_translate(c, dx, dy, dz);
 }
 

@@ -117,6 +117,8 @@ int camera_project(camera c, float wx, float wy, float wz,
  */
 void camera_translate(camera c, float dx, float dy, float dz);
 
+void camera_rotate(camera c, float dyaw, float dpitch);
+
 /**
  * \brief Fait orbiter la caméra autour de son point visé.
  *

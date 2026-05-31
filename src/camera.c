@@ -12,6 +12,9 @@ struct camera
 	vec position;   // position de la caméra dans le monde
 	vec target;     // point visé par la caméra
 
+	float yaw;      // rotation haut/bas
+	float pitch;    // rotation gauche/droite
+
 	float fov;      // champ de vision en degrés
 	float near;     // distance de rendu de début de la caméra
 	float far;      // distance de rendu de fin de la caméra
@@ -28,12 +31,20 @@ camera create_camera(float px, float py, float pz,
 
 	c->position = create_vec3(px, py, pz);
 	c->target = create_vec3(tx, ty, tz);
+
 	c->fov = fov;
 
 	c->aspect = (float) window_width / (float) window_height;
 
 	c->near = near;
 	c->far = far;
+
+	float ddx = tx - px;
+	float ddy = ty - py;
+	float ddz = tz - pz;
+
+	c->yaw = atan2f(ddz, ddx);
+	c->pitch = atan2f(ddy, sqrtf(ddx*ddx + ddz*ddz));
 
 	return c;
 }
@@ -195,6 +206,21 @@ void camera_translate(camera c, float dx, float dy, float dz)
 	free_vec(up);
 }
 
+void camera_rotate(camera c, float dyaw, float dpitch)
+{
+	c->yaw   += dyaw;
+	c->pitch += dpitch;
+
+	float cp = cosf(c->pitch);
+	float dx = cp * cosf(c->yaw);
+	float dz = cp * sinf(c->yaw);
+	float dy = sinf(c->pitch);
+
+	vec_set_xyz(c->target, vec_get_x(c->position) + dx,
+	                       vec_get_y(c->position) + dy,
+	                       vec_get_z(c->position) + dz);
+}
+
 // Orbite : tourne la caméra autour du point visé dans le plan XY
 void camera_orbiter(camera c, float angle)
 {
@@ -228,12 +254,12 @@ void set_camera_aspect(camera c, unsigned int window_width, unsigned int window_
 
 mat4 get_camera_view(camera c)
 {
-	vec forward_raw = vec_substract(c->target, c->position);
-	vec forward = vec_normalize(forward_raw);
+	vec forward = vec_substract(c->target, c->position);
+	vec_normalize_inplace(forward);
 
 	vec world_up = create_vec3(0.f, 1.f, 0.f);
-	vec right_raw = vec3_cross(forward, world_up);
-	vec right = vec_normalize(right_raw);
+	vec right = vec3_cross(forward, world_up);
+	vec_normalize_inplace(right);
 
 	vec up = vec3_cross(right, forward);
 
@@ -245,22 +271,16 @@ mat4 get_camera_view(camera c)
 	float ty = -vec_dot(up,      c->position);
 	float tz = -vec_dot(forward, c->position);
 
-	// Column-major, envoyée avec GL_FALSE
-	mat4 view = create_mat4(
-		rx,  ux,  -fx,  0.f,
-		ry,  uy,  -fy,  0.f,
-		rz,  uz,  -fz,  0.f,
-		tx,  ty,  -tz,  1.f
-	);
-
-	free_vec(forward_raw);
-	free_vec(right_raw);
 	free_vec(world_up);
 	free_vec(forward);
 	free_vec(right);
 	free_vec(up);
 
-	return view;
+	// Déjà bien en column order ! Pas besoin de transpose 
+	return create_mat4(rx,  ux,  -fx,  0.f,
+	                   ry,  uy,  -fy,  0.f,
+	                   rz,  uz,  -fz,  0.f,
+	                   tx,  ty,  -tz,  1.f);
 }
 
 mat4 get_camera_projection(camera c)
@@ -269,6 +289,7 @@ mat4 get_camera_projection(camera c)
 	float f  = 1.0f / tanf(fov_rad * 0.5f);
 	float nf = 1.0f / (c->near - c->far);
 
+	// Déjà bien en column order ! Pas besoin de transpose 
 	mat4 proj = create_mat4(
 		f / c->aspect,  0.f,  0.f,                          0.f,
 		0.f,            f,    0.f,                          0.f,
