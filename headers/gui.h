@@ -68,6 +68,12 @@ typedef struct {
 extern gui_config_t g_gui_config;
 
 /**
+ * \brief Récupere un pointeur ver la config active du GUI pour l'utiliser plus facilment.
+ * \return Pointeur vers la structure globale g_gui_config
+ */
+gui_config_t* get_gui_config(void);
+
+/**
  * \brief Initialise le contexte Nuklear avec GLFW et OpenGL 3.
  * \param window pointeur vers la fenetre GLFW
  */
