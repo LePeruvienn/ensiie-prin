@@ -412,7 +412,7 @@ void apply_acceleration(particule p, env environment) {
 
 void move_particules(env environment) {
 
-    if (!g_gui_config.is_paused) {
+    if (g_gui_config.is_paused) {
         return;
     }
 
