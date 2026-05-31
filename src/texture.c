@@ -53,10 +53,10 @@ void create_global_textures()
 	};
 
 	const char* sanfransisco_images[6] = {
-		"assets/image/skybox/sanfransisco/negx.jpg",
 		"assets/image/skybox/sanfransisco/posx.jpg",
-		"assets/image/skybox/sanfransisco/negy.jpg",
+		"assets/image/skybox/sanfransisco/negx.jpg",
 		"assets/image/skybox/sanfransisco/posy.jpg",
+		"assets/image/skybox/sanfransisco/negy.jpg",
 		"assets/image/skybox/sanfransisco/posz.jpg",
 		"assets/image/skybox/sanfransisco/negz.jpg"
 	};
