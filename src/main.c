@@ -150,11 +150,11 @@ int main()
 	init_gui(window); // Init interface Nuklear
 
 	// Est ce qu'on fait un truc avec DeltaTime ?
-	// double last_time = glfwGetTime();
+	float last_time = glfwGetTime();
 
 	// TODO: Rajouter dans les inputs max_fps en paramêtre
-	double max_fps = 60.f;
-	double frame_time = 1.f / max_fps;
+	float max_fps = 60.f;
+	float frame_time = 1.f / max_fps;
 
 	// boucle principale de l'application
 	// Elle doit se dérouler en 4 étapes
@@ -164,14 +164,15 @@ int main()
 	// 4. Mise à jour de la fenêtre
 	while(!close_window)
 	{
-		double start = glfwGetTime();
+		float start = glfwGetTime();
 
 		// Est ce qu'on fait un truc avec DeltaTime ?
-		// double dt = start - last_time;
-		// last_time = start;
+		float dt = start - last_time;
+		last_time = start;
 
-		// ave dt ? en vrai jsp si c'est mieux : move_particules(env e, float dt)
-		move_particules(e); 
+		// ave dt ? en vrai jsp si c'est mieux : 
+		move_particules(e, dt);
+		//move_particules(e); 
 
 		render(e, c);
 		render_gui(e); // Rendu du panneau de controle Nuklear
