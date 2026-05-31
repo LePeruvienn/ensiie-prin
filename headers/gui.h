@@ -51,6 +51,8 @@ typedef struct {
     float source_size;     // taille affichage des sources
     int skybox_id;         // index de la skybox active
     float ambient_light;   // intensité lumiere ambiante (0 a 100%)
+    float light_pos[3];    // position de la lumiere (X, Y, Z)
+    float light_color[3];  // couleur de la lumiere (R, G, B) de 0 a 1
 
     // --- Camera ---
     int camera_mode;       // CAM_FREE ou CAM_ORBIT

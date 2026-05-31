@@ -44,6 +44,8 @@ gui_config_t g_gui_config = {
     .source_size = 2.0f,
     .skybox_id = SKYBOX_SKYVOID,
     .ambient_light = 50.0f,
+    .light_pos = {0.0f, 50.0f, 0.0f},
+    .light_color = {1.0f, 1.0f, 1.0f},
     .camera_mode = CAM_FREE,
     .should_reset = 0,
     .should_add_part = 0,
@@ -369,21 +371,21 @@ void render_gui(env e)
         // taille des particule
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
         char psz_lbl[64];
-        snprintf(psz_lbl, sizeof(psz_lbl), "Taille des particules : %.0f", g_gui_config.particle_size);
+        snprintf(psz_lbl, sizeof(psz_lbl), "Taille des particules : %.1f%%", g_gui_config.particle_size);
         nk_label(s_nk_ctx, psz_lbl, NK_TEXT_LEFT);
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
-        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.particle_size, 100.0f, 1.0f);
+        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.particle_size, 100.0f, 0.5f);
         // H.2 : appliquer la taille des particule au rendu (le scale de la géo)
 
         // taille des source
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
         char ssz_lbl[64];
-        snprintf(ssz_lbl, sizeof(ssz_lbl), "Taille des sources : %.0f", g_gui_config.source_size);
+        snprintf(ssz_lbl, sizeof(ssz_lbl), "Taille des sources : %.1f%%", g_gui_config.source_size);
         nk_label(s_nk_ctx, ssz_lbl, NK_TEXT_LEFT);
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
-        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.source_size, 100.0f, 1.0f);
+        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.source_size, 100.0f, 0.5f);
         // H.2 : appliquer la taille des sources au rendu
 
         // séléction de la skybox
@@ -417,6 +419,47 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.ambient_light, 100.0f, 1.0f);
         // H.2 : passé ambient_light au shader de rendu
+
+        // position de la lumière (lightPos)
+        nk_layout_row_dynamic(s_nk_ctx, 5, 1);
+        nk_spacing(s_nk_ctx, 1);
+
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        nk_label(s_nk_ctx, "Position de la lumière (X, Y, Z)", NK_TEXT_LEFT);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 3);
+        nk_property_float(s_nk_ctx, "#LX", -500.0f, &g_gui_config.light_pos[0], 500.0f, 1.0f, 1.0f);
+        nk_property_float(s_nk_ctx, "#LY", -500.0f, &g_gui_config.light_pos[1], 500.0f, 1.0f, 1.0f);
+        nk_property_float(s_nk_ctx, "#LZ", -500.0f, &g_gui_config.light_pos[2], 500.0f, 1.0f, 1.0f);
+
+        // couleur de la lumière (lightColor)
+        nk_layout_row_dynamic(s_nk_ctx, 5, 1);
+        nk_spacing(s_nk_ctx, 1);
+
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        nk_label(s_nk_ctx, "Couleur de la lumière (R, G, B)", NK_TEXT_LEFT);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 3);
+        nk_property_float(s_nk_ctx, "#LCR", 0.0f, &g_gui_config.light_color[0], 1.0f, 0.01f, 0.01f);
+        nk_property_float(s_nk_ctx, "#LCG", 0.0f, &g_gui_config.light_color[1], 1.0f, 0.01f, 0.01f);
+        nk_property_float(s_nk_ctx, "#LCB", 0.0f, &g_gui_config.light_color[2], 1.0f, 0.01f, 0.01f);
+
+        // selecteur interactif  couleur rgb
+        struct nk_colorf col_f = {
+            .r = g_gui_config.light_color[0],
+            .g = g_gui_config.light_color[1],
+            .b = g_gui_config.light_color[2],
+            .a = 1.0f
+        };
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_combo_begin_color(s_nk_ctx, nk_rgb_cf(col_f), nk_vec2(220, 200))) {
+            nk_layout_row_dynamic(s_nk_ctx, 120, 1);
+            col_f = nk_color_picker(s_nk_ctx, col_f, NK_RGB);
+            g_gui_config.light_color[0] = col_f.r;
+            g_gui_config.light_color[1] = col_f.g;
+            g_gui_config.light_color[2] = col_f.b;
+            nk_combo_end(s_nk_ctx);
+        }
 
         gui_separator();
 
