@@ -295,4 +295,25 @@ void update_rp(env environment);
  */
 void update_is(env environment);
 
+/**
+ * @brief Met à jour la largeur (w) de l'environnement depuis la GUI
+ * \param environment environement 
+ * \return void 
+ */
+void update_w(env environment);
+
+/**
+ * @brief Met à jour la hauteur (h) de l'environnement depuis la GUI
+ * \param environment environement 
+ * \return void 
+ */
+void update_h(env environment);
+
+/**
+ * @brief Met à jour la longueur (l) de l'environnement depuis la GUI
+ * \param environment environement 
+ * \return void 
+ */
+void update_l(env environment);
+
 #endif
