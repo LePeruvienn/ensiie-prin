@@ -8,6 +8,6 @@ void init_renderer();
 
 void clear_screen();
 
-void render(env e, camera c, unsigned int w, unsigned int h);
+void render(env e, camera c);
 
 #endif // RENDERER_H

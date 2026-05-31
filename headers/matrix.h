@@ -233,4 +233,11 @@ void mat3_scale(mat3 a, float scalar, mat3 out);
  */
 void mat3_transpose(mat3 a, mat3 out);
 
+
+// TODO: ANTONIN !
+
+float* mat4_get_data(mat4 m);
+
+void mat4_print(mat4 m);
+
 #endif /* MATRIX_H */

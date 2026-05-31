@@ -21,7 +21,11 @@ typedef enum
 	U_ASPECT_RATIO,
 	U_MODEL_POSITION,
 	U_MODEL_SCALE,
-	U_MODEL_COLOR
+	U_MODEL_COLOR,
+
+	U_VIEW_MATRIX,
+	U_PROJ_MATRIX,
+	U_MODEL_MATRIX
 
 } shader_uniform;
 
@@ -44,7 +48,6 @@ void bind_shader(shader s);
 void unbind_shader();
 
 void set_shader_camera(shader s, camera c);
-void set_shader_aspect_ratio(shader s, float aspect_ratio);
 
 void set_shader_model_pos(shader s, float x, float y, float z);
 void set_shader_model_scale(shader s, float sx, float sy, float sz);

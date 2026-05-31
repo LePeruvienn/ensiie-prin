@@ -4,6 +4,8 @@
  */
 
 #include "matrix.h"
+#include "logger.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -232,4 +234,28 @@ void mat3_transpose(mat3 a, mat3 out) {
             }
         }
     }
+}
+
+void mat4_print(mat4 m)
+{
+	if (m == NULL)
+	{
+		LOG_ERROR("mat4 NULL au moment du print.");
+		return;
+	}
+
+	for (int i = 0; i < 4; i++)
+	{
+		printf("( ");
+		for (int j = 0; j < 4; j++)
+		{
+			printf("%9.4f ", m->data[i][j]);
+		}
+		printf(" )\n");
+	}
+}
+
+float* mat4_get_data(mat4 m)
+{
+	return &m->data[0][0];
 }
