@@ -20,11 +20,12 @@
 #define NK_IMPLEMENTATION
 #define NK_GLFW_GL3_IMPLEMENTATION
 #include "glad/glad.h"
-#include <GLFW/glfw3.h>
 #include "nuklear.h"
 #include "nuklear_glfw_gl3.h"
-
 #include "gui.h"
+#include "environment.h"
+
+#include <GLFW/glfw3.h>
 #include <stdio.h>
 
 // variable globale — on la partage avec main.c via extern
@@ -178,15 +179,15 @@ void render_gui(env e)
         if (nk_button_label(s_nk_ctx, "Start")) {
             g_gui_config.is_running = 1;
             g_gui_config.is_paused = 0;
-            // H.4 : demarer la simu si elle etait arretée
         }
         if (nk_button_label(s_nk_ctx, "Pause")) {
             g_gui_config.is_paused = !g_gui_config.is_paused;
-            // H.4 : mettre en pause / reprendre la simu
+
         }
         if (nk_button_label(s_nk_ctx, "Restart")) {
             g_gui_config.should_reset = 1;
-            // H.4 : reset l'env puis remettre should_reset a 0 quand c'est fait
+            set_particles_positions(e);
+            set_sources_positions(e);
         }
 
         /* Vitesse de la simu */
@@ -201,7 +202,6 @@ void render_gui(env e)
         nk_slider_float(s_nk_ctx, 0.0f, &tf, 10.0f, 0.01f);
         if (tf != g_gui_config.time_factor) {
             g_gui_config.time_factor = tf;
-            // H.4 : multiplier dt par g_gui_config.time_factor
         }
 
         /* Dimensions de l'environnement */
@@ -253,12 +253,14 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 35, 2);
         if (nk_button_label(s_nk_ctx, "Ajouter une particule")) {
             g_gui_config.should_add_part = 1;
-            // H.4 : ajouter une particule puis remettre should_add_part a 0
+            add_particule(e);
+            g_gui_config.should_add_part = 0;
         }
         if (nk_button_label(s_nk_ctx, "Supprimer une particule")) {
             if (get_np(e) > 0) {
                 g_gui_config.should_remove_part = 1;
-                // H.4 : suprimmer une particule puis remettre should_remove_part a 0
+                delete_random_particule(e);
+                g_gui_config.should_remove_part = 0;
             }
         }
 
@@ -272,7 +274,6 @@ void render_gui(env e)
         nk_layout_row_push(s_nk_ctx, 0.35f);
         nk_property_float(s_nk_ctx, "####", 0.1f, &g_gui_config.mass_max, 100.0f, 0.5f, 0.5f);
         nk_layout_row_end(s_nk_ctx);
-        // H.4 : mettre a jour la masse max des particules
 
         // masse particule min
         nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
@@ -281,7 +282,6 @@ void render_gui(env e)
         nk_layout_row_push(s_nk_ctx, 0.35f);
         nk_property_float(s_nk_ctx, "#####", 0.01f, &g_gui_config.mass_min, 100.0f, 0.1f, 0.1f);
         nk_layout_row_end(s_nk_ctx);
-        // H.4 : mettre a jour la masse min des particules
 
         // slider rayon intéraction
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
@@ -294,7 +294,7 @@ void render_gui(env e)
         nk_slider_float(s_nk_ctx, 0.0f, &rp, 10.0f, 0.1f);
         if (rp != g_gui_config.rp) {
             g_gui_config.rp = rp;
-            // H.4 : modifier rp dans l'env pour changer les forces
+            update_rp(e);
         }
 
         gui_separator();
@@ -320,12 +320,14 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 35, 2);
         if (nk_button_label(s_nk_ctx, "Ajouter une source")) {
             g_gui_config.should_add_src = 1;
-            // H.4 : ajouter une source puis remettre should_add_src a 0
+            add_source(e);
+            g_gui_config.should_add_src = 0;
         }
         if (nk_button_label(s_nk_ctx, "Supprimer une source")) {
             if (get_ns(e) > 0) {
                 g_gui_config.should_remove_src = 1;
-                // H.4 : suprimmer une source puis remettre should_remove_src a 0
+                delete_random_source(e);
+                g_gui_config.should_remove_src = 0;
             }
         }
 
@@ -340,7 +342,7 @@ void render_gui(env e)
         nk_slider_float(s_nk_ctx, -10.0f, &is_val, 10.0f, 0.1f);
         if (is_val != g_gui_config.is) {
             g_gui_config.is = is_val;
-            // H.4 : modifier is dans l'env pour changer l'attraction
+            update_is(e);
         }
 
         gui_separator();
@@ -360,7 +362,7 @@ void render_gui(env e)
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.particle_size, 100.0f, 1.0f);
-        // H.4 : appliquer la taille des particule au rendu (le scale de la géo)
+        // H.2 : appliquer la taille des particule au rendu (le scale de la géo)
 
         // taille des source
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
@@ -370,7 +372,7 @@ void render_gui(env e)
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.source_size, 100.0f, 1.0f);
-        // H.4 : appliquer la taille des sources au rendu
+        // H.2 : appliquer la taille des sources au rendu
 
         // séléction de la skybox
         nk_layout_row_dynamic(s_nk_ctx, 5, 1);
@@ -389,7 +391,7 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         if (nk_option_label(s_nk_ctx, "San Fransisco", g_gui_config.skybox_id == SKYBOX_SANFRANSISCO))
             g_gui_config.skybox_id = SKYBOX_SANFRANSISCO;
-        // H.4 : rechargé la texture skybox quand skybox_id change
+        // H.2 : rechargé la texture skybox quand skybox_id change
 
         // intensitée lumiere ambiante
         nk_layout_row_dynamic(s_nk_ctx, 5, 1);
@@ -402,7 +404,7 @@ void render_gui(env e)
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.ambient_light, 100.0f, 1.0f);
-        // H.4 : passé ambient_light au shader de rendu
+        // H.2 : passé ambient_light au shader de rendu
 
         gui_separator();
 
@@ -420,7 +422,7 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         if (nk_option_label(s_nk_ctx, "Orbiter", g_gui_config.camera_mode == CAM_ORBIT))
             g_gui_config.camera_mode = CAM_ORBIT;
-        // H.4 : changé le comportement de la camera selon camera_mode
+        // H.2 : changé le comportement de la camera selon camera_mode
 
     }
     nk_end(s_nk_ctx);

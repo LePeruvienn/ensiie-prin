@@ -58,7 +58,7 @@ typedef struct env_s* env;
  * \param dt durée d'une itération
  * \return   environnement créé
  */
-env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt);
+env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt, int loi);
  
 /** 
  * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer
@@ -233,5 +233,66 @@ void apply_acceleration(particule p, env environment);
  * \return void 
  */
 void move_particules(env environment); 
+
+/**
+ * \brief Ajoute une nouvelle particule au centre de l'environnement.
+ * Augmente la capacité maximale si nécessaire.
+ * \param environment environement 
+ * \return void 
+ */
+void add_particule(env environment);
+
+/**
+ * \brief Ajoute une nouvelle source au centre de l'environnement.
+ * Augmente la capacité maximale si nécessaire.
+ * \param environment environement 
+ * \return void 
+ */
+void add_source(env environment);
+
+/**
+ * \brief Sélectionne une particule au hasard, libère sa mémoire
+ * et réorganise le tableau.
+ * \param environment environement 
+ * \return void 
+ */
+void delete_random_particule(env environment);
+
+/**
+ * \brief Sélectionne une source au hasard, libère sa mémoire
+ * et réorganise le tableau.
+ * \param environment environement 
+ * \return void 
+ */
+void delete_random_source(env environment);
+
+
+/**
+ * \brief Initialise la position des particules en fonction de la loi
+ * \param environment environement 
+ * \return void 
+ */
+void set_particles_positions(env environment);
+
+/**
+* \brief Initialise la position des sources en fonction de la loi
+ * \param environment environement 
+ * \return void 
+*/
+void set_sources_positions(env environment);
+
+/**
+ * @brief Met à jour le rayon de répulsion à partir de la configuration GUI
+ * \param environment environement 
+ * \return void 
+ */
+void update_rp(env environment);
+
+/**
+ * @brief Met à jour l'intensité des sources à partir de la configuration GUI
+ * \param environment environement 
+ * \return void 
+ */
+void update_is(env environment);
 
 #endif

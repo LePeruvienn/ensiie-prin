@@ -2,6 +2,7 @@
 #include "camera.h"
 #include "renderer.h"
 #include "gui.h"
+#include "environment.h"
 
 #define GLAD_GL_IMPLEMENTATION
 #include "glad/glad.h"
@@ -123,7 +124,7 @@ int main()
 	get_user_inputs(); // Ici le dt ne devrais pas être récupérer le dt n'est pas fixe !
 
 	// Lancement du logiciel
-	env e = create_environment(np, ns, rp, is, w, h, l, dt);
+	env e = create_environment(np, ns, rp, is, w, h, l, dt, loi);
 
 	// Création de la caméra
 	float cx = (float)w / 2.0f;

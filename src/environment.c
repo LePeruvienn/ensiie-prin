@@ -2,6 +2,8 @@
 #include "particule.h"
 #include "source.h"
 #include "distribution.h"
+#include "gui.h"
+#include "logger.h"
 
 #include <stdlib.h>
 #include <math.h>
@@ -15,34 +17,41 @@
 #define EPSILON      0.01f // éviter la division par zéro
 
 struct env_s {
+
 	int np;						// Nb particules
+    int np_max;                 // capacité allouée particules
 	int ns;						// Nb sources
+    int ns_max;                 // capacité allouée sources
 	float rp;					// Rayon de repultion particules
 	float is;					// intensité sources
 	float w; 					// Largeur
 	float l; 					// Longeur
 	float h;					// Hauteur
 	float dt;					// Durée d'une iteration
+    int loi;
 	particule* particules;		// Tableau de pointeurs struct particule
 	source* sources;		    // Tableau de pointeurs struct source
 };
 
-env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt) {
+env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt, int loi) {
 	
 	env environment = malloc(sizeof(struct env_s));
 
 	environment->np = np;
+    environment->np_max = np > 0 ? np : 1;
 	environment->ns = ns;
+    environment->ns_max = ns > 0 ? ns : 1;
 	environment->rp = rp;
 	environment->is = is;
 	environment->w = w;
 	environment->l = l;
 	environment->h = h;
+    environment->loi = loi;
 	environment->dt = dt;
 
 	// Malloc pour la list de particules
-	environment->particules = malloc(np * sizeof(particule));
-	environment->sources = malloc(ns * sizeof(source));
+	environment->particules = malloc(environment->np_max * sizeof(particule));
+	environment->sources = malloc(environment->ns_max * sizeof(source));
 
 	// Initialisation au centre (w/2,h/2)
 	for (int i = 0; i < np; i++) {
@@ -53,7 +62,7 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 										1,
 										0,
 										0,
-										uniform(1.0, 10.0));
+										uniform(g_gui_config.mass_min, g_gui_config.mass_max));
 	}
 
 	for (int i = 0; i < ns; i++) {
@@ -271,7 +280,7 @@ float get_force_source_x(particule p, env environment) {
 
         if (d < EPSILON) continue;
 
-        float force = K_OBJ * get_intensite(s) / (d * d); // intesite / distance = force
+        float force = K_OBJ * environment->is / (d * d); // intesite / distance = force
         if (force >  MAX_FORCE) force =  MAX_FORCE;
         if (force < -MAX_FORCE) force = -MAX_FORCE;
 
@@ -299,7 +308,7 @@ float get_force_source_y(particule p, env environment) {
 
         if (d < EPSILON) continue;
 
-        float force = K_OBJ * get_intensite(s) / (d * d); // intesite / distance = force
+        float force = K_OBJ * environment->is / (d * d); // intesite / distance = force
         if (force >  MAX_FORCE) force =  MAX_FORCE;
         if (force < -MAX_FORCE) force = -MAX_FORCE;
 
@@ -309,7 +318,6 @@ float get_force_source_y(particule p, env environment) {
     return fy;
 }
 
-// TODO
 float get_force_source_z(particule p, env environment) {
 
     float fz = 0.0f;
@@ -324,7 +332,7 @@ float get_force_source_z(particule p, env environment) {
 
         if (d < EPSILON) continue;
 
-        float force = K_OBJ * get_intensite(s) / (d * d); // intesite / distance = force
+        float force = K_OBJ * environment->is / (d * d); // intesite / distance = force
 
         if (force >  MAX_FORCE) force =  MAX_FORCE;
         if (force < -MAX_FORCE) force = -MAX_FORCE;
@@ -403,11 +411,16 @@ void apply_acceleration(particule p, env environment) {
 }
 
 void move_particules(env environment) {
+
+    if (!g_gui_config.is_paused) {
+        return;
+    }
+
     int   n  = get_np(environment);
     float w  = get_w(environment);
     float h  = get_h(environment);
     float l  = get_l(environment);
-    float dt = get_dt(environment);
+    float dt = get_dt(environment) * g_gui_config.time_factor;
 
     for (int i = 0; i < n; i++) {
         particule p = get_particule(environment, i);
@@ -423,4 +436,173 @@ void move_particules(env environment) {
         particule p = get_particule(environment, i);
         apply_acceleration(p, environment); // F_rep + F_src + F_frot → v
     }
+}
+
+void add_particule(env environment)
+{
+    if (environment->np >= environment->np_max)
+    {
+        int new_size = environment->np_max * 2;
+
+        particule* tmp = realloc(
+            environment->particules,
+            new_size * sizeof(particule)
+        );
+
+        if (tmp == NULL)
+            return;
+
+        environment->particules = tmp;
+        environment->np_max = new_size;
+    }
+
+    float masse = uniform(g_gui_config.mass_min, g_gui_config.mass_max);
+    LOG("masse : %f", masse);
+
+    environment->particules[environment->np++] = create_particule(
+                                                        uniform(0.0, environment->w),
+                                                        uniform(0.0, environment->h),
+                                                        uniform(0.0, environment->l),
+                                                        1,
+                                                        0,
+                                                        0,
+                                                        masse);
+}
+
+void add_source(env environment)
+{
+    if (environment->ns >= environment->ns_max)
+    {
+        int new_size = environment->ns_max * 2;
+
+        source* tmp = realloc(
+            environment->sources,
+            new_size * sizeof(source)
+        );
+
+        if (tmp == NULL)
+            return;
+
+        environment->sources = tmp;
+        environment->ns_max = new_size;
+    }
+
+    environment->sources[environment->ns++] = create_source(
+                                                        uniform(0.0, environment->w),
+                                                        uniform(0.0, environment->h),
+                                                        uniform(0.0, environment->l),
+                                                        environment->is);
+}
+
+void delete_random_particule(env environment)
+{
+    // S'il n'y a pas de particule, on ne fait rien
+    if (environment->np <= 0)
+        return;
+
+    // Génération d'un index aléatoire valide entre 0 et np - 1
+    int index = (int)uniform(0.0, (float)environment->np);
+    if (index >= environment->np) index = environment->np - 1; // Sécurité arrondi
+
+    // Libération de la particule
+    free_particule(environment->particules[index]);
+
+    // Décalage pour combler le vide
+    for (int i = index; i < environment->np - 1; i++) {
+        environment->particules[i] = environment->particules[i + 1];
+    }
+
+    environment->np--;
+}
+
+void delete_random_source(env environment)
+{
+    // S'il n'y a pas de source, on ne fait rien
+    if (environment->ns <= 0)
+        return;
+
+    // Génération d'un index aléatoire valide entre 0 et ns - 1
+    int index = (int)uniform(0.0, (float)environment->ns);
+    if (index >= environment->ns) index = environment->ns - 1; // Sécurité arrondi
+
+    // Libération de la source
+    free_source(environment->sources[index]);
+
+    // Décalage pour combler le vide
+    for (int i = index; i < environment->ns - 1; i++) {
+        environment->sources[i] = environment->sources[i + 1];
+    }
+
+    environment->ns--;
+}
+
+void set_particles_positions(env e)
+{
+    for (int i = 0; i < e->np; i++)
+    {
+        particule p = get_particule(e, i);
+
+        float x;
+        float y;
+        float z;
+
+        float vx = uniform(-1, 1);
+        float vy = uniform(-1, 1);
+        float vz = uniform(-1, 1);
+
+        switch (e->loi)
+        {
+        case 1:
+            x = uniform(0, e->w);
+            y = uniform(0, e->h);
+            z = uniform(0, e->l);
+            break;
+        case 2:
+            x = normal((float)e->w / 2.0, (float)e->w / 6.0);
+            y = normal((float)e->h / 2.0, (float)e->h / 6.0);
+            z = normal((float)e->l / 2.0, (float)e->l / 6.0);
+            break;
+        }
+
+        set_position(p, x, y, z);
+        set_speed(p, vx, vy, vz);
+    }
+}
+
+void set_sources_positions(env e) //ajouté a la tache E.5
+{
+    for (int i = 0; i < e->ns; i++)
+    {
+        source s = get_source(e, i);
+
+        float x;
+        float y;
+        float z;
+
+        switch (e->loi)
+        {
+        case 1:
+            x = uniform(0, e->w);
+            y = uniform(0, e->h);
+            z = uniform(0, e->l);
+            break;
+        case 2:
+            x = normal((float)e->w / 2.0, (float)e->w / 6.0);
+            y = normal((float)e->h / 2.0, (float)e->h / 6.0);
+            z = normal((float)e->l / 2.0, (float)e->l / 6.0);
+            break;
+        }
+
+        set_source_position(s, x, y, z);
+    }
+}
+
+void update_rp(env environment) {
+    environment->rp = g_gui_config.rp;
+}
+
+void update_is(env environment) {
+    environment->is = g_gui_config.is;
+
+    LOG("is : %f", environment->is);
 }

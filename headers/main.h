@@ -19,7 +19,6 @@
 #include "source.h"
 #include "logger.h"
 
-
 char* path;
 
 int np;
@@ -80,11 +79,11 @@ void get_user_inputs()
 		l = get_int();
 	}
 
-	if (get_env_int("nb_iteration", &t) != 0)
+	/*if (get_env_int("nb_iteration", &t) != 0)
 	{
 		print_message("iterations: ");
 		t = get_int();
-	}
+	}*/
 
 	if (get_env_float("iteration_dt", &dt) != 0)
 	{
@@ -117,72 +116,5 @@ void get_user_inputs()
 		LOG("- dt  [ %f ]", dt);
 		LOG("- loi [ %d ]", loi);
 		LOG("-----------------------------");
-	}
-}
-
-/**
- * \brief Initialise la position des particules en fonction de la loi
- */
-void set_particles_positions(env e)
-{
-	for (int i = 0; i < np; i++)
-	{
-		particule p = get_particule(e, i);
-
-		float x;
-		float y;
-		float z;
-
-		float vx = uniform(-1, 1);
-		float vy = uniform(-1, 1);
-		float vz = uniform(-1, 1);
-
-		switch(loi)
-		{
-			case 1:
-				x = uniform(0, w);
-				y = uniform(0, l);
-				z = uniform(0, h);
-				break;
-			case 2:
-				x = normal((float) w / 2.0, (float) w / 6.0);
-				y = normal((float) l / 2.0, (float) l / 6.0);
-				z = normal((float) h / 2.0, (float) h / 6.0);
-				break;
-		}
-
-		set_position(p, x, y, z);
-		set_speed(p, vx, vy, vz);
-	}
-}
-
-/**
-* \brief Initialise la position des sources en fonction de la loi
-*/
-void set_sources_positions(env e) //ajouté a la tache E.5
-{
-	for (int i = 0; i < ns; i++)
-	{
-		source s = get_source(e, i);
-
-		float x;
-		float y;
-		float z;
-
-		switch(loi)
-		{
-			case 1:
-				x = uniform(0, w);
-				y = uniform(0, w);
-				z = uniform(0, l);
-				break;
-			case 2:
-				x = normal((float) w / 2.0, (float) w / 6.0);
-				y = normal((float) h / 2.0, (float) h / 6.0);
-				z = normal((float) l / 2.0, (float) l / 6.0);
-				break;
-		}
-
-		set_source_position(s, x, y, z);
 	}
 }
