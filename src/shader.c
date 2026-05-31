@@ -5,8 +5,6 @@
 
 #include "glad/glad.h"
 
-#include <fcntl.h>
-#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -59,25 +57,48 @@ shader global_skybox_shader = NULL;
 
 int get_source_buf(const char* path, char** out)
 {
-	int fd = open(path, O_RDONLY);
+	FILE* file = fopen(path, "rb");
 
-	if (fd == -1)
+	if (file == NULL)
 	{
 		return 1;
 	}
 
-	size_t size = lseek(fd, 0, SEEK_END);
-	lseek(fd, 0, SEEK_SET);
+	if (fseek(file, 0, SEEK_END) != 0)
+	{
+		fclose(file);
+		return 1;
+	}
+
+	long size = ftell(file);
+
+	if (size < 0)
+	{
+		fclose(file);
+		return 1;
+	}
+
+	rewind(file);
 
 	char* buf = malloc((size + 1) * sizeof(char));
-	buf[size] = '\0';
-	
-	if (read(fd, buf, size) == -1)
+
+	if (buf == NULL)
 	{
+		fclose(file);
 		return 1;
 	}
 
-	close(fd);
+	size_t read_size = fread(buf, 1, size, file);
+
+	fclose(file);
+
+	if (read_size != (size_t)size)
+	{
+		free(buf);
+		return 1;
+	}
+
+	buf[size] = '\0';
 
 	*out = buf;
 
