@@ -53,6 +53,12 @@ gui_config_t g_gui_config = {
     .is_running = 1
 };
 
+// renvoit l'adresse de g_gui_config pour evité de passer par des callback
+gui_config_t* get_gui_config(void)
+{
+    return &g_gui_config;
+}
+
 static struct nk_glfw s_nk_glfw;
 static struct nk_context *s_nk_ctx = NULL;
 
