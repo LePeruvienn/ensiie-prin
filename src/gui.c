@@ -27,30 +27,43 @@
 #include "gui.h"
 #include <stdio.h>
 
-// variable global — on la partage avec main.c via extern
+// variable globale — on la partage avec main.c via extern
 gui_config_t g_gui_config = {
     .np = 0,
     .ns = 0,
     .rp = 0.0f,
     .is = 0.0f,
     .time_factor = 1.0f,
+    .env_w = 100.0f,
+    .env_h = 100.0f,
+    .env_l = 100.0f,
+    .mass_max = 20.0f,
+    .mass_min = 1.0f,
+    .particle_size = 2.0f,
+    .source_size = 2.0f,
+    .skybox_id = SKYBOX_SKYVOID,
+    .ambient_light = 50.0f,
+    .camera_mode = CAM_FREE,
     .should_reset = 0,
     .should_add_part = 0,
-    .should_remove_part = 0
+    .should_remove_part = 0,
+    .should_add_src = 0,
+    .should_remove_src = 0,
+    .is_paused = 0,
+    .is_running = 1
 };
 
 static struct nk_glfw s_nk_glfw;
 static struct nk_context *s_nk_ctx = NULL;
 
 /*
- * Theme sombre pour que ça soit un peu plus joli
- * que le theme par defaut de nuklear
+ * Theme sombre
  */
 static void set_theme(struct nk_context *ctx)
 {
     struct nk_color table[NK_COLOR_COUNT];
 
-    // couleurs de base
+    // couleur de base
     table[NK_COLOR_TEXT]                    = nk_rgba(220, 220, 220, 255);
     table[NK_COLOR_WINDOW]                  = nk_rgba(32, 34, 40, 235);
     table[NK_COLOR_HEADER]                  = nk_rgba(46, 50, 60, 255);
@@ -95,7 +108,7 @@ void init_gui(GLFWwindow* window)
 {
     s_nk_ctx = nk_glfw3_init(&s_nk_glfw, window, NK_GLFW3_DEFAULT);
 
-    // on charge la font par defaut c'est sufisant
+    // on charge la font par defaut sa suffit
     struct nk_font_atlas *atlas;
     nk_glfw3_font_stash_begin(&s_nk_glfw, &atlas);
     nk_glfw3_font_stash_end(&s_nk_glfw);
@@ -103,131 +116,306 @@ void init_gui(GLFWwindow* window)
     set_theme(s_nk_ctx);
 }
 
+// Séparateur visuel entre les section
+static void gui_separator(void)
+{
+    nk_layout_row_dynamic(s_nk_ctx, 8, 1);
+    nk_label(s_nk_ctx, "", NK_TEXT_LEFT);
+    nk_layout_row_dynamic(s_nk_ctx, 2, 1);
+    // on dessine un rectangle gris pour faire une ligne de séparation
+    struct nk_rect bounds = nk_widget_bounds(s_nk_ctx);
+    nk_spacing(s_nk_ctx, 1);
+    struct nk_command_buffer *canvas = nk_window_get_canvas(s_nk_ctx);
+    nk_fill_rect(canvas, bounds, 0, nk_rgba(80, 85, 100, 120));
+    nk_layout_row_dynamic(s_nk_ctx, 8, 1);
+    nk_label(s_nk_ctx, "", NK_TEXT_LEFT);
+}
+
 void render_gui(env e)
 {
     if (!s_nk_ctx || !e) return;
 
-    // premier frame : on recupère les valeurs de l'env
+    // premier frame : on recupère les valeur de l'env
     if (g_gui_config.np == 0) {
         g_gui_config.np = get_np(e);
         g_gui_config.ns = get_ns(e);
         g_gui_config.rp = get_rp(e);
         g_gui_config.is = get_is(e);
+        g_gui_config.env_w = get_w(e);
+        g_gui_config.env_h = get_h(e);
+        g_gui_config.env_l = get_l(e);
     }
 
     nk_glfw3_new_frame(&s_nk_glfw);
 
-    // on récupere la taille de la fenetre pour adapter le panel
+    // on récupere la taille de la fenetre pour adapté le panel
     int win_w, win_h;
     glfwGetWindowSize(s_nk_glfw.win, &win_w, &win_h);
 
     int panel_w = (int)(win_w * 0.28f);
-    if (panel_w < 280) panel_w = 280;
-    if (panel_w > 400) panel_w = 400;
+    if (panel_w < 300) panel_w = 300;
+    if (panel_w > 420) panel_w = 420;
 
-    int panel_h = (int)(win_h * 0.85f);
-    if (panel_h < 480) panel_h = 480;
-    if (panel_h > 850) panel_h = 850;
+    // le panel prend presque toute la hauteur vu qu'il y a beaucoup de controles maintenant
+    int panel_h = win_h - 40;
+    if (panel_h < 600) panel_h = 600;
 
     if (nk_begin(s_nk_ctx, "Controle Simulation", nk_rect(20, 20, panel_w, panel_h),
                  NK_WINDOW_BORDER | NK_WINDOW_MOVABLE | NK_WINDOW_SCALABLE |
                  NK_WINDOW_MINIMIZABLE | NK_WINDOW_TITLE))
     {
-        // ---- SECTION SIMULATION ----
+        /* ========================================
+         *  BOUTONS START / PAUSE / RESTART
+         * ======================================== */
 
-        nk_layout_row_dynamic(s_nk_ctx, 32, 1);
-        nk_label(s_nk_ctx, "=== CONTROLE SIMULATION ===", NK_TEXT_CENTERED);
-
-        // bouton reset
-        nk_layout_row_dynamic(s_nk_ctx, 35, 1);
-        if (nk_button_label(s_nk_ctx, "Relancer la simulation")) {
+        nk_layout_row_dynamic(s_nk_ctx, 35, 3);
+        if (nk_button_label(s_nk_ctx, "Start")) {
+            g_gui_config.is_running = 1;
+            g_gui_config.is_paused = 0;
+            // H.4 : demarer la simu si elle etait arretée
+        }
+        if (nk_button_label(s_nk_ctx, "Pause")) {
+            g_gui_config.is_paused = !g_gui_config.is_paused;
+            // H.4 : mettre en pause / reprendre la simu
+        }
+        if (nk_button_label(s_nk_ctx, "Restart")) {
             g_gui_config.should_reset = 1;
-            // H.4 : checker should_reset dans la boucle, reset l'env puis remettre a 0
+            // H.4 : reset l'env puis remettre should_reset a 0 quand c'est fait
         }
 
-        // slider vitesse du temps
+        /* Vitesse de la simu */
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
         char time_lbl[64];
-        snprintf(time_lbl, sizeof(time_lbl), "Vitesse : %.2fx", g_gui_config.time_factor);
+        snprintf(time_lbl, sizeof(time_lbl), "Vitesse de la simulation : %.1f%%",
+                 g_gui_config.time_factor * 100.0f);
         nk_label(s_nk_ctx, time_lbl, NK_TEXT_LEFT);
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         float tf = g_gui_config.time_factor;
-        nk_slider_float(s_nk_ctx, 0.1f, &tf, 5.0f, 0.05f);
+        nk_slider_float(s_nk_ctx, 0.0f, &tf, 10.0f, 0.01f);
         if (tf != g_gui_config.time_factor) {
             g_gui_config.time_factor = tf;
             // H.4 : multiplier dt par g_gui_config.time_factor
         }
 
-        // espace
-        nk_layout_row_dynamic(s_nk_ctx, 12, 1);
-        nk_label(s_nk_ctx, "", NK_TEXT_LEFT);
+        /* Dimensions de l'environnement */
+        nk_layout_row_dynamic(s_nk_ctx, 5, 1);
+        nk_spacing(s_nk_ctx, 1);
 
-        // ---- SECTION PARTICULES ----
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
+        nk_label(s_nk_ctx, "Hauteur de l'environnement", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        nk_property_float(s_nk_ctx, "#", 1.0f, &g_gui_config.env_h, 1000.0f, 1.0f, 1.0f);
+        nk_layout_row_end(s_nk_ctx);
+        // H.4 : modifer la hauteur de l'env si elle change
 
-        nk_layout_row_dynamic(s_nk_ctx, 32, 1);
-        nk_label(s_nk_ctx, "=== PARTICULES ===", NK_TEXT_CENTERED);
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
+        nk_label(s_nk_ctx, "Longueur de l'environment", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        nk_property_float(s_nk_ctx, "##", 1.0f, &g_gui_config.env_l, 1000.0f, 1.0f, 1.0f);
+        nk_layout_row_end(s_nk_ctx);
 
-        // affichage nombre de particules
-        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
-        char p_lbl[64];
-        snprintf(p_lbl, sizeof(p_lbl), "Particules : %d", get_np(e));
-        nk_label(s_nk_ctx, p_lbl, NK_TEXT_LEFT);
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
+        nk_label(s_nk_ctx, "Largeur de l'environment", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        nk_property_float(s_nk_ctx, "###", 1.0f, &g_gui_config.env_w, 1000.0f, 1.0f, 1.0f);
+        nk_layout_row_end(s_nk_ctx);
 
-        // boutons + et - particules
+        gui_separator();
+
+        /* ========================================
+         *  SECTION PARTICULES
+         * ======================================== */
+
+        nk_layout_row_dynamic(s_nk_ctx, 28, 1);
+        nk_label(s_nk_ctx, "Particules", NK_TEXT_CENTERED);
+
+        // nombre de particule actuelles
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 28, 2);
+        nk_layout_row_push(s_nk_ctx, 0.7f);
+        nk_label(s_nk_ctx, "Nombre de particule actuelle", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.3f);
+        char np_lbl[32];
+        snprintf(np_lbl, sizeof(np_lbl), "%d", get_np(e));
+        nk_label(s_nk_ctx, np_lbl, NK_TEXT_CENTERED);
+        nk_layout_row_end(s_nk_ctx);
+
+        // bouton + et - particules
         nk_layout_row_dynamic(s_nk_ctx, 35, 2);
-        if (nk_button_label(s_nk_ctx, "+ Particule")) {
+        if (nk_button_label(s_nk_ctx, "Ajouter une particule")) {
             g_gui_config.should_add_part = 1;
             // H.4 : ajouter une particule puis remettre should_add_part a 0
         }
-        if (nk_button_label(s_nk_ctx, "- Particule")) {
+        if (nk_button_label(s_nk_ctx, "Supprimer une particule")) {
             if (get_np(e) > 0) {
                 g_gui_config.should_remove_part = 1;
                 // H.4 : suprimmer une particule puis remettre should_remove_part a 0
             }
         }
 
-        // slider rayon interaction
+        // masse particule max
+        nk_layout_row_dynamic(s_nk_ctx, 5, 1);
+        nk_spacing(s_nk_ctx, 1);
+
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
+        nk_label(s_nk_ctx, "Masse des particules maximal", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        nk_property_float(s_nk_ctx, "####", 0.1f, &g_gui_config.mass_max, 100.0f, 0.5f, 0.5f);
+        nk_layout_row_end(s_nk_ctx);
+        // H.4 : mettre a jour la masse max des particules
+
+        // masse particule min
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
+        nk_label(s_nk_ctx, "Masse des particules minimal", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        nk_property_float(s_nk_ctx, "#####", 0.01f, &g_gui_config.mass_min, 100.0f, 0.1f, 0.1f);
+        nk_layout_row_end(s_nk_ctx);
+        // H.4 : mettre a jour la masse min des particules
+
+        // slider rayon intéraction
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
         char rp_lbl[64];
-        snprintf(rp_lbl, sizeof(rp_lbl), "Rayon (rp) : %.2f", g_gui_config.rp);
+        snprintf(rp_lbl, sizeof(rp_lbl), "Rayon d'interaction : %.1f", g_gui_config.rp);
         nk_label(s_nk_ctx, rp_lbl, NK_TEXT_LEFT);
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         float rp = g_gui_config.rp;
-        nk_slider_float(s_nk_ctx, 0.0f, &rp, 100.0f, 0.5f);
+        nk_slider_float(s_nk_ctx, 0.0f, &rp, 10.0f, 0.1f);
         if (rp != g_gui_config.rp) {
             g_gui_config.rp = rp;
             // H.4 : modifier rp dans l'env pour changer les forces
         }
 
-        // espace
-        nk_layout_row_dynamic(s_nk_ctx, 12, 1);
-        nk_label(s_nk_ctx, "", NK_TEXT_LEFT);
+        gui_separator();
 
-        // ---- SECTION SOURCES ----
+        /* ========================================
+         *  SECTION SOURCES
+         * ======================================== */
 
-        nk_layout_row_dynamic(s_nk_ctx, 32, 1);
-        nk_label(s_nk_ctx, "=== SOURCES ===", NK_TEXT_CENTERED);
+        nk_layout_row_dynamic(s_nk_ctx, 28, 1);
+        nk_label(s_nk_ctx, "Sources", NK_TEXT_CENTERED);
 
-        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
-        char s_lbl[64];
-        snprintf(s_lbl, sizeof(s_lbl), "Sources : %d", get_ns(e));
-        nk_label(s_nk_ctx, s_lbl, NK_TEXT_LEFT);
+        // nombre de source
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 28, 2);
+        nk_layout_row_push(s_nk_ctx, 0.7f);
+        nk_label(s_nk_ctx, "Nombre de sources actuelle", NK_TEXT_LEFT);
+        nk_layout_row_push(s_nk_ctx, 0.3f);
+        char ns_lbl[32];
+        snprintf(ns_lbl, sizeof(ns_lbl), "%d", get_ns(e));
+        nk_label(s_nk_ctx, ns_lbl, NK_TEXT_CENTERED);
+        nk_layout_row_end(s_nk_ctx);
 
-        // slider intensité sources
+        // bouton + et - sources
+        nk_layout_row_dynamic(s_nk_ctx, 35, 2);
+        if (nk_button_label(s_nk_ctx, "Ajouter une source")) {
+            g_gui_config.should_add_src = 1;
+            // H.4 : ajouter une source puis remettre should_add_src a 0
+        }
+        if (nk_button_label(s_nk_ctx, "Supprimer une source")) {
+            if (get_ns(e) > 0) {
+                g_gui_config.should_remove_src = 1;
+                // H.4 : suprimmer une source puis remettre should_remove_src a 0
+            }
+        }
+
+        // slider intensitée sources
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
         char is_lbl[64];
-        snprintf(is_lbl, sizeof(is_lbl), "Intensite (is) : %.1f", g_gui_config.is);
+        snprintf(is_lbl, sizeof(is_lbl), "Intensite des sources : %.1f", g_gui_config.is);
         nk_label(s_nk_ctx, is_lbl, NK_TEXT_LEFT);
 
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
-        float is = g_gui_config.is;
-        nk_slider_float(s_nk_ctx, 0.0f, &is, 1500.0f, 10.0f);
-        if (is != g_gui_config.is) {
-            g_gui_config.is = is;
+        float is_val = g_gui_config.is;
+        nk_slider_float(s_nk_ctx, -10.0f, &is_val, 10.0f, 0.1f);
+        if (is_val != g_gui_config.is) {
+            g_gui_config.is = is_val;
             // H.4 : modifier is dans l'env pour changer l'attraction
         }
+
+        gui_separator();
+
+        /* ========================================
+         *  SECTION GRAPHISME
+         * ======================================== */
+
+        nk_layout_row_dynamic(s_nk_ctx, 28, 1);
+        nk_label(s_nk_ctx, "Graphisme", NK_TEXT_CENTERED);
+
+        // taille des particule
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        char psz_lbl[64];
+        snprintf(psz_lbl, sizeof(psz_lbl), "Taille des particules : %.0f", g_gui_config.particle_size);
+        nk_label(s_nk_ctx, psz_lbl, NK_TEXT_LEFT);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.particle_size, 100.0f, 1.0f);
+        // H.4 : appliquer la taille des particule au rendu (le scale de la géo)
+
+        // taille des source
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        char ssz_lbl[64];
+        snprintf(ssz_lbl, sizeof(ssz_lbl), "Taille des sources : %.0f", g_gui_config.source_size);
+        nk_label(s_nk_ctx, ssz_lbl, NK_TEXT_LEFT);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.source_size, 100.0f, 1.0f);
+        // H.4 : appliquer la taille des sources au rendu
+
+        // séléction de la skybox
+        nk_layout_row_dynamic(s_nk_ctx, 5, 1);
+        nk_spacing(s_nk_ctx, 1);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        nk_label(s_nk_ctx, "Skybox", NK_TEXT_CENTERED);
+
+        // on utilise des radio buttons pour la skybox
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_option_label(s_nk_ctx, "Ciel jour", g_gui_config.skybox_id == SKYBOX_SKYVOID))
+            g_gui_config.skybox_id = SKYBOX_SKYVOID;
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_option_label(s_nk_ctx, "Yokohama", g_gui_config.skybox_id == SKYBOX_YOKOHAMA))
+            g_gui_config.skybox_id = SKYBOX_YOKOHAMA;
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_option_label(s_nk_ctx, "San Fransisco", g_gui_config.skybox_id == SKYBOX_SANFRANSISCO))
+            g_gui_config.skybox_id = SKYBOX_SANFRANSISCO;
+        // H.4 : rechargé la texture skybox quand skybox_id change
+
+        // intensitée lumiere ambiante
+        nk_layout_row_dynamic(s_nk_ctx, 5, 1);
+        nk_spacing(s_nk_ctx, 1);
+
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        char amb_lbl[64];
+        snprintf(amb_lbl, sizeof(amb_lbl), "Intensite lumiere ambiante : %.0f%%", g_gui_config.ambient_light);
+        nk_label(s_nk_ctx, amb_lbl, NK_TEXT_LEFT);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        nk_slider_float(s_nk_ctx, 0.0f, &g_gui_config.ambient_light, 100.0f, 1.0f);
+        // H.4 : passé ambient_light au shader de rendu
+
+        gui_separator();
+
+        /* ========================================
+         *  SECTION CAMERA
+         * ======================================== */
+
+        nk_layout_row_dynamic(s_nk_ctx, 28, 1);
+        nk_label(s_nk_ctx, "Camera", NK_TEXT_CENTERED);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_option_label(s_nk_ctx, "Deplacement libre", g_gui_config.camera_mode == CAM_FREE))
+            g_gui_config.camera_mode = CAM_FREE;
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_option_label(s_nk_ctx, "Orbiter", g_gui_config.camera_mode == CAM_ORBIT))
+            g_gui_config.camera_mode = CAM_ORBIT;
+        // H.4 : changé le comportement de la camera selon camera_mode
+
     }
     nk_end(s_nk_ctx);
 

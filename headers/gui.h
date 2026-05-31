@@ -14,22 +14,55 @@
  * La structure gui_config_t c'est ce qui permet de comuniquer
  * les actions de l'utilisateur vers la tache H.4 (Maxence).
  * 
- * Pour résumee : le GUI modifie les champs de g_gui_config,
+ * Pour résumée : le GUI modifie les champs de g_gui_config,
  * et H.4 les lis dans la boucle principale pour faire les actions.
  */
 
-// Structure de config partagé entre le GUI et la physique
+// les skybox disponble dans le dossier assets
+#define SKYBOX_SKYVOID      0
+#define SKYBOX_YOKOHAMA     1
+#define SKYBOX_SANFRANSISCO 2
+#define SKYBOX_POWERLINES   3
+
+// modes de camera
+#define CAM_FREE   0
+#define CAM_ORBIT  1
+
+// Structure de config partagé entre le GUI et la physique (tout est la dedans)
 typedef struct {
+    // --- Simulation ---
     int np;                // nb particules
     int ns;                // nb sources
     float rp;              // rayon interaction particules
     float is;              // intensité sources
-    float time_factor;     // facteur vitesse temps (1.0 = normal)
+    float time_factor;     // facteur vitesse du temps (1.0 = normal, 0 = pause)
 
-    // flags pour les actions — Maxence doit les lire et remettre a 0
+    // dimention de l'env (affichage seulement pour l'instant)
+    float env_w;           // largeur
+    float env_h;           // hauteur
+    float env_l;           // longueur
+
+    // masse particules
+    float mass_max;        // masse max
+    float mass_min;        // masse min
+
+    // --- Graphisme ---
+    float particle_size;   // taille affichage des particules
+    float source_size;     // taille affichage des sources
+    int skybox_id;         // index de la skybox active
+    float ambient_light;   // intensité lumiere ambiante (0 a 100%)
+
+    // --- Camera ---
+    int camera_mode;       // CAM_FREE ou CAM_ORBIT
+
+    // --- Flags d'actions --- Maxence doit les lires et remettre a 0
     int should_reset;      // 1 = relancer la simu
     int should_add_part;   // 1 = ajouter une particule
     int should_remove_part;// 1 = enlever une particule
+    int should_add_src;    // 1 = ajouter une source
+    int should_remove_src; // 1 = enlever une source
+    int is_paused;         // 1 = simulation en pause
+    int is_running;        // 1 = simulation active (bouton Start appuyé)
 } gui_config_t;
 
 extern gui_config_t g_gui_config;
@@ -51,7 +84,7 @@ void render_gui(env e);
  */
 void shutdown_gui(void);
 
-// callbacks nuklear a brancher sur GLFW (dans init_window)
+// callbacks nuklear a branché sur GLFW (dans init_window)
 void nk_glfw3_char_callback(GLFWwindow *win, unsigned int codepoint);
 void nk_glfw3_key_callback(GLFWwindow *win, int key, int scancode, int action, int mods);
 void nk_gflw3_scroll_callback(GLFWwindow *win, double xoff, double yoff);
