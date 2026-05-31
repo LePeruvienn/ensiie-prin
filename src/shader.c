@@ -2,6 +2,7 @@
 #include "logger.h"
 #include "camera.h"
 #include "debug.h"
+#include "matrix.h"
 
 #include "glad/glad.h"
 
@@ -37,6 +38,11 @@ struct shader
 
 	// texture
 	GLint loc_texture_cube;
+
+	// Matrices
+	GLint loc_view_matrix;
+	GLint loc_proj_matrix;
+	GLint loc_model_matrix;
 };
 
 // Nom des variables uniformes
@@ -48,6 +54,10 @@ const char* U_NAME_MODEL_POSITION  = "uModelPosition";
 const char* U_NAME_MODEL_SCALE     = "uModelScale";
 const char* U_NAME_MODEL_COLOR     = "uModelColor";
 const char* U_NAME_TEXTURE_CUBE    = "uTextureCube";
+
+const char* U_NAME_VIEW_MATRIX     = "uView";
+const char* U_NAME_PROJ_MATRIX     = "uProj";
+const char* U_NAME_MODEL_MATRIX    = "uModel";
 
 // Shaders globaux précharger à l'intialisations
 shader global_default_shader = NULL;
@@ -152,12 +162,12 @@ void init_shaders()
 	);
 
 	global_particle_shader = create_shader(
-		"assets/shader/vert/instancied.glsl",
+		"assets/shader/vert/instancied_v2.glsl",
 		"assets/shader/frag/lighting.glsl"
 	);
 
 	global_source_shader = create_shader(
-		"assets/shader/vert/instancied.glsl",
+		"assets/shader/vert/instancied_v2.glsl",
 		"assets/shader/frag/default.glsl"
 	);
 
@@ -270,6 +280,10 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 	s->loc_model_color     = glGetUniformLocation(s->program, U_NAME_MODEL_COLOR);
 	s->loc_texture_cube    = glGetUniformLocation(s->program, U_NAME_TEXTURE_CUBE);
 
+	s->loc_view_matrix     = glGetUniformLocation(s->program, U_NAME_VIEW_MATRIX);
+	s->loc_proj_matrix     = glGetUniformLocation(s->program, U_NAME_PROJ_MATRIX);
+	s->loc_model_matrix    = glGetUniformLocation(s->program, U_NAME_MODEL_MATRIX);
+
 	return s;
 }
 
@@ -300,17 +314,25 @@ void set_shader_camera(shader s, camera c)
 
 	vec pos    = camera_get_position(c);
 	vec target = camera_get_target(c);
+
 	float fov  = camera_get_fov(c);
+	float aspect = camera_get_aspect(c);
 
 	static bool print_warnining_not_used = true;
 
 	bool is_loc_camera_pos_used    = s->loc_camera_position != -1;
-	bool is_loc_camera_target_used = s->loc_camera_target != -1;
-	bool is_loc_camera_fov_used    = s->loc_camera_fov != -1;
+	bool is_loc_camera_target_used = s->loc_camera_target   != -1;
+	bool is_loc_camera_fov_used    = s->loc_camera_fov      != -1;
+	bool is_loc_aspect_ratio_used  = s->loc_aspect_ratio    != -1;
+	bool is_loc_view_matrix_used   = s->loc_view_matrix     != -1;
+	bool is_loc_proj_matrix_used   = s->loc_proj_matrix     != -1;
 
 	if (print_warnining_not_used  && (!is_loc_camera_pos_used    ||
 	                                  !is_loc_camera_target_used || 
-	                                  !is_loc_camera_fov_used    ))
+	                                  !is_loc_camera_fov_used    ||
+	                                  !is_loc_aspect_ratio_used  ||
+	                                  !is_loc_view_matrix_used   ||
+	                                  !is_loc_proj_matrix_used   ))
 	{
 		LOG_WARNING("Some camera uniform location are not used (-1).");
 		print_warnining_not_used = false;
@@ -330,22 +352,35 @@ void set_shader_camera(shader s, camera c)
 
 	if (is_loc_camera_fov_used)
 	GL_CALL(glUniform1f(s->loc_camera_fov, fov));
-}
 
-void set_shader_aspect_ratio(shader s, float aspect_ratio)
-{
-	CHECK_SHADER_IS_NULL(s, "Tried to set aspect ratio uniform to a NULL shader.", );
+	if(is_loc_aspect_ratio_used)
+	GL_CALL(glUniform1f(s->loc_aspect_ratio, aspect));
 
-	static bool print_warnining_not_used = true;
-
-	if (print_warnining_not_used  && s->loc_aspect_ratio == -1)
+	if(is_loc_view_matrix_used)
 	{
-		LOG_WARNING("Uniform is not used in current shader (-1).");
-		print_warnining_not_used = false;
-		return;
+		mat4 view = get_camera_view(c);
+		float* view_data = mat4_get_data(view);
+
+		// LOG_INFO("View matrix data");
+		// mat4_print(view);
+
+		GL_CALL(glUniformMatrix4fv(s->loc_view_matrix, 1, GL_FALSE, view_data));
+
+		free_mat4(view);
 	}
 
-	glUniform1f(s->loc_aspect_ratio, aspect_ratio);
+	if (is_loc_proj_matrix_used)
+	{
+		mat4 proj = get_camera_projection(c);
+		float* proj_data = mat4_get_data(proj);
+
+		// LOG_INFO("Projection matrix data");
+		// mat4_print(proj);
+
+		GL_CALL(glUniformMatrix4fv(s->loc_proj_matrix, 1, GL_FALSE, proj_data));
+	
+		free_mat4(proj);
+	}
 }
 
 void set_shader_model_pos(shader s, float x, float y, float z)

@@ -1,8 +1,8 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-
 #include "vector.h"
+#include "matrix.h"
 
 /**
  * \file camera.h
@@ -25,7 +25,7 @@
 /**
  * \brief Type représentant une caméra 3D
  */
-typedef struct camera_s* camera;
+typedef struct camera* camera;
 
 /**
  * \brief Crée une caméra positionnée en (px,py,pz), visant (tx,ty,tz).
@@ -37,11 +37,16 @@ typedef struct camera_s* camera;
  * \param ty coordonnée y du point visé
  * \param tz coordonnée z du point visé
  * \param fov champ de vision en degrés
+ * \param near distance de début du rendu de la caméra
+ * \param far distance de fin du rendu de de la caméra
+ * \param window_width largeur de la fenêtre de sortie
+ * \param window_height hauteur de la fenêtre de sortie
  * \return caméra créée
  */
 camera create_camera(float px, float py, float pz,
                      float tx, float ty, float tz,
-                     float fov);
+                     float fov, float near, float far,
+                     unsigned int window_width, unsigned int window_height);
 
 /**
  * \brief Libère la mémoire de la caméra.
@@ -63,6 +68,23 @@ vec camera_get_target(camera c);
  * \brief Renvoie le champ de vision en degrés.
  */
 float camera_get_fov(camera c);
+
+
+/**
+ * \brief Retourne de ration largeur/hauteur de l'écran de sortie
+ */
+float camera_get_aspect(camera c);
+
+/**
+ * \brief Retourne la distance de début de rendu
+ */
+float camera_get_near(camera c);
+
+/**
+ * \brief Retourne la distance de fin de rendu
+ */
+float camera_get_far(camera c);
+
 
 /**
  * \brief Change la position de la caméra.
@@ -104,5 +126,11 @@ void camera_translate(camera c, float dx, float dy, float dz);
  * \param angle angle de rotation en radians
  */
 void camera_orbiter(camera c, float angle);
+
+
+void set_camera_aspect(camera c, unsigned int window_width, unsigned int window_height);
+
+mat4 get_camera_view(camera c);
+mat4 get_camera_projection(camera c);
 
 #endif // CAMERA_H

@@ -111,7 +111,7 @@ void init_renderer()
 	source_batcher = create_batcher(source_geo, global_source_shader);
 }
 
-void draw_particles(env e, camera c, unsigned int w, unsigned int h)
+void draw_particles(env e, camera c)
 {
 	begin_batch(particule_batcher);
 
@@ -128,13 +128,12 @@ void draw_particles(env e, camera c, unsigned int w, unsigned int h)
 	shader batcher_shader = get_batcher_shader(particule_batcher);
 
 	set_shader_camera(batcher_shader, c);
-	set_shader_aspect_ratio(batcher_shader, (float) w / (float) h);
 
 	batch_draw(particule_batcher);
 	batch_unbind(particule_batcher);
 }
 
-void draw_sources(env e, camera c, unsigned int w, unsigned int h)
+void draw_sources(env e, camera c)
 {
 	begin_batch(source_batcher);
 
@@ -151,18 +150,16 @@ void draw_sources(env e, camera c, unsigned int w, unsigned int h)
 	shader batcher_shader = get_batcher_shader(source_batcher);
 
 	set_shader_camera(batcher_shader, c);
-	set_shader_aspect_ratio(batcher_shader, (float) w / (float) h);
 
 	batch_draw(source_batcher);
 	batch_unbind(source_batcher);
 }
 
-void draw_border(env e, camera c, unsigned int w, unsigned int h)
+void draw_border(env e, camera c)
 {
 	bind_shader(global_default_shader);
 
 	set_shader_camera(global_default_shader, c);
-	set_shader_aspect_ratio(global_default_shader, (float) w / (float) h);
 	
 	float env_w = get_w(e);
 	float env_h = get_h(e);
@@ -184,7 +181,7 @@ void draw_border(env e, camera c, unsigned int w, unsigned int h)
 	unbind_shader();
 }
 
-void draw_skybox(camera c, unsigned int w, unsigned int h)
+void draw_skybox(camera c)
 {
 	bind_shader(global_skybox_shader);
 
@@ -193,7 +190,6 @@ void draw_skybox(camera c, unsigned int w, unsigned int h)
 	set_shader_texture_unit(global_skybox_shader, texture_unit);
 
 	set_shader_camera(global_skybox_shader, c);
-	set_shader_aspect_ratio(global_skybox_shader, (float) w / (float) h);
 
 	set_shader_model_scale(global_skybox_shader,
 	                       50.f, 50.f, 50.f);
@@ -215,14 +211,14 @@ void clear_screen()
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void render(env e, camera c, unsigned int w, unsigned int h)
+void render(env e, camera c)
 {
 	clear_screen();
 
-	draw_skybox(c, w, h);
+	draw_skybox(c);
 
-	draw_particles(e, c, w, h);
-	draw_sources(e, c, w, h);
+	draw_particles(e, c);
+	draw_sources(e, c);
 
-	draw_border(e, c, w, h);
+	draw_border(e, c);
 }

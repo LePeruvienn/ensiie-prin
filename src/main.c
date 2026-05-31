@@ -133,7 +133,13 @@ int main()
 
 	float dist = (w > l ? w : l) * 1.5f; // distance de recul de la caméra
 
-	c = create_camera(cx, cy, cz - dist, cx, cy, cz, 60.0f);
+	float fov = 60.f;
+	float near = 0.1f;
+	float far = 1000.f;
+
+	c = create_camera(cx, cy, cz - dist, cx, cy, cz,
+	                  fov, near, far,
+	                  window_width, window_height);
 
 	// Mise en place de la position des particules selon la loi
 	set_particles_positions(e);
@@ -147,7 +153,7 @@ int main()
 	// double last_time = glfwGetTime();
 
 	// TODO: Rajouter dans les inputs max_fps en paramêtre
-	double max_fps = 30.f;
+	double max_fps = 60.f;
 	double frame_time = 1.f / max_fps;
 
 	// boucle principale de l'application
@@ -167,7 +173,7 @@ int main()
 		// ave dt ? en vrai jsp si c'est mieux : move_particules(env e, float dt)
 		move_particules(e); 
 
-		render(e, c, window_width, window_height);
+		render(e, c);
 		render_gui(e); // Rendu du panneau de controle Nuklear
 		update_window();
 
