@@ -6,6 +6,7 @@
 #include "camera.h"
 #include "environment.h"
 #include "texture.h"
+#include "gui.h"
 
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
@@ -17,8 +18,6 @@ static geometry source_geo = NULL;
 
 static geometry borders_geo = NULL;
 static geometry skybox_geo = NULL;
-
-static texture skybox_texture = NULL;
 
 static batcher particule_batcher = NULL;
 static batcher source_batcher = NULL;
@@ -51,61 +50,14 @@ void init_renderer()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 	*/
 
-
 	init_shaders();
+	create_global_textures();
 
 	particule_geo = create_sphere_geometry(1.5f, 25, 25);
 	source_geo = create_cube_geometry();
 
 	borders_geo = create_cube_geometry();
 	skybox_geo = create_cube_geometry();
-
-	// SKY VOID
-	const char* skybox_images[6] = {
-		"assets/image/skybox/skyvoid/right.jpg",
-		"assets/image/skybox/skyvoid/left.jpg",
-		"assets/image/skybox/skyvoid/top.jpg",
-		"assets/image/skybox/skyvoid/bottom.jpg",
-		"assets/image/skybox/skyvoid/front.jpg",
-		"assets/image/skybox/skyvoid/back.jpg"
-	};
-
-	/*
-	// YOKOHAMA
-	const char* skybox_images[6] = {
-		"assets/image/skybox/yokohama/posx.jpg",
-		"assets/image/skybox/yokohama/negx.jpg",
-		"assets/image/skybox/yokohama/posy.jpg",
-		"assets/image/skybox/yokohama/negy.jpg",
-		"assets/image/skybox/yokohama/negz.jpg",
-		"assets/image/skybox/yokohama/posz.jpg"
-	};
-	*/
-
-	/* SAN FRANSISCO
-	const char* skybox_images[6] = {
-		"assets/image/skybox/sanfransisco/posx.jpg",
-		"assets/image/skybox/sanfransisco/negx.jpg",
-		"assets/image/skybox/sanfransisco/posy.jpg",
-		"assets/image/skybox/sanfransisco/negy.jpg",
-		"assets/image/skybox/sanfransisco/negz.jpg",
-		"assets/image/skybox/sanfransisco/posz.jpg"
-	};
-	*/
-
-	/*
-	// POWERLINES
-	const char* skybox_images[6] = {
-		"assets/image/skybox/powerlines/posx.jpg",
-		"assets/image/skybox/powerlines/negx.jpg",
-		"assets/image/skybox/powerlines/posy.jpg",
-		"assets/image/skybox/powerlines/negy.jpg",
-		"assets/image/skybox/powerlines/negz.jpg",
-		"assets/image/skybox/powerlines/posz.jpg"
-	};
-	*/
-
-	skybox_texture = create_texture_skybox(skybox_images);
 	
 	particule_batcher = create_batcher(particule_geo, global_particle_shader);
 	source_batcher = create_batcher(source_geo, global_source_shader);
@@ -129,6 +81,16 @@ void draw_particles(env e, camera c)
 
 	set_shader_camera(batcher_shader, c);
 
+	float scale = g_gui_config.particle_size / 100.f;
+
+	set_shader_model_scale(batcher_shader, scale, scale, scale);
+
+	float ambient_strength = g_gui_config.ambient_light / 100.f;
+	float* light_pos = g_gui_config.light_pos;
+	float* light_color = g_gui_config.light_color;
+
+	set_shader_lighting(batcher_shader, ambient_strength, light_pos, light_color);
+
 	batch_draw(particule_batcher);
 	batch_unbind(particule_batcher);
 }
@@ -150,6 +112,10 @@ void draw_sources(env e, camera c)
 	shader batcher_shader = get_batcher_shader(source_batcher);
 
 	set_shader_camera(batcher_shader, c);
+
+	float scale = g_gui_config.source_size / 100.f;
+
+	set_shader_model_scale(batcher_shader, scale, scale, scale);
 
 	batch_draw(source_batcher);
 	batch_unbind(source_batcher);
@@ -183,6 +149,8 @@ void draw_border(env e, camera c)
 
 void draw_skybox(camera c)
 {
+	texture skybox_texture = get_global_texture_from_gui();
+
 	bind_shader(global_skybox_shader);
 
 	GLuint texture_unit = 0;

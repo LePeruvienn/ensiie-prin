@@ -49,6 +49,10 @@ void unbind_shader();
 
 void set_shader_camera(shader s, camera c);
 
+void set_shader_model(shader s,
+                      float x, float y, float z,
+                      float sx, float sy, float sz);
+
 void set_shader_model_pos(shader s, float x, float y, float z);
 void set_shader_model_scale(shader s, float sx, float sy, float sz);
 
@@ -57,5 +61,7 @@ void set_shader_model_color(shader s, unsigned char r,
                                       unsigned char b);
 
 void set_shader_texture_unit(shader s, GLint unit);
+
+void set_shader_lighting(shader s, float strength, float* pos, float* color);
 
 #endif // SHADER_H

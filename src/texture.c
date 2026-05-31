@@ -1,5 +1,6 @@
 #include "texture.h"
 #include "logger.h"
+#include "gui.h"
 
 #include "glad/glad.h"
 
@@ -11,6 +12,11 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#define LOG_TEXTURE_IS_OK(s, n)                        \
+	do { if (s != NULL) LOG_INFO("[%s] : OK", n);      \
+	     else           LOG_ERROR("[%s] : FAILED", n); \
+	} while (0)
+
 struct texture
 {
 	GLuint id;
@@ -19,6 +25,56 @@ struct texture
 	int width;
 	int height;
 };
+
+// Shaders crées à l'initialisation
+texture global_skybox_skyvoid_texture = NULL;
+texture global_skybox_powerlines_texture = NULL;
+texture global_skybox_sanfransisco_texture = NULL;
+texture global_skybox_yokohama_texture = NULL;
+
+void create_global_textures()
+{
+	const char* skyvoid_images[6] = {
+		"assets/image/skybox/skyvoid/right.jpg",
+		"assets/image/skybox/skyvoid/left.jpg",
+		"assets/image/skybox/skyvoid/top.jpg",
+		"assets/image/skybox/skyvoid/bottom.jpg",
+		"assets/image/skybox/skyvoid/front.jpg",
+		"assets/image/skybox/skyvoid/back.jpg"
+	};
+
+	const char* yokohama_images[6] = {
+		"assets/image/skybox/yokohama/posx.jpg",
+		"assets/image/skybox/yokohama/negx.jpg",
+		"assets/image/skybox/yokohama/posy.jpg",
+		"assets/image/skybox/yokohama/negy.jpg",
+		"assets/image/skybox/yokohama/negz.jpg",
+		"assets/image/skybox/yokohama/posz.jpg"
+	};
+
+	const char* sanfransisco_images[6] = {
+		"assets/image/skybox/sanfransisco/negx.jpg",
+		"assets/image/skybox/sanfransisco/posx.jpg",
+		"assets/image/skybox/sanfransisco/negy.jpg",
+		"assets/image/skybox/sanfransisco/posy.jpg",
+		"assets/image/skybox/sanfransisco/posz.jpg",
+		"assets/image/skybox/sanfransisco/negz.jpg"
+	};
+
+	const char* powerlines_images[6] = {
+		"assets/image/skybox/powerlines/posx.jpg",
+		"assets/image/skybox/powerlines/negx.jpg",
+		"assets/image/skybox/powerlines/posy.jpg",
+		"assets/image/skybox/powerlines/negy.jpg",
+		"assets/image/skybox/powerlines/negz.jpg",
+		"assets/image/skybox/powerlines/posz.jpg"
+	};
+
+	global_skybox_skyvoid_texture = create_texture_skybox(skyvoid_images);
+	global_skybox_powerlines_texture = create_texture_skybox(powerlines_images);
+	global_skybox_sanfransisco_texture = create_texture_skybox(sanfransisco_images);
+	global_skybox_yokohama_texture = create_texture_skybox(yokohama_images);
+}
 
 texture create_texture_skybox(const char** faces_images_paths)
 {
@@ -95,4 +151,36 @@ void bind_texture(texture t, GLuint unit)
 void unbind_texture(texture t)
 {
 	glBindTexture(t->type, 0);
+}
+
+texture get_global_texture_from_gui()
+{
+	unsigned int skybox_id = g_gui_config.skybox_id;
+	texture skybox_texture = NULL;
+
+	switch(skybox_id)
+	{
+		case SKYBOX_SKYVOID:
+			skybox_texture = global_skybox_skyvoid_texture;
+			break;
+
+		case SKYBOX_YOKOHAMA:
+			skybox_texture = global_skybox_yokohama_texture;
+			break;
+
+		case SKYBOX_SANFRANSISCO:
+			skybox_texture = global_skybox_sanfransisco_texture;
+			break;
+
+		case SKYBOX_POWERLINES:
+			skybox_texture = global_skybox_powerlines_texture;
+			break;
+	}
+
+	if (skybox_texture == NULL)
+	{
+		LOG_ERROR("Failed find global texture from gui skybox id : %d", skybox_id);
+	}
+
+	return skybox_texture;
 }

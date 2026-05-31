@@ -40,12 +40,12 @@ gui_config_t g_gui_config = {
     .env_l = 100.0f,
     .mass_max = 20.0f,
     .mass_min = 1.0f,
-    .particle_size = 2.0f,
-    .source_size = 2.0f,
+    .particle_size = 50.0f,
+    .source_size = 50.0f,
     .skybox_id = SKYBOX_SKYVOID,
-    .ambient_light = 50.0f,
-    .light_pos = {0.0f, 50.0f, 0.0f},
-    .light_color = {1.0f, 1.0f, 1.0f},
+    .ambient_light = 20.0f,
+    .light_pos = {100.0f, 100.0f, 100.0f},
+    .light_color = {1.0f, 1.0f, 0.1f},
     .camera_mode = CAM_FREE,
     .should_reset = 0,
     .should_add_part = 0,
@@ -405,6 +405,9 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 25, 1);
         if (nk_option_label(s_nk_ctx, "San Fransisco", g_gui_config.skybox_id == SKYBOX_SANFRANSISCO))
             g_gui_config.skybox_id = SKYBOX_SANFRANSISCO;
+        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
+        if (nk_option_label(s_nk_ctx, "Powerlines", g_gui_config.skybox_id == SKYBOX_POWERLINES))
+            g_gui_config.skybox_id = SKYBOX_POWERLINES;
         // H.2 : rechargé la texture skybox quand skybox_id change
 
         // intensitée lumiere ambiante

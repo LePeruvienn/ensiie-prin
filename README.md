@@ -51,4 +51,5 @@ git submodule update
 
 # Captures d'écran
 
+<img src="assets/screenshot/particule_skyvoid_2.png"/>
 <img src="assets/screenshot/particule_skyvoid_1.png"/>

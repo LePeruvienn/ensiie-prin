@@ -164,22 +164,16 @@ int camera_project(camera c, float wx, float wy, float wz,
 
 void camera_translate(camera c, float dx, float dy, float dz)
 {
-	// Axes locaux de la caméra
 	vec forward_raw = vec_substract(c->target, c->position);
 	vec forward = vec_normalize(forward_raw);
-
-	free_vec(forward_raw);
 
 	vec world_up = create_vec3(0.f, 1.f, 0.f);
 	vec right_raw = vec3_cross(forward, world_up);
 	vec right = vec_normalize(right_raw);
 
-	free_vec(right_raw);
-	free_vec(world_up);
-
 	vec up = vec3_cross(right, forward);
 
-	// Déplacement = combinaison des axes locaux
+	// Déplacement en fonction combinaison des axes actuelle
 	vec_scale_inplace(right,   dx);
 	vec_scale_inplace(up,      dy);
 	vec_scale_inplace(forward, dz);
@@ -192,6 +186,10 @@ void camera_translate(camera c, float dx, float dy, float dz)
 	vec_add_inplace(c->target, up);
 	vec_add_inplace(c->target, forward);
 
+
+	free_vec(forward_raw);
+	free_vec(right_raw);
+	free_vec(world_up);
 	free_vec(forward);
 	free_vec(right);
 	free_vec(up);
@@ -230,19 +228,13 @@ void set_camera_aspect(camera c, unsigned int window_width, unsigned int window_
 
 mat4 get_camera_view(camera c)
 {
-	// Direction forward : de la caméra vers la cible
 	vec forward_raw = vec_substract(c->target, c->position);
 	vec forward = vec_normalize(forward_raw);
-	free_vec(forward_raw);
 
-	// Right = forward x world_up
 	vec world_up = create_vec3(0.f, 1.f, 0.f);
 	vec right_raw = vec3_cross(forward, world_up);
 	vec right = vec_normalize(right_raw);
-	free_vec(right_raw);
-	free_vec(world_up);
 
-	// Up = right x forward (up réel, orthogonal)
 	vec up = vec3_cross(right, forward);
 
 	float rx = vec_get_x(right),   ry = vec_get_y(right),   rz = vec_get_z(right);
@@ -261,6 +253,9 @@ mat4 get_camera_view(camera c)
 		tx,  ty,  -tz,  1.f
 	);
 
+	free_vec(forward_raw);
+	free_vec(right_raw);
+	free_vec(world_up);
 	free_vec(forward);
 	free_vec(right);
 	free_vec(up);
@@ -270,18 +265,17 @@ mat4 get_camera_view(camera c)
 
 mat4 get_camera_projection(camera c)
 {
-    float fov_rad = c->fov * (M_PI / 180.0f);
-    float f  = 1.0f / tanf(fov_rad * 0.5f);
-    float nf = 1.0f / (c->near - c->far);
+	float fov_rad = c->fov * (M_PI / 180.0f);
+	float f  = 1.0f / tanf(fov_rad * 0.5f);
+	float nf = 1.0f / (c->near - c->far);
 
-    // Column-major, envoyée avec GL_FALSE
-    mat4 proj = create_mat4(
-        f / c->aspect,  0.f,  0.f,                          0.f,
-        0.f,            f,    0.f,                          0.f,
-        0.f,            0.f,  (c->far + c->near) * nf,     -1.f,
-        0.f,            0.f,  (2.f * c->far * c->near) * nf, 0.f
-    );
+	mat4 proj = create_mat4(
+		f / c->aspect,  0.f,  0.f,                          0.f,
+		0.f,            f,    0.f,                          0.f,
+		0.f,            0.f,  (c->far + c->near) * nf,     -1.f,
+		0.f,            0.f,  (2.f * c->far * c->near) * nf, 0.f
+	);
 
-    return proj;
+	return proj;
 }
 

@@ -43,6 +43,11 @@ struct shader
 	GLint loc_view_matrix;
 	GLint loc_proj_matrix;
 	GLint loc_model_matrix;
+
+	// Lumière
+	GLint loc_ambient_strength;
+	GLint loc_light_pos;
+	GLint loc_light_color;
 };
 
 // Nom des variables uniformes
@@ -50,14 +55,21 @@ const char* U_NAME_CAMERA_POSITION = "uCameraPosition";
 const char* U_NAME_CAMERA_TARGET   = "uCameraTarget";
 const char* U_NAME_CAMERA_FOV      = "uCameraFOV";
 const char* U_NAME_ASPECT_RATIO    = "uAspectRatio";
+
 const char* U_NAME_MODEL_POSITION  = "uModelPosition";
 const char* U_NAME_MODEL_SCALE     = "uModelScale";
 const char* U_NAME_MODEL_COLOR     = "uModelColor";
+
 const char* U_NAME_TEXTURE_CUBE    = "uTextureCube";
 
 const char* U_NAME_VIEW_MATRIX     = "uView";
 const char* U_NAME_PROJ_MATRIX     = "uProj";
 const char* U_NAME_MODEL_MATRIX    = "uModel";
+
+// Lumière
+const char* U_NAME_AMBIENT_STRENGTH = "uAmbientStrength";
+const char* U_NAME_LIGHT_POS        = "uLightPos";
+const char* U_NAME_LIGHT_COLOR      = "uLightColor";
 
 // Shaders globaux précharger à l'intialisations
 shader global_default_shader = NULL;
@@ -284,6 +296,10 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 	s->loc_proj_matrix     = glGetUniformLocation(s->program, U_NAME_PROJ_MATRIX);
 	s->loc_model_matrix    = glGetUniformLocation(s->program, U_NAME_MODEL_MATRIX);
 
+	s->loc_ambient_strength = glGetUniformLocation(s->program, U_NAME_AMBIENT_STRENGTH);
+	s->loc_light_pos = glGetUniformLocation(s->program, U_NAME_LIGHT_POS);
+	s->loc_light_color = glGetUniformLocation(s->program, U_NAME_LIGHT_COLOR);
+
 	return s;
 }
 
@@ -383,6 +399,37 @@ void set_shader_camera(shader s, camera c)
 	}
 }
 
+void set_shader_model(shader s,
+                      float x, float y, float z,
+                      float sx, float sy, float sz)
+{
+	CHECK_SHADER_IS_NULL(s, "Tried to set camera uniform to a NULL shader.", );
+
+	static bool print_warnining_not_used = true;
+	if (print_warnining_not_used  && s->loc_model_matrix == -1)
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+		return;
+	}
+
+	mat4 model = create_mat4(
+		sx,  0.f, 0.f, 0.f,
+		0.f,  sy, 0.f, 0.f,
+		0.f, 0.f,  sz, 0.f,
+		x,     y,   z, 1.f
+	);
+
+	float* model_data = mat4_get_data(model);
+
+	LOG_INFO("Model matrix data");
+	mat4_print(model);
+
+	GL_CALL(glUniformMatrix4fv(s->loc_model_matrix, 1, GL_FALSE, model_data));
+	
+	free_mat4(model);
+}
+
 void set_shader_model_pos(shader s, float x, float y, float z)
 {
 	CHECK_SHADER_IS_NULL(s, "Tried to set model position uniform to a NULL shader.", );
@@ -449,3 +496,38 @@ void set_shader_model_color(shader s, unsigned char r,
 	GL_CALL(glUniform3f(s->loc_model_color, rf, gf, bf));
 }
 
+void set_shader_lighting(shader s, float strength, float* pos, float* color)
+{
+	CHECK_SHADER_IS_NULL(s, "Tried to set lighting uniforms to a NULL shader.", );
+
+	float x = pos[0];
+	float y = pos[1];
+	float z = pos[2];
+
+	float r = color[0];
+	float g = color[1];
+	float b = color[2];
+
+	bool is_loc_ambient_strength_used = s->loc_ambient_strength != -1;
+	bool is_loc_light_pos_used = s->loc_light_pos != -1;
+	bool is_loc_light_color_used = s->loc_light_color != -1;
+
+	static bool print_warnining_not_used = true;
+	if (print_warnining_not_used  && (!is_loc_ambient_strength_used ||
+	                                  !is_loc_light_pos_used        ||
+	                                  !is_loc_light_color_used      ))
+	{
+		LOG_WARNING("Uniform is not used in current shader (-1).");
+		print_warnining_not_used = false;
+	}
+
+	if(is_loc_ambient_strength_used)
+		GL_CALL(glUniform1f(s->loc_ambient_strength, strength));
+
+	if(is_loc_light_pos_used)
+		GL_CALL(glUniform3f(s->loc_light_pos, x, y, z));
+
+
+	if(is_loc_light_color_used)
+		GL_CALL(glUniform3f(s->loc_light_color, r, g, b));
+}
