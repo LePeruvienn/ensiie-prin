@@ -10,7 +10,18 @@ struct window_s {
 	int height;
 };
 
-// Callback natif GLFW déclenché lors du redimensionnement
+/**
+ * \brief Fonction de rappel appelée lors du redimensionnement de la fenêtre.
+ *
+ * Cette fonction est déclenchée automatiquement par GLFW chaque fois que 
+ * l'utilisateur (ou le système d'exploitation) modifie la taille de la fenêtre. 
+ * Elle se charge de mettre à jour la zone d'affichage OpenGL (Viewport) ainsi que 
+ * les dimensions internes stockées dans la structure d'abstraction.
+ *
+ * \param handle Le pointeur natif de la fenêtre GLFW ayant déclenché l'événement.
+ * \param width La nouvelle largeur physique (framebuffer) en pixels.
+ * \param height La nouvelle hauteur physique (framebuffer) en pixels.
+ */
 static void framebuffer_size_callback(GLFWwindow* handle, int width, int height)
 {
 	glViewport(0, 0, width, height);
@@ -64,15 +75,46 @@ void free_window(window w)
 	glfwTerminate();
 }
 
-bool window_should_close(window w) { return glfwWindowShouldClose(w->handle); }
-void window_update_events(window w) { glfwSwapBuffers(w->handle); glfwPollEvents(); }
-void window_wait_events(window w, double timeout) { (void)w; glfwWaitEventsTimeout(timeout); }
-int window_get_width(window w) { return w->width; }
-int window_get_height(window w) { return w->height; }
-float window_get_time(window w) { (void)w; return (float)glfwGetTime(); }
-void* window_get_native_handle(window w) { return w->handle; }
+bool window_should_close(window w) 
+{ 
+	return glfwWindowShouldClose(w->handle); 
+}
 
-void window_get_framebuffer_size(window w, int* width, int* height) {
+void window_update_events(window w) 
+{ 
+	glfwSwapBuffers(w->handle); 
+	glfwPollEvents(); 
+}
+
+void window_wait_events(window w, double timeout) 
+{ 
+	(void)w; 
+	glfwWaitEventsTimeout(timeout);
+}
+
+int window_get_width(window w) 
+{ 
+	return w->width; 
+}
+
+int window_get_height(window w) 
+{ 
+	return w->height; 
+}
+
+float window_get_time(window w) 
+{ 
+	(void)w; 
+	return (float)glfwGetTime(); 
+}
+
+void* window_get_native_handle(window w) 
+{ 
+	return w->handle; 
+}
+
+void window_get_framebuffer_size(window w, int* width, int* height) 
+{
     if (w && w->handle) {
         glfwGetFramebufferSize(w->handle, width, height);
     }
