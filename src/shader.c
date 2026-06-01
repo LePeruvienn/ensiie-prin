@@ -175,7 +175,7 @@ void init_shaders()
 
 	global_particle_shader = create_shader(
 		"assets/shader/vert/instancied_v2.glsl",
-		"assets/shader/frag/lighting.glsl"
+		"assets/shader/frag/lighting_v2.glsl"
 	);
 
 	global_source_shader = create_shader(

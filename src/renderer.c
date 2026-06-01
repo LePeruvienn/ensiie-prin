@@ -39,10 +39,6 @@ void init_renderer()
 
 	// For antialisaing
 	glEnable(GL_MULTISAMPLE);
-	// Do not render back faces
-	glEnable(GL_CULL_FACE);
-
-	glEnable(GL_DEPTH_TEST);
 
 	/* IN RENDER DEBUG MODE
 	glDisable(GL_DEPTH_TEST);
@@ -65,6 +61,10 @@ void init_renderer()
 
 void draw_particles(env e, camera c)
 {
+	// Enabled depth buffer and culling for particules
+	glEnable(GL_CULL_FACE);
+	glEnable(GL_DEPTH_TEST);
+
 	begin_batch(particule_batcher);
 
 	int np = get_np(e);
@@ -97,6 +97,11 @@ void draw_particles(env e, camera c)
 
 void draw_sources(env e, camera c)
 {
+	// We want to cull face, but not have depth buffer,
+	// so sources are always visible if draw after particules
+	glEnable(GL_CULL_FACE);
+	glDisable(GL_DEPTH_TEST);
+
 	begin_batch(source_batcher);
 
 	int ns = get_ns(e);
@@ -123,6 +128,10 @@ void draw_sources(env e, camera c)
 
 void draw_border(env e, camera c)
 {
+	// Border should be redered like a normal element
+	glEnable(GL_CULL_FACE);
+	glEnable(GL_DEPTH_TEST);
+
 	bind_shader(global_default_shader);
 
 	set_shader_camera(global_default_shader, c);
@@ -149,6 +158,10 @@ void draw_border(env e, camera c)
 
 void draw_skybox(camera c)
 {
+	// No culling and no depth buffer when drawing skybox
+	glDisable(GL_CULL_FACE);
+	glDisable(GL_DEPTH_TEST);
+
 	texture skybox_texture = get_global_texture_from_gui();
 
 	bind_shader(global_skybox_shader);
