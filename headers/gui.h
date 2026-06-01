@@ -55,6 +55,8 @@ typedef struct {
     float light_pos[3];    // position de la lumiere (X, Y, Z)
     float light_color[3];  // couleur de la lumiere (R, G, B) de 0 a 1
     int max_fps;           // fps maximum de la simulation (input/reglage)
+    float render_time;     // temps de rendu (ms) pour l'affichage performance
+    float physics_time;    // temps de calcul physique (ms)
 
     // --- Flags d'actions --- Maxence doit les lires et remettre a 0
     int should_reset;      // 1 = relancer la simu

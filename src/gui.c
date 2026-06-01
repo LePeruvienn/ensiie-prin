@@ -48,6 +48,8 @@ gui_config_t g_gui_config = {
     .light_pos = {100.0f, 100.0f, 100.0f},
     .light_color = {1.0f, 1.0f, 0.5f},
     .max_fps = 60,
+    .render_time = 0.0f,
+    .physics_time = 0.0f,
     .should_reset = 0,
     .should_add_part = 0,
     .should_remove_part = 0,
@@ -499,13 +501,14 @@ void render_gui(env e)
             nk_combo_end(s_nk_ctx);
         }
 
-        gui_separator();
+    }
+    nk_end(s_nk_ctx);
 
-        /* ========================================
-         *  FPS & Limite FPS en bas du panel
-         * ======================================== */
-        gui_separator();
-
+    // --- FENETRE PERFORMANCES ---
+    if (nk_begin(s_nk_ctx, "Performances", nk_rect(win_w - 320, 20, 300, 150),
+                 NK_WINDOW_BORDER | NK_WINDOW_MOVABLE | NK_WINDOW_SCALABLE |
+                 NK_WINDOW_MINIMIZABLE | NK_WINDOW_TITLE))
+    {
         static double last_fps_time = 0.0;
         static int frames = 0;
         static float fps = 0.0f;
@@ -531,6 +534,17 @@ void render_gui(env e)
         nk_property_int(s_nk_ctx, "#Max FPS", 10, &g_gui_config.max_fps, 500, 5, 5);
         nk_layout_row_end(s_nk_ctx);
 
+        // Temps de rendu en ms (non modifiable)
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        char render_lbl[64];
+        snprintf(render_lbl, sizeof(render_lbl), "Temps rendu : %.2f ms", g_gui_config.render_time);
+        nk_label(s_nk_ctx, render_lbl, NK_TEXT_LEFT);
+
+        // Temps de physique en ms (non modifiable)
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        char phys_lbl[64];
+        snprintf(phys_lbl, sizeof(phys_lbl), "Temps physique : %.2f ms", g_gui_config.physics_time);
+        nk_label(s_nk_ctx, phys_lbl, NK_TEXT_LEFT);
     }
     nk_end(s_nk_ctx);
 
