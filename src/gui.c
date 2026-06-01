@@ -40,13 +40,14 @@ gui_config_t g_gui_config = {
     .env_l = 100.0f,
     .mass_max = 20.0f,
     .mass_min = 1.0f,
+    .distribution_type = DIST_UNIFORM,
     .particle_size = 50.0f,
     .source_size = 50.0f,
     .skybox_id = SKYBOX_SKYVOID,
     .ambient_light = 20.0f,
     .light_pos = {100.0f, 100.0f, 100.0f},
     .light_color = {1.0f, 1.0f, 0.5f},
-    .camera_mode = CAM_FREE,
+    .max_fps = 60,
     .should_reset = 0,
     .should_add_part = 0,
     .should_remove_part = 0,
@@ -115,7 +116,7 @@ static void set_theme(struct nk_context *ctx)
 
 void init_gui(GLFWwindow* window)
 {
-    s_nk_ctx = nk_glfw3_init(&s_nk_glfw, window, NK_GLFW3_DEFAULT);
+    s_nk_ctx = nk_glfw3_init(&s_nk_glfw, window, NK_GLFW3_INSTALL_CALLBACKS);
 
     // on charge la font par defaut sa suffit
     struct nk_font_atlas *atlas;
@@ -253,15 +254,25 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 28, 1);
         nk_label(s_nk_ctx, "Particules", NK_TEXT_CENTERED);
 
-        // nombre de particule actuelles
+        // nombre de particule actuelles (editable directement)
         nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 28, 2);
-        nk_layout_row_push(s_nk_ctx, 0.7f);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
         nk_label(s_nk_ctx, "Nombre de particule actuelle", NK_TEXT_LEFT);
-        nk_layout_row_push(s_nk_ctx, 0.3f);
-        char np_lbl[32];
-        snprintf(np_lbl, sizeof(np_lbl), "%d", get_np(e));
-        nk_label(s_nk_ctx, np_lbl, NK_TEXT_CENTERED);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        g_gui_config.np = get_np(e);
+        int old_np = g_gui_config.np;
+        nk_property_int(s_nk_ctx, "#NP", 0, &g_gui_config.np, 10000, 1, 5);
         nk_layout_row_end(s_nk_ctx);
+
+        if (g_gui_config.np != old_np) {
+            while (get_np(e) < g_gui_config.np) {
+                add_particule(e);
+            }
+            while (get_np(e) > g_gui_config.np && get_np(e) > 0) {
+                delete_random_particule(e);
+            }
+            g_gui_config.np = get_np(e);
+        }
 
         // bouton + et - particules
         nk_layout_row_dynamic(s_nk_ctx, 35, 2);
@@ -269,12 +280,14 @@ void render_gui(env e)
             g_gui_config.should_add_part = 1;
             add_particule(e);
             g_gui_config.should_add_part = 0;
+            g_gui_config.np = get_np(e);
         }
         if (nk_button_label(s_nk_ctx, "Supprimer une particule")) {
             if (get_np(e) > 0) {
                 g_gui_config.should_remove_part = 1;
                 delete_random_particule(e);
                 g_gui_config.should_remove_part = 0;
+                g_gui_config.np = get_np(e);
             }
         }
 
@@ -296,6 +309,16 @@ void render_gui(env e)
         nk_layout_row_push(s_nk_ctx, 0.35f);
         nk_property_float(s_nk_ctx, "#####", 0.01f, &g_gui_config.mass_min, 100.0f, 0.1f, 0.1f);
         nk_layout_row_end(s_nk_ctx);
+
+        // loi de distribution
+        nk_layout_row_dynamic(s_nk_ctx, 22, 1);
+        nk_label(s_nk_ctx, "Loi de generation des particules", NK_TEXT_LEFT);
+
+        nk_layout_row_dynamic(s_nk_ctx, 25, 2);
+        if (nk_option_label(s_nk_ctx, "Uniforme", g_gui_config.distribution_type == DIST_UNIFORM))
+            g_gui_config.distribution_type = DIST_UNIFORM;
+        if (nk_option_label(s_nk_ctx, "Normale", g_gui_config.distribution_type == DIST_NORMAL))
+            g_gui_config.distribution_type = DIST_NORMAL;
 
         // slider rayon intéraction
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);
@@ -320,15 +343,25 @@ void render_gui(env e)
         nk_layout_row_dynamic(s_nk_ctx, 28, 1);
         nk_label(s_nk_ctx, "Sources", NK_TEXT_CENTERED);
 
-        // nombre de source
+        // nombre de sources actuelle (editable directement)
         nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 28, 2);
-        nk_layout_row_push(s_nk_ctx, 0.7f);
+        nk_layout_row_push(s_nk_ctx, 0.65f);
         nk_label(s_nk_ctx, "Nombre de sources actuelle", NK_TEXT_LEFT);
-        nk_layout_row_push(s_nk_ctx, 0.3f);
-        char ns_lbl[32];
-        snprintf(ns_lbl, sizeof(ns_lbl), "%d", get_ns(e));
-        nk_label(s_nk_ctx, ns_lbl, NK_TEXT_CENTERED);
+        nk_layout_row_push(s_nk_ctx, 0.35f);
+        g_gui_config.ns = get_ns(e);
+        int old_ns = g_gui_config.ns;
+        nk_property_int(s_nk_ctx, "#NS", 0, &g_gui_config.ns, 1000, 1, 1);
         nk_layout_row_end(s_nk_ctx);
+
+        if (g_gui_config.ns != old_ns) {
+            while (get_ns(e) < g_gui_config.ns) {
+                add_source(e);
+            }
+            while (get_ns(e) > g_gui_config.ns && get_ns(e) > 0) {
+                delete_random_source(e);
+            }
+            g_gui_config.ns = get_ns(e);
+        }
 
         // bouton + et - sources
         nk_layout_row_dynamic(s_nk_ctx, 35, 2);
@@ -336,12 +369,14 @@ void render_gui(env e)
             g_gui_config.should_add_src = 1;
             add_source(e);
             g_gui_config.should_add_src = 0;
+            g_gui_config.ns = get_ns(e);
         }
         if (nk_button_label(s_nk_ctx, "Supprimer une source")) {
             if (get_ns(e) > 0) {
                 g_gui_config.should_remove_src = 1;
                 delete_random_source(e);
                 g_gui_config.should_remove_src = 0;
+                g_gui_config.ns = get_ns(e);
             }
         }
 
@@ -467,20 +502,34 @@ void render_gui(env e)
         gui_separator();
 
         /* ========================================
-         *  SECTION CAMERA
+         *  FPS & Limite FPS en bas du panel
          * ======================================== */
+        gui_separator();
 
-        nk_layout_row_dynamic(s_nk_ctx, 28, 1);
-        nk_label(s_nk_ctx, "Camera", NK_TEXT_CENTERED);
+        static double last_fps_time = 0.0;
+        static int frames = 0;
+        static float fps = 0.0f;
+        
+        double current_time = glfwGetTime();
+        if (last_fps_time == 0.0) {
+            last_fps_time = current_time;
+        }
+        frames++;
+        if (current_time - last_fps_time >= 0.5) {
+            fps = (float)frames / (float)(current_time - last_fps_time);
+            frames = 0;
+            last_fps_time = current_time;
+        }
 
-        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
-        if (nk_option_label(s_nk_ctx, "Deplacement libre", g_gui_config.camera_mode == CAM_FREE))
-            g_gui_config.camera_mode = CAM_FREE;
+        nk_layout_row_begin(s_nk_ctx, NK_DYNAMIC, 30, 2);
+        nk_layout_row_push(s_nk_ctx, 0.45f);
+        char fps_lbl[64];
+        snprintf(fps_lbl, sizeof(fps_lbl), "FPS : %.1f", fps);
+        nk_label(s_nk_ctx, fps_lbl, NK_TEXT_LEFT);
 
-        nk_layout_row_dynamic(s_nk_ctx, 25, 1);
-        if (nk_option_label(s_nk_ctx, "Orbiter", g_gui_config.camera_mode == CAM_ORBIT))
-            g_gui_config.camera_mode = CAM_ORBIT;
-        // H.2 : changé le comportement de la camera selon camera_mode
+        nk_layout_row_push(s_nk_ctx, 0.55f);
+        nk_property_int(s_nk_ctx, "#Max FPS", 10, &g_gui_config.max_fps, 500, 5, 5);
+        nk_layout_row_end(s_nk_ctx);
 
     }
     nk_end(s_nk_ctx);

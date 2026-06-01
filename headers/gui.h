@@ -24,9 +24,9 @@
 #define SKYBOX_SANFRANSISCO 2
 #define SKYBOX_POWERLINES   3
 
-// modes de camera
-#define CAM_FREE   0
-#define CAM_ORBIT  1
+// lois de distribution pour la génération
+#define DIST_UNIFORM 0
+#define DIST_NORMAL  1
 
 // Structure de config partagé entre le GUI et la physique (tout est la dedans)
 typedef struct {
@@ -45,6 +45,7 @@ typedef struct {
     // masse particules
     float mass_max;        // masse max
     float mass_min;        // masse min
+    int distribution_type; // type de loi de distribution (DIST_UNIFORM ou DIST_NORMAL)
 
     // --- Graphisme ---
     float particle_size;   // taille affichage des particules
@@ -53,9 +54,7 @@ typedef struct {
     float ambient_light;   // intensité lumiere ambiante (0 a 100%)
     float light_pos[3];    // position de la lumiere (X, Y, Z)
     float light_color[3];  // couleur de la lumiere (R, G, B) de 0 a 1
-
-    // --- Camera ---
-    int camera_mode;       // CAM_FREE ou CAM_ORBIT
+    int max_fps;           // fps maximum de la simulation (input/reglage)
 
     // --- Flags d'actions --- Maxence doit les lires et remettre a 0
     int should_reset;      // 1 = relancer la simu
