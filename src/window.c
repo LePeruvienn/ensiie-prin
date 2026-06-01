@@ -71,3 +71,9 @@ int window_get_width(window w) { return w->width; }
 int window_get_height(window w) { return w->height; }
 float window_get_time(window w) { (void)w; return (float)glfwGetTime(); }
 void* window_get_native_handle(window w) { return w->handle; }
+
+void window_get_framebuffer_size(window w, int* width, int* height) {
+    if (w && w->handle) {
+        glfwGetFramebufferSize(w->handle, width, height);
+    }
+}

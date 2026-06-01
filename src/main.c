@@ -6,6 +6,7 @@
 #include "window.h"
 #include "input.h"
 
+#include "glad/glad.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -79,8 +80,15 @@ int main()
 		if (dx != 0.0f || dy != 0.0f || dz != 0.0f) camera_translate(c, dx, dy, dz);
 		if (dyaw != 0.0f || dpitch != 0.0f)          camera_rotate(c, dyaw, dpitch);
 
-		// MISE À JOUR DYNAMIQUE DE LA TAILLE DE FENÊTRE POUR LA CAMÉRA
-		set_camera_aspect(c, window_get_width(win), window_get_height(win));
+		// Pour garder le bon ratio meme si resize (compatible ecran 2k ect...)
+        int fb_w, fb_h;
+        window_get_framebuffer_size(win, &fb_w, &fb_h);
+
+        // On protège contre une division par zéro si la fenêtre est minimisée
+        if (fb_h > 0) {
+            set_camera_aspect(c, fb_w, fb_h);
+            glViewport(0, 0, fb_w, fb_h);
+        }
 
 		// ÉTAPE 2 : Mise à jour de l'environnement
 		move_particules(e, dt_frame);

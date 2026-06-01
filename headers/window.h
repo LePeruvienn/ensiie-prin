@@ -16,5 +16,6 @@ int window_get_width(window w);
 int window_get_height(window w);
 float window_get_time(window w);
 void* window_get_native_handle(window w);
+void window_get_framebuffer_size(window w, int* width, int* height);
 
 #endif
