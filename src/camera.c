@@ -211,6 +211,10 @@ void camera_rotate(camera c, float dyaw, float dpitch)
 	c->yaw   += dyaw;
 	c->pitch += dpitch;
 
+	// clamp le pitch pour éviter le flip
+	if (c->pitch >  M_PI / 2.0f - 0.001f) c->pitch =  M_PI / 2.0f - 0.001f;
+	if (c->pitch < -M_PI / 2.0f + 0.001f) c->pitch = -M_PI / 2.0f + 0.001f;
+
 	float cp = cosf(c->pitch);
 	float dx = cp * cosf(c->yaw);
 	float dz = cp * sinf(c->yaw);

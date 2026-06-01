@@ -48,8 +48,8 @@ void create_global_textures()
 		"assets/image/skybox/yokohama/negx.jpg",
 		"assets/image/skybox/yokohama/posy.jpg",
 		"assets/image/skybox/yokohama/negy.jpg",
-		"assets/image/skybox/yokohama/negz.jpg",
-		"assets/image/skybox/yokohama/posz.jpg"
+		"assets/image/skybox/yokohama/posz.jpg",
+		"assets/image/skybox/yokohama/negz.jpg"
 	};
 
 	const char* sanfransisco_images[6] = {
@@ -66,8 +66,8 @@ void create_global_textures()
 		"assets/image/skybox/powerlines/negx.jpg",
 		"assets/image/skybox/powerlines/posy.jpg",
 		"assets/image/skybox/powerlines/negy.jpg",
-		"assets/image/skybox/powerlines/negz.jpg",
-		"assets/image/skybox/powerlines/posz.jpg"
+		"assets/image/skybox/powerlines/posz.jpg",
+		"assets/image/skybox/powerlines/negz.jpg"
 	};
 
 	global_skybox_skyvoid_texture = create_texture_skybox(skyvoid_images);

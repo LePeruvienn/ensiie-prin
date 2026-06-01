@@ -22,6 +22,14 @@ static geometry skybox_geo = NULL;
 static batcher particule_batcher = NULL;
 static batcher source_batcher = NULL;
 
+static GLint skybox_texture_unit = 0;
+
+static void update_skybox_texture()
+{
+	texture skybox_texture = get_global_texture_from_gui();
+	bind_texture(skybox_texture, skybox_texture_unit);
+}
+
 void init_renderer()
 {
 	if (!gladLoadGL())
@@ -78,6 +86,8 @@ void draw_particles(env e, camera c)
 	batch_bind(particule_batcher);
 
 	shader batcher_shader = get_batcher_shader(particule_batcher);
+
+	set_shader_texture_unit(batcher_shader, skybox_texture_unit);
 
 	set_shader_camera(batcher_shader, c);
 
@@ -162,13 +172,9 @@ void draw_skybox(camera c)
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_DEPTH_TEST);
 
-	texture skybox_texture = get_global_texture_from_gui();
-
 	bind_shader(global_skybox_shader);
 
-	GLuint texture_unit = 0;
-	bind_texture(skybox_texture, texture_unit);
-	set_shader_texture_unit(global_skybox_shader, texture_unit);
+	set_shader_texture_unit(global_skybox_shader, skybox_texture_unit);
 
 	set_shader_camera(global_skybox_shader, c);
 
@@ -195,6 +201,9 @@ void clear_screen()
 void render(env e, camera c)
 {
 	clear_screen();
+	
+	// Skybox texture could have changed due to GUI
+	update_skybox_texture();
 
 	draw_skybox(c);
 
