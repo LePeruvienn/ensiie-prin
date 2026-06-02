@@ -12,7 +12,8 @@
 #include <stdlib.h>
 #include <math.h>
 
-#define MAX_BATCH_INSTANCE_AMOUNT 1000
+#define START_BATCH_INSTANCE_SIZE 500
+#define REALLOC_BATCH_INSTANCE_FACTOR 2
 
 struct batch_instance
 {
@@ -27,8 +28,9 @@ struct batcher
 	shader program;
 	GLuint instance_VBO;
 
-	batch_instance instances[MAX_BATCH_INSTANCE_AMOUNT];
+	batch_instance* instances;
 	size_t instances_amount;
+	size_t instances_size;
 
 	vertex_layout layout;
 };
@@ -67,9 +69,18 @@ batcher create_batcher(geometry g, shader program)
 
 	b->geo = g;
 	b->program = program;
-	b->instances_amount = 0;
 	b->layout = create_instance_layout();
 
+	b->instances_amount = 0;
+	b->instances_size = START_BATCH_INSTANCE_SIZE;
+	b->instances = malloc(b->instances_size * sizeof(batch_instance));
+
+	if (b->instances == NULL)
+	{
+		LOG_ERROR("Failed to allocate batcher instances buffer.");
+		return NULL;
+	}
+	
 	bind_geometry(b->geo);
 
 	glGenBuffers(1, &b->instance_VBO);
@@ -85,17 +96,35 @@ batcher create_batcher(geometry g, shader program)
 
 void free_batcher(batcher b)
 {
+	if (b == NULL)
+	{
+		LOG_ERROR("Tried to free a NULL batcher ptr");
+		return;
+	}
+
+	glDeleteBuffers(1, &b->instance_VBO);
+
 	free_vertex_layout(b->layout);
+	free(b->instances);
 	free(b);
 }
 
 
 batch_instance* get_next_batch_slot(batcher b)
 {
-	if (b->instances_amount >= MAX_BATCH_INSTANCE_AMOUNT)
+	if (b->instances_amount >= b->instances_size)
 	{
-		LOG_ERROR("Batcher instances buffer is full !");
-		return NULL;
+		b->instances_size = b->instances_size * REALLOC_BATCH_INSTANCE_FACTOR;
+
+		batch_instance* instances = realloc(b->instances, b->instances_size * sizeof(batch_instance));
+
+		if (instances == NULL)
+		{
+			LOG_ERROR("Realloc of batcher instance buffer failed.");
+			return NULL;
+		}
+
+		b->instances = instances;
 	}
 	
 	// Attention ! Si le slot n'est pas utiliser alors il sera perdu !!

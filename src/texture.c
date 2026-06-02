@@ -92,7 +92,7 @@ void free_global_textures()
 
 texture create_texture_skybox(const char** faces_images_paths)
 {
-	LOG_INFO("Loading skybox texture ...");
+	LOG_INFO("Loading skybox texture START");
 
 	texture t = malloc(sizeof(struct texture));
 	
@@ -119,6 +119,10 @@ texture create_texture_skybox(const char** faces_images_paths)
 
 		if (skybox_asset == NULL)
 		{
+			glBindTexture(t->type, 0);
+			glDeleteTextures(1, &t->id);
+			free(t);
+
 			LOG_ERROR("Failed to load skybox asset.");
 			return NULL;
 		}
@@ -161,6 +165,13 @@ texture create_texture_skybox(const char** faces_images_paths)
 
 void free_texture(texture t)
 {
+	if (t == NULL)
+	{
+		LOG_ERROR("Tried to free a NULL texture");
+		return;
+	}
+
+	glDeleteTextures(1, &t->id);
 	free(t);
 }
 

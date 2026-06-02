@@ -49,7 +49,6 @@ int main()
 	// BOUCLE PRINCIPALE DE L'APPLICATION
 	while(!window_should_close(win))
 	{
-		float frame_time = 1.f / g_gui_config.max_fps;
 		float start = window_get_time(win);
 		float dt_frame = start - last_time;
 		last_time = start;
@@ -108,6 +107,7 @@ int main()
 		window_update_events(win);
 
 		// Limitation des FPS
+		double frame_time = 1.f / g_gui_config.max_fps;
 		double elapsed = window_get_time(win) - start;
 		double remaining = frame_time - elapsed;
 

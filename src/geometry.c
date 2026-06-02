@@ -67,6 +67,16 @@ geometry create_sphere_geometry(float R, unsigned int lat_amount, unsigned int l
 
 void free_geometry(geometry g)
 {
+	if (g == NULL)
+	{
+		LOG_ERROR("Tried to free a NULL geometry");
+		return;
+	}
+
+	glDeleteVertexArrays(1, &g->VAO);
+	glDeleteBuffers(1, &g->VBO);
+	glDeleteBuffers(1, &g->EBO);
+
 	free(g);
 }
 

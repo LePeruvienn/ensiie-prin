@@ -162,19 +162,11 @@ int compile_shader(const char* path, GLuint type, GLuint* out)
 {
 	GLuint shader = glCreateShader(type);
 
-	char* buf = NULL;
-
 	asset shader_code = load_asset(path);
 
 	if (shader_code == NULL)
 	{
 		LOG_ERROR("Failed load shader source code asset");
-
-		if (buf != NULL)
-		{
-			free(buf);
-		}
-
 		return 1;
 	}
 
@@ -182,8 +174,6 @@ int compile_shader(const char* path, GLuint type, GLuint* out)
 
 	glShaderSource(shader, 1, &source, NULL);
 	glCompileShader(shader);
-
-	free(buf);
 
 	if (!get_shader_status(shader, GL_COMPILE_STATUS, path))
 	{
@@ -226,6 +216,8 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 
 	if (compile_shader(vert_shader_path, GL_VERTEX_SHADER, &vert_shader) != 0)
 	{
+		free(s);
+
 		LOG_ERROR("Failed to compile vertex shader.");
 		return NULL;
 	}
@@ -234,6 +226,9 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 
 	if (compile_shader(frag_shader_path, GL_FRAGMENT_SHADER, &frag_shader) != 0)
 	{
+		glDeleteShader(vert_shader);
+		free(s);
+
 		LOG_ERROR("Failed to compile fragment shader.");
 		return NULL;
 	}
@@ -242,6 +237,10 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 
 	if (compile_shader_program(shaders, 2, &s->program) != 0)
 	{
+		glDeleteShader(vert_shader);
+		glDeleteShader(frag_shader);
+		free(s);
+
 		LOG_ERROR("Failed to compile shader program.");
 		return NULL;
 	}
@@ -271,6 +270,13 @@ shader create_shader(const char* vert_shader_path, const char* frag_shader_path)
 
 void free_shader(shader s)
 {
+	if (s == NULL)
+	{
+		LOG_ERROR("Tried to free a NULL shader");
+		return;
+	}
+
+	glDeleteProgram(s->program);
 	free(s);
 }
 
