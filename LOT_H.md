@@ -16,6 +16,27 @@ Pour cela nous avons intégrer plusieurs librarie système (GLFW, OpenGL) afin d
 
 **Responsable** : Arthur PINEL
 
+---
+
+## Tâche H.2 — Moteur de rendu 3D OpenGL (Arthur)
+
+Dans cette partie, il s'agit de remplacer le rendu hors-ligne (export en `.pbm`) par un affichage 3D en temps réel dans une fenêtre. Le moteur de rendu doit être développé from scratch en C avec OpenGL.
+
+**Caméra** : Mettre en place une caméra 3D perspective permettant de naviguer librement dans la scène :
+- Calcul des matrices de vue et de projection à partir de la bibliothèque matricielle développée en H.1
+
+**Pipeline de rendu** : Mettre en place un pipeline de rendu 3D complet,
+
+- **Rendu instancié** : les particules et les sources doivent être envoyées au GPU en un seul appel afin de limiter la charge de rendu
+- **Éclairage Phong** : implémenter un éclairage en shader GLSL avec les composantes ambiante, diffuse et spéculaire. La position et la couleur de la lumière doivent être modifiables en temps réel
+- **Skybox** : mettre en place un fond panoramique via une cubemap, avec 4 environnements disponibles : Skyvoid, Powerlines, San Francisco et Yokohama
+- **Maillages procéduraux** : les géométries (sphères, cubes, lignes) doivent être générées directement en mémoire sans chargement de fichiers externes
+
+**Gestion des ressources** : Mettre en place un gestionnaire de ressources (shaders, textures) supportant deux modes de chargement 
+
+- en *runtime* depuis le disque
+- en *compile-time* avec les ressources intégrées directement dans l'exécutable via `incbin`.
+
 ### Tache H.3 : Interface utilisateur graphique
 
 **Responsable** : Tony UY
