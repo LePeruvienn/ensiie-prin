@@ -20,7 +20,7 @@ source create_source(float x, float y, float z, float intensite) {
 }
 
 void free_source(source s) {
-    free(s->pos);
+    free_vec(s->pos);
     free(s);
 }
 

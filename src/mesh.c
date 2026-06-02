@@ -217,6 +217,7 @@ void load_mesh_data(mesh m)
 
 void free_mesh(mesh m)
 {
+	free_vertex_layout(m->layout);
 	free(m->vertices);
 	free(m->indices);
 	free(m);
