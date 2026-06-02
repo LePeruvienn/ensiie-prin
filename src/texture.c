@@ -2,6 +2,7 @@
 #include "logger.h"
 #include "gui.h"
 #include "asset.h"
+#include "interface.h"
 
 #include "glad/glad.h"
 
@@ -35,6 +36,15 @@ texture global_skybox_yokohama_texture = NULL;
 
 void create_global_textures()
 {
+	const char* black_skybox_names[6] = {
+		"black_pixel_texture",
+		"black_pixel_texture",
+		"black_pixel_texture",
+		"black_pixel_texture",
+		"black_pixel_texture",
+		"black_pixel_texture"
+	};
+
 	const char* skyvoid_asset_names[6] = {
 		"skybox_skyvoid_right",
 		"skybox_skyvoid_left",
@@ -71,10 +81,23 @@ void create_global_textures()
 		"skybox_powerlines_negz"
 	};
 
-	global_skybox_skyvoid_texture = create_texture_skybox(skyvoid_asset_names);
-	global_skybox_powerlines_texture = create_texture_skybox(powerlines_asset_names);
-	global_skybox_sanfransisco_texture = create_texture_skybox(sanfransisco_asset_names);
-	global_skybox_yokohama_texture = create_texture_skybox(yokohama_asset_names);
+	
+	// Variable d'environnement pour rendre le démarrage de l'application rapide,
+	// Notamment pendant les tests perfo/leak avec valgrind
+	if (get_env_bool("enable_black_skyboxes"))
+	{
+		global_skybox_skyvoid_texture = create_texture_skybox(black_skybox_names);
+		global_skybox_powerlines_texture = create_texture_skybox(black_skybox_names);
+		global_skybox_sanfransisco_texture = create_texture_skybox(black_skybox_names);
+		global_skybox_yokohama_texture = create_texture_skybox(black_skybox_names);
+	}
+	else
+	{
+		global_skybox_skyvoid_texture = create_texture_skybox(skyvoid_asset_names);
+		global_skybox_powerlines_texture = create_texture_skybox(powerlines_asset_names);
+		global_skybox_sanfransisco_texture = create_texture_skybox(sanfransisco_asset_names);
+		global_skybox_yokohama_texture = create_texture_skybox(yokohama_asset_names);
+	}
 }
 
 void free_global_textures()

@@ -22,7 +22,6 @@ ASSET_TXT(shader_lighting_frag,   "assets/shader/frag/lighting_v2.glsl")
 ASSET_TXT(shader_skybox_vert,     "assets/shader/vert/skybox.glsl")
 ASSET_TXT(shader_skybox_frag,     "assets/shader/frag/skybox.glsl")
 
-
 ASSET_BIN(skybox_skyvoid_right, "assets/image/skybox/skyvoid/right.jpg")
 ASSET_BIN(skybox_skyvoid_left, "assets/image/skybox/skyvoid/left.jpg")
 ASSET_BIN(skybox_skyvoid_top, "assets/image/skybox/skyvoid/top.jpg")
@@ -50,3 +49,5 @@ ASSET_BIN(skybox_powerlines_posy, "assets/image/skybox/powerlines/posy.jpg")
 ASSET_BIN(skybox_powerlines_negy, "assets/image/skybox/powerlines/negy.jpg")
 ASSET_BIN(skybox_powerlines_posz, "assets/image/skybox/powerlines/posz.jpg")
 ASSET_BIN(skybox_powerlines_negz, "assets/image/skybox/powerlines/negz.jpg")
+
+ASSET_BIN(black_pixel_texture, "assets/image/texture/black_pixel.png")
