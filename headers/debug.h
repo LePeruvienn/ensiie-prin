@@ -1,6 +1,17 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
+/**
+ * \file debug.h
+ * \brief Ficher fournissant des macro afin de détecter les érreurs OpenGL rapidement.
+ *
+ * Ce fichier des macros de debug qui permet de récupérer les érreurs OpenGL (si il y en as)
+ * après l'appel d'une fonction.
+ *
+ * Si le define `DEBUG_ENABLED` est à `0`, alors la vérification ne se fera pas,
+ * et la macro n'aura pas d'impact performance.
+ */
+
 #define DEBUG_ENABLED 1
 
 #if DEBUG_ENABLED

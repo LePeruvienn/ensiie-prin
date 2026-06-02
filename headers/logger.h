@@ -1,11 +1,40 @@
 #ifndef LOG_H
 #define LOG_H
 
+/**
+ * \file logger.h
+ * \brief Ficher fournissant des macro de \a log afin d'afficher des messages de déboggage dans la console.
+ *
+ * Ce fichier des macros de \a log afin de faciliter l'affichage de message de déboggage dans la console.
+ *
+ * Il ya plusiurs niveau de message :
+ *  - \b INFO message à titre informatif
+ *  - \b WARNING message signifant quelque chose d'anormal ou suspect
+ *  - \b ERROR message indicant une érreur du programme, si `EXIT_ON_ERROR` est acitivé, alors le programme s'arrêtera.
+ *
+ * Cette outils est très utile notamment en programmation C afin de comprendre les érreurs plus facilement
+ * en ayant des message d'érreur explicite plutot qu'un \a seg_fault ou \a core_dump.
+ *
+ * Si le define `LOG_ENABLED` est à 0 alors aucun message ne sera afficher.
+ *
+ * Si le define `EXIT_ON_ERROR` alors le programme ne se fermera pas automatiquement
+ * après l'affichage d'un message d'érreur
+ */
+
 #ifndef LOG_ENABLED
+
+	/**
+	 * \brief Permet d'activer (`0`) ou désactiver (`1`)
+	 * l'affichage des messages de déboggages.
+	 */
 	#define LOG_ENABLED 1
 #endif
 
 #ifndef EXIT_ON_ERROR
+	/**
+	 * \brief Permet d'activer (`0`) ou désactiver (`1`)
+	 * la terminaison du programme après la détection d'une erreur.
+	 */
 	#define EXIT_ON_ERROR 1
 #endif
 

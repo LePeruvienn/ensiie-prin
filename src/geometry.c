@@ -50,7 +50,7 @@ geometry create_cube_geometry()
 	mesh m = create_cube();
 	geometry g = create_geometry(m);
 
-	destroy_mesh(m);
+	free_mesh(m);
 
 	return g;
 }
@@ -60,7 +60,7 @@ geometry create_sphere_geometry(float R, unsigned int lat_amount, unsigned int l
 	mesh m = create_sphere(R, lat_amount, long_amount);
 	geometry g = create_geometry(m);
 
-	destroy_mesh(m);
+	free_mesh(m);
 
 	return g;
 }

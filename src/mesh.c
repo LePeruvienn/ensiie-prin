@@ -215,7 +215,7 @@ void load_mesh_data(mesh m)
 	             GL_STATIC_DRAW));
 }
 
-void destroy_mesh(mesh m)
+void free_mesh(mesh m)
 {
 	free(m->vertices);
 	free(m->indices);

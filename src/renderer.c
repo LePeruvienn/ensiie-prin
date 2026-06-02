@@ -54,7 +54,7 @@ void init_renderer()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 	*/
 
-	init_shaders();
+	create_global_shaders();
 	create_global_textures();
 
 	particule_geo = create_sphere_geometry(1.5f, 25, 25);
@@ -211,4 +211,20 @@ void render(env e, camera c)
 	draw_sources(e, c);
 
 	draw_border(e, c);
+}
+
+
+void shutdown_renderer()
+{
+	free_geometry(particule_geo);
+	free_geometry(source_geo);
+
+	free_geometry(borders_geo);
+	free_geometry(skybox_geo);
+
+	free_batcher(particule_batcher);
+	free_batcher(source_batcher);
+
+	free_global_shaders();
+	free_global_textures();
 }

@@ -83,6 +83,13 @@ batcher create_batcher(geometry g, shader program)
 	return b;
 }
 
+void free_batcher(batcher b)
+{
+	free_vertex_layout(b->layout);
+	free(b);
+}
+
+
 batch_instance* get_next_batch_slot(batcher b)
 {
 	if (b->instances_amount >= MAX_BATCH_INSTANCE_AMOUNT)

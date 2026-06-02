@@ -121,7 +121,10 @@ int main()
 	free_input(in);
 	free_camera(c);
 	free_environment(e);
+
 	shutdown_gui();
+	shutdown_renderer();
+
 	free_window(win);
 
 	exit(EXIT_SUCCESS);

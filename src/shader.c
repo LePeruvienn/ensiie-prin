@@ -163,7 +163,7 @@ int get_program_status(GLuint program, GLenum pname)
 	return success;
 }
 
-void init_shaders()
+void create_global_shaders()
 {
 	LOG_INFO("Loading shaders ...\n");
 
@@ -192,6 +192,19 @@ void init_shaders()
 	LOG_SHADER_IS_OK(global_particle_shader, "global_particle_shader");
 	LOG_SHADER_IS_OK(global_source_shader, "global_source_shader");
 	LOG_SHADER_IS_OK(global_skybox_shader, "global_skybox_shader");
+}
+
+void free_global_shaders()
+{
+	free_shader(global_default_shader);
+	free_shader(global_particle_shader);
+	free_shader(global_source_shader);
+	free_shader(global_skybox_shader);
+
+	global_default_shader = NULL;
+	global_particle_shader = NULL;
+	global_source_shader = NULL;
+	global_skybox_shader = NULL;
 }
 
 int compile_shader(const char* path, GLuint type, GLuint* out)

@@ -1,6 +1,6 @@
 /**
  * @file matrix.h
- * @brief Bibliothèque de calcul matriciel — matrices 4x4 (et 3x3 optionnel).
+ * @brief Implémentation de la bibliothèque de calcul matriciel 4x4 et 3x3.
  *
  * Ce module fournit deux types  @c mat4 et @c mat3 représentant
  * respectivement des matrices 4×4 et 3×3, ainsi que l'ensemble des opérations
@@ -234,10 +234,20 @@ void mat3_scale(mat3 a, float scalar, mat3 out);
 void mat3_transpose(mat3 a, mat3 out);
 
 
-// TODO: ANTONIN !
 
+/**
+ * @brief Récupère le buffer d'une matrice de taille 4×4.
+ *
+ * @param[in]  m   Matrice dont on veut récupérer les données.
+ * @return buffer de la matrice
+ */
 float* mat4_get_data(mat4 m);
 
+/**
+ * @brief Affiche une matrice de taille 4×4.
+ *
+ * @param[in]  m   Matrice à afficher.
+ */
 void mat4_print(mat4 m);
 
 #endif /* MATRIX_H */

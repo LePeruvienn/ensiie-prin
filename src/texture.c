@@ -76,6 +76,19 @@ void create_global_textures()
 	global_skybox_yokohama_texture = create_texture_skybox(yokohama_images);
 }
 
+void free_global_textures()
+{
+	free_texture(global_skybox_skyvoid_texture);
+	free_texture(global_skybox_powerlines_texture);
+	free_texture(global_skybox_sanfransisco_texture);
+	free_texture(global_skybox_yokohama_texture);
+
+	global_skybox_skyvoid_texture = NULL;
+	global_skybox_powerlines_texture = NULL;
+	global_skybox_sanfransisco_texture = NULL;
+	global_skybox_yokohama_texture = NULL;
+}
+
 texture create_texture_skybox(const char** faces_images_paths)
 {
 	LOG_INFO("Loading skybox texture ...");

@@ -117,8 +117,6 @@ int camera_project(camera c, float wx, float wy, float wz,
  */
 void camera_translate(camera c, float dx, float dy, float dz);
 
-void camera_rotate(camera c, float dyaw, float dpitch);
-
 /**
  * \brief Fait orbiter la caméra autour de son point visé.
  *
@@ -130,9 +128,56 @@ void camera_rotate(camera c, float dyaw, float dpitch);
 void camera_orbiter(camera c, float angle);
 
 
+/**
+ * \brief Tourne la caméra par rapport à une vue première personne
+ *
+ * Tourne la camera à l'horizontal et à la vertical en fonction
+ * de l'angle données en paramêtre.
+ *
+ * \param c caméra
+ * \param dyaw angle horizontal à ajouter
+ * \param dpitch angle vertical à ajouter
+ */
+void camera_rotate(camera c, float dyaw, float dpitch);
+
+/**
+ * \brief Met à jour le ratio hauteur longeur de la caméra
+ *
+ * Met à jour le variable \a aspect de la caméra
+ * à l'aide des données de taille de la fenêtre
+ *
+ * \param c caméra
+ * \param window_width largeur de la fenêtre
+ * \param window_height hauteur de la fenêtre
+ */
 void set_camera_aspect(camera c, unsigned int window_width, unsigned int window_height);
 
+/**
+ * \brief Retourne la matrice de vue de la caméra
+ *
+ * Calcul la matrice de vue actuelle à l'aide des données de la caméra.
+ *
+ * \param c caméra
+ * \return matrice 4x4 alloué
+ */
 mat4 get_camera_view(camera c);
+
+/**
+ * \brief Retourne la matrice de projection de la caméra
+ *
+ * Calcul la matrice de projection de la caméra.
+ *
+ * Définit le volume de vision (Frustum) pour le rendu et le culling,
+ * à l'aide du plan \a near et le plan \a far de la caméra, ainsi que sont \a aspect.
+ *
+ *  - Les élément se trouvant devant le plan \a near ne seront pas afficher
+ *  - Les élément se trouvant après le plan \a far ne seront pas afficher
+ *
+ * Technique utilisé : Frustum Culling
+ *
+ * \param c caméra
+ * \return matrice 4x4 alloué
+ */
 mat4 get_camera_projection(camera c);
 
 #endif // CAMERA_H

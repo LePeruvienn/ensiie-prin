@@ -1,4 +1,5 @@
 #include "vertex_layout.h"
+#include "vertex.h"
 #include "debug.h"
 
 #include "glad/glad.h"

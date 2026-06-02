@@ -1,8 +1,3 @@
-/**
- * @file matrix.c
- * @brief Implémentation de la bibliothèque de calcul matriciel 4x4 et 3x3.
- */
-
 #include "matrix.h"
 #include "logger.h"
 
