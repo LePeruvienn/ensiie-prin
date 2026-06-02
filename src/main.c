@@ -1,25 +1,25 @@
-#include "main.h"
 #include "camera.h"
 #include "renderer.h"
 #include "gui.h"
 #include "environment.h"
 #include "window.h"
 #include "input.h"
+#include "interface.h"
 
 #include "glad/glad.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 
 int main()
 {
-	path = "out";
-
 	// Récupérations des entrées initiales de configuration
-	get_user_inputs(); 
+	user_config conf = get_user_config();
 
 	// Lancement de l'environnement physique
-	env e = create_environment(np, ns, rp, is, w, h, l, dt, loi);
+	env e = create_environment(conf.np, conf.ns,
+	                           conf.rp, conf.is,
+	                           conf.w, conf.h, conf.l,
+	                           conf.dt, conf.loi);
 
 	// 1. CRÉATION DE LA FENÊTRE VIA L'ABSTRACTION
 	window win = create_window(1200, 960, "PRIN - Moteur de Particules 3D");
@@ -32,10 +32,10 @@ int main()
 	init_gui(window_get_native_handle(win)); 
 
 	// Création de la caméra
-	float cx = (float)w / 2.0f;
-	float cy = (float)l / 2.0f;
-	float cz = (float)h / 2.0f;
-	float dist = (w > l ? w : l) * 1.5f;
+	float cx = (float) conf.w / 2.0f;
+	float cy = (float) conf.l / 2.0f;
+	float cz = (float) conf.h / 2.0f;
+	float dist = (conf.w > conf.l ? conf.w : conf.l) * 1.5f;
 
 	camera c = create_camera(cx, cy, cz - dist, cx, cy, cz,
 	                  60.f, 0.1f, 1000.f,
@@ -45,12 +45,11 @@ int main()
 	set_sources_positions(e);
 
 	float last_time = window_get_time(win);
-	float max_fps = 60.f;
-	float frame_time = 1.f / max_fps;
 
 	// BOUCLE PRINCIPALE DE L'APPLICATION
 	while(!window_should_close(win))
 	{
+		float frame_time = 1.f / g_gui_config.max_fps;
 		float start = window_get_time(win);
 		float dt_frame = start - last_time;
 		last_time = start;
@@ -81,20 +80,28 @@ int main()
 		if (dyaw != 0.0f || dpitch != 0.0f)          camera_rotate(c, dyaw, dpitch);
 
 		// Pour garder le bon ratio meme si resize (compatible ecran 2k ect...)
-        int fb_w, fb_h;
-        window_get_framebuffer_size(win, &fb_w, &fb_h);
+		int fb_w, fb_h;
+		window_get_framebuffer_size(win, &fb_w, &fb_h);
 
-        // On protège contre une division par zéro si la fenêtre est minimisée
-        if (fb_h > 0) {
-            set_camera_aspect(c, fb_w, fb_h);
-            glViewport(0, 0, fb_w, fb_h);
-        }
+		// On protège contre une division par zéro si la fenêtre est minimisée
+		if (fb_h > 0) {
+			set_camera_aspect(c, fb_w, fb_h);
+			glViewport(0, 0, fb_w, fb_h);
+		}
 
 		// ÉTAPE 2 : Mise à jour de l'environnement
+		float physic_start_time = window_get_time(win) * 1000.f;
 		move_particules(e, dt_frame);
+		float physic_end_time = window_get_time(win) * 1000.f;
 
 		// ÉTAPE 3 : Rendu de l'environnement et de l'interface GUI
+		float render_start_time = window_get_time(win) * 1000.f;
 		render(e, c);
+		float render_end_time = window_get_time(win) * 1000.f;
+
+		g_gui_config.render_time = render_end_time - render_start_time;
+		g_gui_config.physics_time = physic_end_time - physic_start_time;
+
 		render_gui(e); 
 
 		// ÉTAPE 4 : Mise à jour de la fenêtre (Mise à jour du contexte + Events)
@@ -103,6 +110,7 @@ int main()
 		// Limitation des FPS
 		double elapsed = window_get_time(win) - start;
 		double remaining = frame_time - elapsed;
+
 		if (remaining > 0.f)
 		{
 			window_wait_events(win, remaining);

@@ -3,14 +3,105 @@
 #include "source.h"
 #include "environment.h"
 #include "camera.h"
-#include <math.h>
-
-#define M_PI 3.14159265358979323846
+#include "logger.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
+
+#define M_PI 3.14159265358979323846
+
+user_config get_user_config()
+{
+	user_config config;
+
+	config.path = "out";
+
+	if (get_env_int("nb_particules", &config.np) != 0)
+	{
+		print_message("Number of particules: ");
+		config.np = get_int();
+	}
+
+	if (get_env_float("rayon_particule", &config.rp) != 0)
+	{
+		print_message("rayon de repousse particules: ");
+		config.rp = get_float();
+	}
+
+	if (get_env_int("nb_sources", &config.ns) != 0)
+	{
+		print_message("Number of sources: ");
+		config.ns = get_int();
+	}
+
+	if (get_env_float("force_sources", &config.is) != 0)
+	{
+		print_message("Force de repousse sources: ");
+		config.is = get_float();
+	}
+
+	if (get_env_int("env_width", &config.w) != 0)
+	{
+		print_message("width: ");
+		config.w = get_int();
+	}
+
+	if (get_env_int("env_height", &config.h) != 0)
+	{
+		print_message("height: ");
+		config.h = get_int();
+	}
+
+	if (get_env_int("env_length", &config.l) != 0)
+	{
+		print_message("length: ");
+		config.l = get_int();
+	}
+
+	if (get_env_int("nb_iteration", &config.t) != 0)
+	{
+		print_message("iterations: ");
+		config.t = get_int();
+	}
+
+	if (get_env_float("iteration_dt", &config.dt) != 0)
+	{
+		print_message("dt: ");
+		config.dt = get_float();
+	}
+
+	config.dt = config.dt / 1000.0;
+
+	if (get_env_int("loi", &config.loi) != 0 || (config.loi != 1 && config.loi != 2))
+	{
+		print_message("Loi:");
+		print_message(" 1) Uniform");
+		print_message(" 2) Normal");
+
+		config.loi = get_int();
+	}
+
+	if (get_env_bool("print_config"))
+	{
+		LOG("-------- ENV CONFIG ---------");
+		LOG("- np  [ %d ]", config.np);
+		LOG("- ns  [ %d ]", config.ns);
+		LOG("- rp  [ %f ]", config.rp);
+		LOG("- is  [ %f ]", config.is);
+		LOG("- w   [ %d ]", config.w);
+		LOG("- l   [ %d ]", config.l);
+		LOG("- h   [ %d ]", config.h);
+		LOG("- t   [ %d ]", config.t);
+		LOG("- dt  [ %f ]", config.dt);
+		LOG("- loi [ %d ]", config.loi);
+		LOG("-----------------------------");
+	}
+
+	return config;
+}
+
 
 void print_particule(particule p)
 {

@@ -25,6 +25,27 @@
 #include "environment.h"
 #include "camera.h"
 
+typedef struct user_config
+{
+	char* path;
+	int np;
+	int ns;
+	float rp;
+	float is;
+	int w;
+	int l;
+	int h;
+	int t;
+	float dt;
+	int loi;
+
+} user_config;
+
+/**
+ * \brief Récupère les entrée utilisateurs
+ */
+user_config get_user_config();
+
 /**
  * \brief Affiche les informations de la particule \a p sur la sortie standard.
  * 
