@@ -25,7 +25,7 @@ add_executable(${EXECUTABLE_NAME}
 	src/source.c
 	src/vector.c
 
-	# Moteur de rendu OpenGL
+	# Lot H
 	src/renderer.c
 	src/shader.c
 	src/mesh.c
@@ -35,6 +35,14 @@ add_executable(${EXECUTABLE_NAME}
 	src/vertex_layout.c
 	src/gui.c
 	src/matrix.c
+	src/window.c
+	src/input.c
+	src/asset.c
+)
+
+# Pour asset.c on as besoin du dossier assets qui se trouve à la racine du projet
+set_property(SOURCE src/asset.c PROPERTY
+	COMPILE_FLAGS "-I${CMAKE_SOURCE_DIR}"
 )
 
 # Configuration des flags de compilation différentes sur Windows et Linux

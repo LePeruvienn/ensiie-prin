@@ -4,6 +4,7 @@
 add_subdirectory(glad)
 add_subdirectory(nuklear)
 add_subdirectory(stb)
+add_subdirectory(incbin)
 
 # Recherche des paquets nécessaire à la compilation du projet
 set(OpenGL_GL_PREFERENCE GLVND)
@@ -11,7 +12,7 @@ find_package(OpenGL REQUIRED)
 
 find_package(glfw3 CONFIG QUIET)
 
-if(NOT TARGET glfw3)
+if(NOT glfw3_FOUND)
 
 	if(NOT EXISTS "${CMAKE_SOURCE_DIR}/libs/GLFW/CMakeLists.txt")
 		message(FATAL_ERROR "GLFW submodule missing, run : git submodule update --init --recursive")
@@ -30,6 +31,7 @@ target_link_libraries(deps INTERFACE
 	glfw
 	OpenGL::GL
 	stb_image
+	incbin
 )
 
 # Liaison de la librairie math (Pas obligatoire pour les système l'incluant déjà par défaut)

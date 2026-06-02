@@ -16,7 +16,7 @@ LIBS_DIR = libs
 CC = gcc
 C_FLAGS = -Wall -Wextra -Werror -std=c11
 LINK_FLAGS = -lglfw -lGL -lm -ldl
-INCLUDES = -I$(HEADER_DIR) -I$(LIBS_DIR)/nuklear/include -I$(LIBS_DIR)/glad/include -I$(LIBS_DIR)/stb/include
+INCLUDES = -I$(HEADER_DIR) -I$(LIBS_DIR)/nuklear/include -I$(LIBS_DIR)/glad/include -I$(LIBS_DIR)/stb/include -I$(LIBS_DIR)/incbin/include
 
 
 # Ajouter -g quand on est en mode debug

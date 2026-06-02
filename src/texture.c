@@ -1,6 +1,7 @@
 #include "texture.h"
 #include "logger.h"
 #include "gui.h"
+#include "asset.h"
 
 #include "glad/glad.h"
 
@@ -34,46 +35,46 @@ texture global_skybox_yokohama_texture = NULL;
 
 void create_global_textures()
 {
-	const char* skyvoid_images[6] = {
-		"assets/image/skybox/skyvoid/right.jpg",
-		"assets/image/skybox/skyvoid/left.jpg",
-		"assets/image/skybox/skyvoid/top.jpg",
-		"assets/image/skybox/skyvoid/bottom.jpg",
-		"assets/image/skybox/skyvoid/front.jpg",
-		"assets/image/skybox/skyvoid/back.jpg"
+	const char* skyvoid_asset_names[6] = {
+		"skybox_skyvoid_right",
+		"skybox_skyvoid_left",
+		"skybox_skyvoid_top",
+		"skybox_skyvoid_bottom",
+		"skybox_skyvoid_front",
+		"skybox_skyvoid_back"
 	};
 
-	const char* yokohama_images[6] = {
-		"assets/image/skybox/yokohama/posx.jpg",
-		"assets/image/skybox/yokohama/negx.jpg",
-		"assets/image/skybox/yokohama/posy.jpg",
-		"assets/image/skybox/yokohama/negy.jpg",
-		"assets/image/skybox/yokohama/posz.jpg",
-		"assets/image/skybox/yokohama/negz.jpg"
+	const char* yokohama_asset_names[6] = {
+		"skybox_yokohama_posx",
+		"skybox_yokohama_negx",
+		"skybox_yokohama_posy",
+		"skybox_yokohama_negy",
+		"skybox_yokohama_posz",
+		"skybox_yokohama_negz"
 	};
 
-	const char* sanfransisco_images[6] = {
-		"assets/image/skybox/sanfransisco/posx.jpg",
-		"assets/image/skybox/sanfransisco/negx.jpg",
-		"assets/image/skybox/sanfransisco/posy.jpg",
-		"assets/image/skybox/sanfransisco/negy.jpg",
-		"assets/image/skybox/sanfransisco/posz.jpg",
-		"assets/image/skybox/sanfransisco/negz.jpg"
+	const char* sanfransisco_asset_names[6] = {
+		"skybox_sanfransisco_posx",
+		"skybox_sanfransisco_negx",
+		"skybox_sanfransisco_posy",
+		"skybox_sanfransisco_negy",
+		"skybox_sanfransisco_posz",
+		"skybox_sanfransisco_negz"
 	};
 
-	const char* powerlines_images[6] = {
-		"assets/image/skybox/powerlines/posx.jpg",
-		"assets/image/skybox/powerlines/negx.jpg",
-		"assets/image/skybox/powerlines/posy.jpg",
-		"assets/image/skybox/powerlines/negy.jpg",
-		"assets/image/skybox/powerlines/posz.jpg",
-		"assets/image/skybox/powerlines/negz.jpg"
+	const char* powerlines_asset_names[6] = {
+		"skybox_powerlines_posx",
+		"skybox_powerlines_negx",
+		"skybox_powerlines_posy",
+		"skybox_powerlines_negy",
+		"skybox_powerlines_posz",
+		"skybox_powerlines_negz"
 	};
 
-	global_skybox_skyvoid_texture = create_texture_skybox(skyvoid_images);
-	global_skybox_powerlines_texture = create_texture_skybox(powerlines_images);
-	global_skybox_sanfransisco_texture = create_texture_skybox(sanfransisco_images);
-	global_skybox_yokohama_texture = create_texture_skybox(yokohama_images);
+	global_skybox_skyvoid_texture = create_texture_skybox(skyvoid_asset_names);
+	global_skybox_powerlines_texture = create_texture_skybox(powerlines_asset_names);
+	global_skybox_sanfransisco_texture = create_texture_skybox(sanfransisco_asset_names);
+	global_skybox_yokohama_texture = create_texture_skybox(yokohama_asset_names);
 }
 
 void free_global_textures()
@@ -114,7 +115,15 @@ texture create_texture_skybox(const char** faces_images_paths)
 		int height;
 		int nrChannels;
 
-		unsigned char* data = stbi_load(faces_images_paths[i], &width, &height, &nrChannels, 0);
+		asset skybox_asset = load_asset(faces_images_paths[i]);
+
+		if (skybox_asset == NULL)
+		{
+			LOG_ERROR("Failed to load skybox asset.");
+			return NULL;
+		}
+
+		unsigned char* data = stbi_load_from_memory(skybox_asset->data, skybox_asset->size, &width, &height, &nrChannels, 0);
 
 		if (data)
 		{

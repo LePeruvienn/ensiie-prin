@@ -3,6 +3,7 @@
 #include "camera.h"
 #include "debug.h"
 #include "matrix.h"
+#include "asset.h"
 
 #include "glad/glad.h"
 
@@ -77,56 +78,6 @@ shader global_particle_shader = NULL;
 shader global_source_shader = NULL;
 shader global_skybox_shader = NULL;
 
-int get_source_buf(const char* path, char** out)
-{
-	FILE* file = fopen(path, "rb");
-
-	if (file == NULL)
-	{
-		return 1;
-	}
-
-	if (fseek(file, 0, SEEK_END) != 0)
-	{
-		fclose(file);
-		return 1;
-	}
-
-	long size = ftell(file);
-
-	if (size < 0)
-	{
-		fclose(file);
-		return 1;
-	}
-
-	rewind(file);
-
-	char* buf = malloc((size + 1) * sizeof(char));
-
-	if (buf == NULL)
-	{
-		fclose(file);
-		return 1;
-	}
-
-	size_t read_size = fread(buf, 1, size, file);
-
-	fclose(file);
-
-	if (read_size != (size_t)size)
-	{
-		free(buf);
-		return 1;
-	}
-
-	buf[size] = '\0';
-
-	*out = buf;
-
-	return 0;
-}
-
 int get_shader_status(GLuint shader, GLenum pname, const char* shader_name)
 {
 	int  success;
@@ -169,23 +120,23 @@ void create_global_shaders()
 
 
 	global_default_shader = create_shader(
-		"assets/shader/vert/default.glsl",
-		"assets/shader/frag/default.glsl"
+		ASSETS_DIR "shader/vert/default.glsl",
+		ASSETS_DIR "shader/frag/default.glsl"
 	);
 
 	global_particle_shader = create_shader(
-		"assets/shader/vert/instancied_v2.glsl",
-		"assets/shader/frag/lighting_v2.glsl"
+		ASSETS_DIR "shader/vert/instancied_v2.glsl",
+		ASSETS_DIR "shader/frag/lighting_v2.glsl"
 	);
 
 	global_source_shader = create_shader(
-		"assets/shader/vert/instancied_v2.glsl",
-		"assets/shader/frag/default.glsl"
+		ASSETS_DIR "shader/vert/instancied_v2.glsl",
+		ASSETS_DIR "shader/frag/default.glsl"
 	);
 
 	global_skybox_shader = create_shader(
-		"assets/shader/vert/skybox.glsl",
-		"assets/shader/frag/skybox.glsl"
+		ASSETS_DIR "shader/vert/skybox.glsl",
+		ASSETS_DIR "shader/frag/skybox.glsl"
 	);
 
 	LOG_SHADER_IS_OK(global_default_shader, "global_default_shader");
@@ -213,9 +164,11 @@ int compile_shader(const char* path, GLuint type, GLuint* out)
 
 	char* buf = NULL;
 
-	if (get_source_buf(path, &buf) != 0)
+	asset shader_code = load_asset(path);
+
+	if (shader_code == NULL)
 	{
-		LOG_ERROR("failed to read shader source.");
+		LOG_ERROR("Failed load shader source code asset");
 
 		if (buf != NULL)
 		{
@@ -225,7 +178,7 @@ int compile_shader(const char* path, GLuint type, GLuint* out)
 		return 1;
 	}
 
-	const char* source = buf;
+	const char* source = shader_code->data;
 
 	glShaderSource(shader, 1, &source, NULL);
 	glCompileShader(shader);
