@@ -20,6 +20,15 @@ Pour cela nous avons intégrer plusieurs librarie système (GLFW, OpenGL) afin d
 
 **Responsable** : Tony UY
 
+Le but est d'intégrer la lib Nuklear (GUI immédiat) branchée sur GLFW et OpenGL pour pouvoir piloter toute la simu 3D en temps réel.
+- **Panneau de contrôle** : boutons Start/Pause/Restart, sliders pour la vitesse temporelle, et inputs pour ajuster la taille de la boîte (largeur, hauteur, longueur).
+- **Contrôle particules & sources** : affichage et édition directe au clavier (avec des boutons +/- à côté) pour changer le nombre de particules/sources à la volée. Réglages des masses, rayon et intensité, plus un bouton pour choisir la loi de génération (uniforme ou normale).
+- **Graphisme & Lumière** : sliders de scale en % pour la taille d'affichage, sélecteur de skybox, réglages de la position de la lumière (X, Y, Z) et choix de sa couleur avec un vrai color picker visuel.
+- **HUD de Performances** : petite fenêtre à part en haut à droite pour checker les FPS en temps réel, fixer un Max FPS, et afficher la latence en ms du rendu et de la physique (pratique pour voir ce qui fait ramer la machine).
+
+*(Précision importante : mon travail s'est concentré à 100% sur le design, l'implémentation graphique et le comportement visuel de l'interface (GUI). Je n'ai pas codé le fonctionnement interne ni la logique physique ou de rendu derrière les méthodes, ces parties étant gérées par les autres tâches).*
+
+
 ### Tache H.4 : Refactorisation du logicielle pour le temps réelle
 
 **Responsable** : Maxence TOURNAUD
