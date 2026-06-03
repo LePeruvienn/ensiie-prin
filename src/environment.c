@@ -3,6 +3,7 @@
 #include "source.h"
 #include "distribution.h"
 #include "gui.h"
+#include "logger.h"
 
 #include <stdlib.h>
 #include <math.h>
@@ -461,15 +462,19 @@ void add_particule(env environment)
 
 	switch (environment->loi)
 	{
-	case 0:
+	case 1:
 		x = uniform(0, environment->w);
 		y = uniform(0, environment->h);
 		z = uniform(0, environment->l);
 		break;
-	case 1:
+	case 2:
 		x = normal((float)environment->w / 2.0, (float)environment->w / 6.0);
 		y = normal((float)environment->h / 2.0, (float)environment->h / 6.0);
 		z = normal((float)environment->l / 2.0, (float)environment->l / 6.0);
+		break;
+
+	default:
+		LOG_ERROR("Couldnt find law of ID : %d", environment->loi);
 		break;
 	}
 
@@ -566,15 +571,19 @@ void set_particles_positions(env e)
 
         switch (e->loi)
         {
-        case 0:
+        case 1:
             x = uniform(0, e->w);
             y = uniform(0, e->h);
             z = uniform(0, e->l);
             break;
-        case 1:
+        case 2:
             x = normal((float)e->w / 2.0, (float)e->w / 6.0);
             y = normal((float)e->h / 2.0, (float)e->h / 6.0);
             z = normal((float)e->l / 2.0, (float)e->l / 6.0);
+            break;
+
+        default:
+            LOG_ERROR("Couldnt find law of ID : %d", e->loi);
             break;
         }
 
@@ -595,15 +604,19 @@ void set_sources_positions(env e) //ajouté a la tache E.5
 
         switch (e->loi)
         {
-        case 0:
+        case 1:
             x = uniform(0, e->w);
             y = uniform(0, e->h);
             z = uniform(0, e->l);
             break;
-        case 1:
+        case 2:
             x = normal((float)e->w / 2.0, (float)e->w / 6.0);
             y = normal((float)e->h / 2.0, (float)e->h / 6.0);
             z = normal((float)e->l / 2.0, (float)e->l / 6.0);
+            break;
+
+        default:
+            LOG_ERROR("Couldnt find law of ID : %d", e->loi);
             break;
         }
 
@@ -632,5 +645,5 @@ void update_l(env environment) {
 }
 
 void update_loi(env environment) {
-    environment->loi = g_gui_config.distribution_type;
+    environment->loi = g_gui_config.distribution_type + 1;
 }

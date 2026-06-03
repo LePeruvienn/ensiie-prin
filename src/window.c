@@ -3,6 +3,10 @@
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 #include <stdlib.h>
+#include <time.h>
+#include <threads.h>
+
+#define _10e9 1000000000.0
 
 struct window_s {
 	GLFWwindow* handle;
@@ -86,12 +90,17 @@ void window_update_events(window w)
 	glfwPollEvents(); 
 }
 
-void window_wait_events(window w, double timeout) 
-{ 
-	(void)w; 
-	glfwWaitEventsTimeout(timeout);
-}
+void window_wait_events(window w, double timeout)
+{
+	(void) w;
 
+	struct timespec ts;
+
+	ts.tv_sec  = (time_t) timeout;
+	ts.tv_nsec = (long) ((timeout - ts.tv_sec) * _10e9);
+
+	thrd_sleep(&ts, NULL);
+}
 int window_get_width(window w) 
 { 
 	return w->width; 
