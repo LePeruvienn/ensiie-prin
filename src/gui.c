@@ -321,6 +321,7 @@ void render_gui(env e)
             g_gui_config.distribution_type = DIST_UNIFORM;
         if (nk_option_label(s_nk_ctx, "Normale", g_gui_config.distribution_type == DIST_NORMAL))
             g_gui_config.distribution_type = DIST_NORMAL;
+		update_loi(e);
 
         // slider rayon intéraction
         nk_layout_row_dynamic(s_nk_ctx, 22, 1);

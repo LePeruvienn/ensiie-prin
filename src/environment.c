@@ -261,8 +261,7 @@ float get_somme_forces_z(particule p, env environment)
 }
 
 /* 
-    Fonction ajouté a la tache E.5
-	Attraction des sources (Loi de Coulomb : F = k * i / d²) pour y
+	Attraction des sources (Loi de Coulomb : F = k * i / d²) pour x
 	La force attire la particule vers chaque source.
 	Elle est plafonnée à MAX_FORCE pour éviter les accélérations infinies
 */
@@ -456,15 +455,32 @@ void add_particule(env environment)
     }
 
     float masse = uniform(g_gui_config.mass_min, g_gui_config.mass_max);
+	float x;
+	float y;
+	float z;
+
+	switch (environment->loi)
+	{
+	case 0:
+		x = uniform(0, environment->w);
+		y = uniform(0, environment->h);
+		z = uniform(0, environment->l);
+		break;
+	case 1:
+		x = normal((float)environment->w / 2.0, (float)environment->w / 6.0);
+		y = normal((float)environment->h / 2.0, (float)environment->h / 6.0);
+		z = normal((float)environment->l / 2.0, (float)environment->l / 6.0);
+		break;
+	}
 
     environment->particules[environment->np++] = create_particule(
-                                                        uniform(0.0, environment->w),
-                                                        uniform(0.0, environment->h),
-                                                        uniform(0.0, environment->l),
-                                                        1,
-                                                        0,
-                                                        0,
-                                                        masse);
+				x,
+				y,
+				z,
+				1,
+				0,
+				0,
+				masse);
 }
 
 void add_source(env environment)
@@ -550,12 +566,12 @@ void set_particles_positions(env e)
 
         switch (e->loi)
         {
-        case 1:
+        case 0:
             x = uniform(0, e->w);
             y = uniform(0, e->h);
             z = uniform(0, e->l);
             break;
-        case 2:
+        case 1:
             x = normal((float)e->w / 2.0, (float)e->w / 6.0);
             y = normal((float)e->h / 2.0, (float)e->h / 6.0);
             z = normal((float)e->l / 2.0, (float)e->l / 6.0);
@@ -579,12 +595,12 @@ void set_sources_positions(env e) //ajouté a la tache E.5
 
         switch (e->loi)
         {
-        case 1:
+        case 0:
             x = uniform(0, e->w);
             y = uniform(0, e->h);
             z = uniform(0, e->l);
             break;
-        case 2:
+        case 1:
             x = normal((float)e->w / 2.0, (float)e->w / 6.0);
             y = normal((float)e->h / 2.0, (float)e->h / 6.0);
             z = normal((float)e->l / 2.0, (float)e->l / 6.0);
@@ -613,4 +629,8 @@ void update_h(env environment) {
 
 void update_l(env environment) {
     environment->l = g_gui_config.env_l;
+}
+
+void update_loi(env environment) {
+    environment->loi = g_gui_config.distribution_type;
 }
