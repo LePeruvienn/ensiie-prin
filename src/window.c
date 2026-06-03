@@ -66,7 +66,9 @@ window create_window(int width, int height, const char* title)
 	glfwMakeContextCurrent(w->handle);
 	glfwSetWindowUserPointer(w->handle, w);
 	glfwSetFramebufferSizeCallback(w->handle, framebuffer_size_callback);
-	glfwSwapInterval(1); // V-Sync activé
+
+	// On désactive le V-Sync
+	glfwSwapInterval(0);
 
 	return w;
 }
