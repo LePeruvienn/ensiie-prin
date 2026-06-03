@@ -12,6 +12,17 @@ Pour cela nous avons intégrer plusieurs librarie système (GLFW, OpenGL) afin d
 
 **Responsable** : Antonin GUILLOT
 
+L'objectif de cette tâche est de mettre en place une bibliothèque de calcul matriciel supportant des matrices de taille 4x4 et 3x3 afin de faciliter les calculs du rendu 3D, notamment pour les matrices de modèle, vue et projection (modèle MVP).
+
+Les matrices devront pouvoir effectuer :
+- des additions,
+- des soustractions,
+- des multiplications par une autre matrice de même taille,
+- des multiplicationq par un nombre,
+- des transpositions.
+
+Il y a également des tests fonctionnels qui ont été écrits dans la branche lot_h_test.
+
 ### Tache H.2 : Mise en place d'un moteur de rendu 3D
 
 **Responsable** : Arthur PINEL
