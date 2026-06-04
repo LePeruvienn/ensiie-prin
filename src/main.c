@@ -19,7 +19,7 @@ int main()
 	env e = create_environment(conf.np, conf.ns,
 	                           conf.rp, conf.is,
 	                           conf.w, conf.h, conf.l,
-	                           conf.dt, conf.loi);
+	                           conf.loi);
 
 	// 1. CRÉATION DE LA FENÊTRE VIA L'ABSTRACTION
 	window win = create_window(1200, 960, "PRIN - Moteur de Particules 3D");

@@ -71,7 +71,7 @@ typedef struct env_s* env;
  * \param loi loi de distribution (1: uniforme, 2: normale)
  * \return   environnement créé
  */
-env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt, int loi);
+env create_environment(int np, int ns, float rp, float is, float w, float h, float l, int loi);
  
 /** 
  * \brief prend en entrée un environnement, libère la mémoire allouée pour le créer
@@ -236,8 +236,9 @@ void handle_walls(particule p, float w, float h, float l);
  * 
  * \param p particule
  * \param environment environnement
+ * \param dt différence de temps entre frame
  */
-void apply_acceleration(particule p, env environment);
+void apply_acceleration(particule p, env environment, float dt);
 
 /** 
  * \brief effectue une itération de déplacement sur l'environnement.

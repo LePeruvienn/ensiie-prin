@@ -35,8 +35,6 @@ typedef struct user_config
 	int w;
 	int l;
 	int h;
-	int t;
-	float dt;
 	int loi;
 
 } user_config;
@@ -127,7 +125,8 @@ void snapshot(env env, char * path, int wp, int hp, camera cam);
  * \param cam Une caméra 3D
  * \param mouvement Type de mouvement : CAMERA_STATIQUE, CAMERA_TRANSLATION ou CAMERA_CERCLE
  */
-void animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement);
+// Obsolète pour le lot_h
+// void animate(env env, char * path, int wp, int hp, int t, camera cam, int mouvement);
 
 
 #endif // INTERFACE_H

@@ -18,22 +18,21 @@
 
 struct env_s {
 
-	int np;						// Nb particules
-    int np_max;                 // capacité allouée particules
-	int ns;						// Nb sources
-    int ns_max;                 // capacité allouée sources
-	float rp;					// Rayon de repultion particules
-	float is;					// intensité sources
-	float w; 					// Largeur
-	float l; 					// Longeur
-	float h;					// Hauteur
-	float dt;					// Durée d'une iteration
-    int loi;
-	particule* particules;		// Tableau de pointeurs struct particule
-	source* sources;		    // Tableau de pointeurs struct source
+	int np;                     // Nb particules
+	int np_max;                 // capacité allouée particules
+	int ns;                     // Nb sources
+	int ns_max;                 // capacité allouée sources
+	float rp;                   // Rayon de repultion particules
+	float is;                   // intensité sources
+	float w;                    // Largeur
+	float l;                    // Longeur
+	float h;                    // Hauteur
+	int loi;                    // Loi de proba utilisé
+	particule* particules;      // Tableau de pointeurs struct particule
+	source* sources;            // Tableau de pointeurs struct source
 };
 
-env create_environment(int np, int ns, float rp, float is, float w, float h, float l, float dt, int loi) {
+env create_environment(int np, int ns, float rp, float is, float w, float h, float l, int loi) {
 	
 	env environment = malloc(sizeof(struct env_s));
 
@@ -47,7 +46,6 @@ env create_environment(int np, int ns, float rp, float is, float w, float h, flo
 	environment->l = l;
 	environment->h = h;
     environment->loi = loi;
-	environment->dt = dt;
 
 	// Malloc pour la list de particules
 	environment->particules = malloc(environment->np_max * sizeof(particule));
@@ -134,10 +132,6 @@ float get_l(env environment) {
 
 float get_h(env environment) {
 	return environment->h;
-}
-
-float get_dt(env environment) {
-	return environment->dt;
 }
 
 // Fonction ajouté a la tache E.5
@@ -379,10 +373,9 @@ void handle_walls(particule p, float w, float h, float l) {
 
 // Applique l'accélération
 // Fonction ajouté a la tache E.5
-void apply_acceleration(particule p, env environment) {
+void apply_acceleration(particule p, env environment, float dt) {
 
     float masse = get_masse(p);
-    float dt    = get_dt(environment);
 
     float vx    = get_vx(p);
     float vy    = get_vy(p);
@@ -433,7 +426,7 @@ void move_particules(env environment, float _dt) {
 
 	for (int i = 0; i < n; i++) {
         particule p = get_particule(environment, i);
-        apply_acceleration(p, environment); // F_rep + F_src + F_frot → v
+        apply_acceleration(p, environment, dt); // F_rep + F_src + F_frot → v
     }
 }
 

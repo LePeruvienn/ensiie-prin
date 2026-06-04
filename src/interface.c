@@ -60,20 +60,6 @@ user_config get_user_config()
 		config.l = get_int();
 	}
 
-	if (get_env_int("nb_iteration", &config.t) != 0)
-	{
-		print_message("iterations: ");
-		config.t = get_int();
-	}
-
-	if (get_env_float("iteration_dt", &config.dt) != 0)
-	{
-		print_message("dt: ");
-		config.dt = get_float();
-	}
-
-	config.dt = config.dt / 1000.0;
-
 	if (get_env_int("loi", &config.loi) != 0 || (config.loi != 1 && config.loi != 2))
 	{
 		print_message("Loi:");
@@ -93,8 +79,6 @@ user_config get_user_config()
 		LOG("- w   [ %d ]", config.w);
 		LOG("- l   [ %d ]", config.l);
 		LOG("- h   [ %d ]", config.h);
-		LOG("- t   [ %d ]", config.t);
-		LOG("- dt  [ %f ]", config.dt);
 		LOG("- loi [ %d ]", config.loi);
 		LOG("-----------------------------");
 	}
@@ -271,6 +255,7 @@ void snapshot(env env, char *path, int wp, int hp, camera cam)
 	fclose(file);
 }
 
+/* Obsolète pour le lot_h
 void animate(env env, char *path, int wp, int hp, int t, camera cam, int mouvement)
 {
 	char filepath[1024];
@@ -296,3 +281,5 @@ void animate(env env, char *path, int wp, int hp, int t, camera cam, int mouveme
 		}
 	}
 }
+*/
+
