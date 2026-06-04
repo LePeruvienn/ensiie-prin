@@ -10,7 +10,7 @@ PRIN est un simulateur de particules en temps réel développé en C avec OpenGL
 
 ### Contexte
 
-Les lots précédents posaient les bases du simulateur : la physique, les particules, les sources. Le rendu était alors **hors-ligne** la simulation tournait sans affichage et produisait des images au format `.pbm` en sortie. Avec le lot H, nous avons ajouté un affichage en direct, une interface utilisateur et la possibilité d'interagir avec la simulation pendant qu'elle tourne.
+Les lots précédents posaient les bases du simulateur : la physique, les particules, les sources. Le rendu était alors "offline", c'est à dire que **le rendu n'était pas en temps réel**. La simulation tournait sans affichage et produisait des images au format `.pbm` en sortie. Avec le lot H, nous avons ajouté un affichage en direct, une interface utilisateur et la possibilité d'interagir avec la simulation pendant qu'elle tourne.
 
 L'objectif du lot H était de transformer le simulateur hors-ligne développé dans les lots précédents en une application interactive temps réel permettant de visualiser et de modifier la simulation pendant son exécution.
 
@@ -78,7 +78,7 @@ Une piste d'amélioration serait l'optimisation de ces calcul en ommétant volon
 
 ## Répartition des tâches
 
-Voici une vision globale de la répartition des taches vous pouvez les consulter plus en détail dans le fichier [LOG_H.md](LOT_H.md)
+Voici une vision globale de la répartition des taches vous pouvez les consulter plus en détail dans le fichier [LOT_H.md](LOT_H.md)
 
 | Tâche | Responsable | Description                                  |
 |-------|-------------|----------------------------------------------|
