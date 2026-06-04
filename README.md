@@ -42,9 +42,9 @@ Un panneau de contrôle flottant permet de modifier l'environnement en temps ré
 
 ### Moteur de rendu
 
-Le rendu est géré par un moteur 3D maison utilisant OpenGL 3.3 Core.
+Le rendu est géré par un moteur 3D maison utilisant OpenGL.
 
-Le moteur repose sur un pipeline de rendu basé sur OpenGL et le pipeline programmable du GPU, composé de shaders GLSL, de buffers de sommets (VBO), d'index (EBO) et d'objets de sommets (VAO). La scène est affichée à l'aide d'une caméra perspective permettant de naviguer librement dans l'environnement.
+Le moteur repose sur un pipeline de composé de shaders GLSL, de buffers de sommets (VBO), d'index (EBO) et d'objets de sommets (VAO). La scène est affichée à l'aide d'une caméra perspective permettant de naviguer librement dans l'environnement.
 
 Il s'appuie également sur une bibliothèque de calcul vectoriel et matriciel développée dans le cadre du projet. Celle-ci fournit les opérations nécessaires aux transformations 3D, au calcul des matrices de vue et de projection ainsi qu'aux différents calculs géométriques utilisés par le moteur.
 
@@ -54,8 +54,6 @@ Le moteur implémente notamment les fonctionnalités suivantes :
 - **Instanced rendering** : toutes les particules partagent la même géométrie et sont dessinées en un unique appel OpenGL, réduisant fortement le coût CPU du rendu
 - **Éclairage de Phong** : calcul des composantes ambiante, diffuse et spéculaire afin d'améliorer la perception du relief et de la profondeur
 - **Skybox** : rendu d'un environnement panoramique entourant la scène, avec quatre environnements disponibles
-- **Maillages procéduraux** : génération de sphères et de cubes directement en mémoire sans chargement de modèles externes
-- **Clipping GPU (near/far planes)** : élimination automatique des fragments hors du volume de vue lors de la transformation en clip space
 
 Le détail de ces implémentation est dans la documentation.
 
@@ -65,17 +63,18 @@ L'application commence à ralentir au-delà de **1000 particules**. Le calcul ph
 
 Voici le résultat des tests que nous avont réaliser sur les machines de l'école :
 
-| Particules | FPS | Physic time | Render time |
-|------------|-----|-------------|-------------|
-| TODO       | 000 | TODO        |             |
-| TODO       | 000 | TODO        |             |
-| TODO       | 000 | TODO        |             |
-| TODO       | 000 | TODO        |             |
-| TODO       | 000 | TODO        |             |
+| Particules | Sources | FPS | Physic time | Render time  |
+|------------|---------|-----|-------------|--------------|
+| 100        | 10      | 170 | 2 ms        | 0.08 ms      |
+| 200        | 20      | 160 | 4 ms        | 0.08 ms      |
+| 500        | 50      | 40  | 25 ms       | 0.1 ms       |
+| 1000       | 100     | 10  | 100 ms      | 0.15 ms      |
 
-> Pour chaque test de nombre de source est à 10
+Nous remarquons que le temps de calcul lié à la phyisique est exponentielle, néanmoins le temps de rendu reste plutot stable et évolue peu.
 
-Une piste d'amélioration serait l'implémentation d'une structure spatiale de type **octree**, qui permettrait de réduire significativement le nombre de distances à calculer en ne considérant que les particules proches.
+Après une analyse des appel de fonction avec l'outil `callgrind` de `valgrind` nous avons pu constater que les calcul de distance représente **30%** de notre temps de calcul CPU.
+
+Une piste d'amélioration serait l'optimisation de ces calcul en ommétant volontérement le calcul de la racine carré qui prend beaucoup de temps. De cette façon certain calcul pourraise se faire à la puissance 2 et serais plus rapide.
 
 ## Répartition des tâches
 
