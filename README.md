@@ -70,11 +70,11 @@ Voici le résultat des tests que nous avont réaliser sur les machines de l'éco
 | 500        | 50      | 40  | 25 ms       | 0.1 ms       |
 | 1000       | 100     | 10  | 100 ms      | 0.15 ms      |
 
-Nous remarquons que le temps de calcul lié à la phyisique est quadratique, néanmoins le temps de rendu reste plutot stable et évolue peu.
+Nous remarquons que le temps de calcul lié à la physique est quadratique, néanmoins le temps de rendu reste plutot stable et évolue peu.
 
-Après une analyse des appel de fonction avec l'outil `callgrind` de `valgrind` nous avons pu constater que les calcul de distance représente **30%** de notre temps de calcul CPU.
+Après une analyse des appels de fonction avec l'outil `callgrind` de `valgrind` nous avons pu constater que les calcul de distance représente **30%** de notre temps de calcul CPU.
 
-Une piste d'amélioration serait l'optimisation de ces calcul en ommétant volontérement le calcul de la racine carré qui prend beaucoup de temps. De cette façon certain calcul pourraise se faire à la puissance 2 et serais plus rapide.
+Une piste d'amélioration serait l'optimisation de ces calcul en ommétant volontérement le calcul de la racine carré qui prend beaucoup de temps. De cette façon certain calcul pourraient se faire à la puissance 2 et serais plus rapide.
 
 ## Répartition des tâches
 
@@ -213,7 +213,7 @@ Et paf ! Magie le programme se lance !
 
 Au lancement, le programme demande interactivement les paramètres de la simulation. Il est possible de les définir à l'avance via des variables d'environnement pour éviter cette étape.
 
-NOTE: Malheuresement cette fonctionnalité est uniquement disponible sur linux.
+NOTE: Malheureusement cette fonctionnalité est uniquement disponible sur linux.
 
 ### Variables d'environnement
 
