@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?><project name="PRIN" company="Equipe1" webLink="" view-date="2026-02-13" view-index="0" gantt-divider-location="300" resource-divider-location="300" version="2.8.10" locale="fr_FR">
+<?xml version="1.0" encoding="UTF-8"?><project name="PRIN" company="Equipe1" webLink="" view-date="2026-02-03" view-index="0" gantt-divider-location="300" resource-divider-location="300" version="2.8.10" locale="fr">
     <description/>
-    <view zooming-state="default:2" id="gantt-chart">
+    <view zooming-state="default:1" id="gantt-chart">
         <field id="tpd3" name="Nom" width="167" order="0"/>
         <field id="tpd4" name="Date de début" width="65" order="1"/>
         <field id="tpd5" name="Date de fin" width="64" order="2"/>
@@ -66,11 +66,98 @@
             <depend id="8" type="2" difference="0" hardness="Strong"/>
             <depend id="9" type="2" difference="0" hardness="Strong"/>
         </task>
-        <task id="5" name="B.1" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true"/>
-        <task id="6" name="B.2" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true"/>
-        <task id="7" name="B.3" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true"/>
-        <task id="8" name="B.4" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true"/>
-        <task id="9" name="B.5" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true"/>
+        <task id="5" name="B.1" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true">
+            <depend id="10" type="2" difference="0" hardness="Strong"/>
+            <depend id="12" type="2" difference="0" hardness="Strong"/>
+            <depend id="19" type="2" difference="0" hardness="Strong"/>
+            <depend id="20" type="2" difference="0" hardness="Strong"/>
+            <depend id="27" type="2" difference="0" hardness="Strong"/>
+            <depend id="29" type="2" difference="0" hardness="Strong"/>
+            <depend id="32" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="6" name="B.2" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true">
+            <depend id="10" type="2" difference="0" hardness="Strong"/>
+            <depend id="11" type="2" difference="0" hardness="Strong"/>
+            <depend id="12" type="2" difference="0" hardness="Strong"/>
+            <depend id="19" type="2" difference="0" hardness="Strong"/>
+            <depend id="20" type="2" difference="0" hardness="Strong"/>
+            <depend id="27" type="2" difference="0" hardness="Strong"/>
+            <depend id="29" type="2" difference="0" hardness="Strong"/>
+            <depend id="32" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="7" name="B.3" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true">
+            <depend id="10" type="2" difference="0" hardness="Strong"/>
+            <depend id="11" type="2" difference="0" hardness="Strong"/>
+            <depend id="12" type="2" difference="0" hardness="Strong"/>
+            <depend id="19" type="2" difference="0" hardness="Strong"/>
+            <depend id="20" type="2" difference="0" hardness="Strong"/>
+            <depend id="27" type="2" difference="0" hardness="Strong"/>
+            <depend id="29" type="2" difference="0" hardness="Strong"/>
+            <depend id="32" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="8" name="B.4" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true">
+            <depend id="10" type="2" difference="0" hardness="Strong"/>
+            <depend id="11" type="2" difference="0" hardness="Strong"/>
+            <depend id="12" type="2" difference="0" hardness="Strong"/>
+            <depend id="19" type="2" difference="0" hardness="Strong"/>
+            <depend id="20" type="2" difference="0" hardness="Strong"/>
+            <depend id="27" type="2" difference="0" hardness="Strong"/>
+            <depend id="29" type="2" difference="0" hardness="Strong"/>
+            <depend id="32" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="9" name="B.5" color="#8cb6ce" meeting="false" start="2026-02-16" duration="1" complete="0" thirdDate="2026-02-13" thirdDate-constraint="0" expand="true">
+            <depend id="10" type="2" difference="0" hardness="Strong"/>
+            <depend id="11" type="2" difference="0" hardness="Strong"/>
+            <depend id="12" type="2" difference="0" hardness="Strong"/>
+            <depend id="19" type="2" difference="0" hardness="Strong"/>
+            <depend id="20" type="2" difference="0" hardness="Strong"/>
+            <depend id="27" type="2" difference="0" hardness="Strong"/>
+            <depend id="29" type="2" difference="0" hardness="Strong"/>
+            <depend id="32" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="10" name="D.1" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-09" thirdDate-constraint="0" expand="true"/>
+        <task id="11" name="D.2" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-09" thirdDate-constraint="0" expand="true"/>
+        <task id="12" name="D.3" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-09" thirdDate-constraint="0" expand="true"/>
+        <task id="29" name="E.1" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true" cost-manual-value="0.0" cost-calculated="true">
+            <depend id="33" type="2" difference="0" hardness="Strong"/>
+            <depend id="34" type="2" difference="0" hardness="Strong"/>
+            <depend id="35" type="2" difference="0" hardness="Strong"/>
+            <depend id="36" type="2" difference="0" hardness="Strong"/>
+            <depend id="37" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="19" name="E.2" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true">
+            <depend id="33" type="2" difference="0" hardness="Strong"/>
+            <depend id="34" type="2" difference="0" hardness="Strong"/>
+            <depend id="35" type="2" difference="0" hardness="Strong"/>
+            <depend id="36" type="2" difference="0" hardness="Strong"/>
+            <depend id="37" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="27" name="E.3" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true" cost-manual-value="0.0" cost-calculated="true">
+            <depend id="33" type="2" difference="0" hardness="Strong"/>
+            <depend id="34" type="2" difference="0" hardness="Strong"/>
+            <depend id="35" type="2" difference="0" hardness="Strong"/>
+            <depend id="36" type="2" difference="0" hardness="Strong"/>
+            <depend id="37" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="32" name="E.4" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true" cost-manual-value="0.0" cost-calculated="true">
+            <depend id="33" type="2" difference="0" hardness="Strong"/>
+            <depend id="34" type="2" difference="0" hardness="Strong"/>
+            <depend id="35" type="2" difference="0" hardness="Strong"/>
+            <depend id="36" type="2" difference="0" hardness="Strong"/>
+            <depend id="37" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="20" name="E.5" color="#8cb6ce" meeting="false" start="2026-02-17" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true">
+            <depend id="33" type="2" difference="0" hardness="Strong"/>
+            <depend id="34" type="2" difference="0" hardness="Strong"/>
+            <depend id="35" type="2" difference="0" hardness="Strong"/>
+            <depend id="36" type="2" difference="0" hardness="Strong"/>
+            <depend id="37" type="2" difference="0" hardness="Strong"/>
+        </task>
+        <task id="33" name="H.1" color="#8cb6ce" meeting="false" start="2026-02-18" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true"/>
+        <task id="34" name="H.2" color="#8cb6ce" meeting="false" start="2026-02-18" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true"/>
+        <task id="35" name="H.3" color="#8cb6ce" meeting="false" start="2026-02-18" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true"/>
+        <task id="36" name="H.4" color="#8cb6ce" meeting="false" start="2026-02-18" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true"/>
+        <task id="37" name="H.5" color="#8cb6ce" meeting="false" start="2026-02-18" duration="1" complete="0" thirdDate="2026-02-03" thirdDate-constraint="0" expand="true"/>
     </tasks>
     <resources>
         <resource id="0" name="Arthur PINEL" function="Default:0" contacts="" phone=""/>
@@ -82,14 +169,27 @@
     <allocations>
         <allocation task-id="0" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="5" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="19" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="34" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="2" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="7" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="20" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="36" resource-id="1" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="1" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="6" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="10" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="27" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="35" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="3" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="8" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="11" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="29" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="33" resource-id="3" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="9" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
         <allocation task-id="4" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="12" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="32" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="37" resource-id="4" function="Default:0" responsible="true" load="100.0"/>
     </allocations>
     <vacations/>
     <previous/>

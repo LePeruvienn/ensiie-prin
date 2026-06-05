@@ -5,6 +5,10 @@
 
 .git
 obj/
+bin/
+build/
+doxygen/
+out/*.pbm
 
 compile_commands.json
 main
