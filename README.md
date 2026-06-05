@@ -276,6 +276,14 @@ Nous avons alors enquété et il s'agirait alors d'un problème connu et non d'u
 
 Je vous laisse allez consulter [ce lien](https://github.com/glfw/glfw/issues/2546) si vous voulez avoir plus d'information.
 
+## Bugs connu
+
+Le lancement du logiciel avec des valeurs très petite sous Windows peut créer des bugs d'affichage.
+
+Ex: Si on met la valeurs 1 pour tout les paramêtre l'affichage des sources et particules est mauvaise.
+
+**Ce bug est uniquement sur Windows**
+
 ## Commits
 
 Malheuresement nous avons manqué d'attention et certain commit on était fait avec nos compte GitHub et non les comptes de l'école.
