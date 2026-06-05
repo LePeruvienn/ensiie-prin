@@ -272,6 +272,17 @@ Nous avons alors enquété et il s'agirait alors d'un problème connu et non d'u
 
 Je vous laisse allez consulter [ce lien](https://github.com/glfw/glfw/issues/2546) si vous voulez avoir plus d'information.
 
+## Commits
+
+Malheuresement nous avons manqué d'attention et certain commit on était fait avec nos compte GitHub et non les comptes de l'école.
+
+Je vous met alors ci dessous quelle pseudo correspond à quelle personne :
+
+- `leperuvienn` : Arthur PINEL
+- `MiasMax` : Maxence TOURNAUD
+
+Voila désolé !
+
 ## Captures d'écran
 
 Les captures d'écran vont de la plus récente à la plus ancienne.
