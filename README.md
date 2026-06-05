@@ -1,4 +1,6 @@
-# PRIN
+# PRIN - Simulateur de Particules en OpenGL
+
+<img src="assets/image/screenshot/particule_skyvoid_4.png"/>
 
 **Équipe 1 :** Maxence TOURNAUD · Soan GVOKA · Antonin GUILLOT · Tony UY · Arthur PINEL
 
@@ -273,8 +275,6 @@ Je vous laisse allez consulter [ce lien](https://github.com/glfw/glfw/issues/254
 ## Captures d'écran
 
 Les captures d'écran vont de la plus récente à la plus ancienne.
-
-<img src="assets/image/screenshot/particule_skyvoid_4.png"/>
 
 <img src="assets/image/screenshot/particule_skyvoid_3.png"/>
 
