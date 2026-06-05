@@ -27,10 +27,6 @@ Il y a également des tests fonctionnels qui ont été écrits dans la branche l
 
 **Responsable** : Arthur PINEL
 
----
-
-## Tâche H.2 — Moteur de rendu 3D OpenGL (Arthur)
-
 Dans cette partie, il s'agit de remplacer le rendu hors-ligne (export en `.pbm`) par un affichage 3D en temps réel dans une fenêtre. Le moteur de rendu doit être développé from scratch en C avec OpenGL.
 
 **Caméra** : Mettre en place une caméra 3D perspective permettant de naviguer librement dans la scène :
@@ -84,18 +80,19 @@ Cette bibliothèque fournit une API indépendante de GLFW permettant aux autres 
 
 Structure `window` :
 
-* Créer une fenêtre avec ses dimensions, son titre et son contexte OpenGL
-* Gérer l'initialisation et la destruction des ressources associées
-* Détecter les événements système (fermeture de fenêtre, redimensionnement, etc.)
-* Mettre à jour les dimensions du framebuffer lors d'un redimensionnement
-* Fournir les informations nécessaires aux autres modules (taille de la fenêtre, temps écoulé, handle natif, etc.)
-* Centraliser la gestion de la boucle d'événements du système d'exploitation
+- Créer une fenêtre avec ses dimensions, son titre et son contexte OpenGL
+- Gérer l'initialisation et la destruction des ressources associées
+- Détecter les événements système (fermeture de fenêtre, redimensionnement, etc.)
+- Mettre à jour les dimensions du framebuffer lors d'un redimensionnement
+- Fournir les informations nécessaires aux autres modules (taille de la fenêtre, temps écoulé, handle natif, etc.)
+- Centraliser la gestion de la boucle d'événements du système d'exploitation
 
 Structure `input` :
 
-* Associer un gestionnaire d'entrées à une fenêtre
-* Mettre à jour l'état des entrées à chaque image
-* Exposer les actions de déplacement de la caméra : avancer, reculer, gauche, droite, monter et descendre
-* Exposer les actions de rotation de la caméra : lacet (*yaw*) et tangage (*pitch*)
-* Masquer l'utilisation directe des codes de touches GLFW au reste de l'application
-* Permettre une éventuelle modification des contrôles sans impact sur les autres modules
+- Associer un gestionnaire d'entrées à une fenêtre
+- Mettre à jour l'état des entrées à chaque image
+- Exposer les actions de déplacement de la caméra : avancer, reculer, gauche, droite, monter et descendre
+- Exposer les actions de rotation de la caméra : lacet (*yaw*) et tangage (*pitch*)
+- Masquer l'utilisation directe des codes de touches GLFW au reste de l'application
+- Permettre une éventuelle modification des contrôles sans impact sur les autres modules
+
