@@ -262,6 +262,14 @@ On peut ensuite ouvrir dans un navigateur web le fichier `index.html` pour consu
 doxygen/html/index.html
 ```
 
+## Fuites mémoire
+
+La vérification de fuite mémoire à été faite via l'outil `valgrind` notamment avec le script `utils/check_leak.sh`. Nous avons pu avec lui comprendre nos érreurs et corriger plusieurs fuites mémoires. Néanmoins `valgrind` nous affiche toujours des fuites lié à GLFW.
+
+Nous avons alors enquété et il s'agirait alors d'un problème connu et non d'un éventuelle érreur de notre part.
+
+Je vous laisse allez consulter [ce lien](https://github.com/glfw/glfw/issues/2546) si vous voulez avoir plus d'information.
+
 ## Captures d'écran
 
 Les captures d'écran vont de la plus récente à la plus ancienne.
@@ -283,3 +291,7 @@ Les captures d'écran vont de la plus récente à la plus ancienne.
 <img src="assets/image/screenshot/particule_skyvoid_2.png"/>
 
 <img src="assets/image/screenshot/particule_skyvoid_1.png"/>
+
+---
+
+Merci d'avoir lu <3
