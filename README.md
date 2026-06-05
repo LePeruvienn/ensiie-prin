@@ -2,7 +2,7 @@
 
 **Équipe 1 :** Maxence TOURNAUD · Soan GVOKA · Antonin GUILLOT · Tony UY · Arthur PINEL
 
-PRIN est un simulateur de particules en temps réel développé en C avec OpenGL. Il s'agit du dernier lot d'un projet académique, le **lot H**, qui était un lot libre nous avons choisi de faire évoluer le simulateur existant vers une application interactive en temps réel.
+PRIN est un simulateur de particules en temps réel développé en C avec OpenGL. Il s'agit du dernier lot du projet, le **lot H**, qui était un lot libre. Nous avons choisi de faire évoluer le simulateur existant vers une application interactive en temps réel.
 
 > La branche `lot_h_test` contient les tests associés à ce lot.
 
@@ -16,7 +16,7 @@ L'objectif du lot H était de transformer le simulateur hors-ligne développé d
 
 ### Simulation
 
-Chaque particule possède une **masse**, une **vitesse** et un **rayon de répulsion** lorsque deux particules sont trop proches, elles se repoussent.
+Chaque particule possède une **masse**, une **vitesse** et un **rayon de répulsion**. Lorsque deux particules sont trop proches, elles se repoussent.
 
 Les **sources** sont des points fixes dans la scène qui n'obéissent pas à la physique. Elles exercent une force sur les particules environnantes, attractive ou répulsive, selon leur intensité. Les particules et les sources sont placées à des positions aléatoires dans la scène.
 
@@ -26,42 +26,42 @@ La distribution initiale des particules peut suivre une loi **uniforme** ou une 
 
 | Action            | Touche                  |
 |-------------------|-------------------------|
-| Se déplacer       | Z S Q D                 |
+| Se déplacer       | Z Q S D                 |
 | Tourner la caméra | Touches directionnelles |
 
 ### Interface utilisateur
 
 Un panneau de contrôle flottant permet de modifier l'environnement en temps réel :
 
-- **Simulation** nombre de particules et de sources, facteur de vitesse, pause, réinitialisation
-- **Particules** masse minimale et maximale, taille, rayon de répulsion, type de distribution
-- **Sources** intensité de la force, taille
-- **Environnement** dimensions de la scène
-- **Rendu** skybox, lumière ambiante, position et couleur de la source lumineuse, FPS maximum
-- **Statistiques** FPS en temps réel, temps de calcul physique et temps de rendu par image
+- **Simulation** : nombre de particules et de sources, facteur de vitesse, pause, réinitialisation
+- **Particules** : masse minimale et maximale, taille, rayon de répulsion, type de distribution
+- **Sources** : intensité de la force, taille
+- **Environnement** : dimensions de la scène
+- **Rendu** : skybox, lumière ambiante, position et couleur de la source lumineuse, FPS maximum
+- **Statistiques** : FPS en temps réel, temps de calcul physique et temps de rendu par image
 
 ### Moteur de rendu
 
 Le rendu est géré par un moteur 3D maison utilisant OpenGL.
 
-Le moteur repose sur un pipeline de composé de shaders GLSL, de buffers de sommets (VBO), d'index (EBO) et d'objets de sommets (VAO). La scène est affichée à l'aide d'une caméra perspective permettant de naviguer librement dans l'environnement.
+Le moteur repose sur une pipeline composée de shaders GLSL, de buffers de sommets (VBO), d'index (EBO) et d'objets de sommets (VAO). La scène est affichée à l'aide d'une caméra perspective permettant de naviguer librement dans l'environnement.
 
-Il s'appuie également sur une bibliothèque de calcul vectoriel et matriciel développée dans le cadre du projet. Celle-ci fournit les opérations nécessaires aux transformations 3D, au calcul des matrices de vue et de projection ainsi qu'aux différents calculs géométriques utilisés par le moteur.
+Il s'appuie également sur une bibliothèque de calcul vectoriel et matriciel développée dans le cadre du projet. Celle-ci fournit les opérations nécessaires aux transformations 3D, aux calculs des matrices de vue et de projection ainsi qu'aux différents calculs géométriques utilisés par le moteur.
 
 Le moteur implémente notamment les fonctionnalités suivantes :
 
 - **Caméra 3D perspective** : navigation libre dans la scène à l’aide de matrices de vue et de projection
 - **Instanced rendering** : toutes les particules partagent la même géométrie et sont dessinées en un unique appel OpenGL, réduisant fortement le coût CPU du rendu
-- **Éclairage de Phong** : calcul des composantes ambiante, diffuse et spéculaire afin d'améliorer la perception du relief et de la profondeur
+- **Éclairage de Phong** : simulation de la lumière avec les calcul de la lumière ambiante, diffuse et spéculaire afin d'améliorer la qualité du rendu.
 - **Skybox** : rendu d'un environnement panoramique entourant la scène, avec quatre environnements disponibles
 
-Le détail de ces implémentation est dans la documentation.
+Le détail de ces implémentations est dans la documentation Doxygen.
 
 ### Performances
 
-L'application commence à ralentir au-delà de **1000 particules**. Le calcul physique, en particulier le calcul des distances entre chaque paire de particules, est l'opération la plus coûteuse son coût augmente quadratiquement avec le nombre de particules.
+L'application commence à ralentir au-delà de **1000 particules**. Le calcul physique, en particulier le calcul des distances entre chaque paire de particules, est l'opération la plus coûteuse. Son coût augmente drastiquement avec le nombre de particules.
 
-Voici le résultat des tests que nous avont réaliser sur les machines de l'école :
+Voici le résultat des tests que nous avons réalisé sur les machines de l'école :
 
 | Particules | Sources | FPS | Physic time | Render time  |
 |------------|---------|-----|-------------|--------------|
@@ -70,15 +70,15 @@ Voici le résultat des tests que nous avont réaliser sur les machines de l'éco
 | 500        | 50      | 40  | 25 ms       | 0.1 ms       |
 | 1000       | 100     | 10  | 100 ms      | 0.15 ms      |
 
-Nous remarquons que le temps de calcul lié à la physique est quadratique, néanmoins le temps de rendu reste plutot stable et évolue peu.
+Nous remarquons que le temps de calcul lié à la phyisique est exponentielle. Néanmoins le temps de rendu reste plutôt stable et évolue peu.
 
-Après une analyse des appels de fonction avec l'outil `callgrind` de `valgrind` nous avons pu constater que les calcul de distance représente **30%** de notre temps de calcul CPU.
+Après une analyse des appels de fonction avec l'outil `callgrind` de `valgrind`, nous avons pu constater que les calculs de distance représentent **30%** de notre temps de calcul CPU.
 
-Une piste d'amélioration serait l'optimisation de ces calcul en ommétant volontérement le calcul de la racine carré qui prend beaucoup de temps. De cette façon certain calcul pourraient se faire à la puissance 2 et serais plus rapide.
+Une piste d'amélioration serait l'optimisation de ces calculs en ommétant volontairement le calcul de la racine carré qui prend beaucoup de temps. De cette façon, certain calculs pourraient se faire à la puissance 2 et seraient plus rapide (le but est d'éviter le calcul de la racine carré).
 
 ## Répartition des tâches
 
-Voici une vision globale de la répartition des taches vous pouvez les consulter plus en détail dans le fichier [LOT_H.md](LOT_H.md)
+Voici une vision globale de la répartition des tâches. Vous pouvez les consulter plus en détail dans le fichier [LOT_H.md](LOT_H.md)
 
 | Tâche | Responsable | Description                                  |
 |-------|-------------|----------------------------------------------|
@@ -101,9 +101,9 @@ Voici une vision globale de la répartition des taches vous pouvez les consulter
 ## Compilation
 
 
-Tout d'abord veuillez cloner le projet en local et allez dans le dossier courant.
+Tout d'abord, veuillez cloner le projet en local et allez dans le dossier courant.
 
-Pour compiler le lot H veuillez allez dans la branche `lot_h`.
+Pour compiler le lot H, veuillez allez dans la branche `lot_h`.
 
 ```bash
 git clone https://gitlab.pedago.ensiie.fr/arthur.pinel/prin
@@ -111,7 +111,7 @@ cd prin
 git checkout lot_h
 ```
 
-La compilation se fait avec les outils `Make` et `CMake` en fonction des plateforme, notamment Window qui fonctionne uniquement avec `CMake`.
+La compilation se fait avec les outils `Make` et `CMake` en fonction des plateformes, notamment Windows qui fonctionne uniquement avec `CMake`.
 
 L'installation d'**un des deux outils** est donc requise sur la système afin de pouvoir compiler.
 
@@ -164,7 +164,7 @@ sudo apt install libgl-dev       # Debian/Ubuntu
 sudo pacman -S mesa              # Arch Linux
 ```
 
-**Windows** rien à installer.
+**Windows** : rien à installer.
 
 GLFW peut être compilé localement via le submodule :
 ```bash
@@ -172,7 +172,7 @@ git submodule init
 git submodule update
 ```
 
-Mais si vous préférez l'avoir sur le système vous pouvez [installer GLFW](https://www.glfw.org/).
+Si vous préférez l'avoir sur le système, vous pouvez [installer GLFW](https://www.glfw.org/).
 
 Puis :
 ```bash
@@ -188,7 +188,7 @@ make cmake # Lancer CMake
 
 ### Lancement du programme
 
-Après la compilation terminé, l'executable se trouve dans le dossier `bin` à la racine du projet.
+Après la compilation terminée, l'exécutable se trouve dans le dossier `bin` à la racine du projet.
 
 ```bash
 .
@@ -200,7 +200,7 @@ Après la compilation terminé, l'executable se trouve dans le dossier `bin` à 
 └── ...
 ```
 
-Vous aurez donc l'exeutable nommé `prin_groupe_1` que vous pouvez lancer dans le terminal avec cette commande :
+Vous aurez donc l'exécutable nommé `prin_groupe_1` que vous pouvez lancer dans le terminal avec cette commande :
 
 ```bash
 ./bin/prin_groupe_1     # Sur linux
@@ -213,15 +213,15 @@ Et paf ! Magie le programme se lance !
 
 Au lancement, le programme demande interactivement les paramètres de la simulation. Il est possible de les définir à l'avance via des variables d'environnement pour éviter cette étape.
 
-NOTE: Malheureusement cette fonctionnalité est uniquement disponible sur linux.
+NOTE: Malheuresement cette fonctionnalité est uniquement disponible sur Linux.
 
 ### Variables d'environnement
 
 | Variable          | Description                                                   |
 |-------------------|---------------------------------------------------------------|
-| `nb_particules`   | Nombre de particules initial                                  |
+| `nb_particules`   | Nombre de particules initiales                                |
 | `rayon_particule` | Rayon de répulsion des particules                             |
-| `nb_sources`      | Nombre de sources initial                                     |
+| `nb_sources`      | Nombre de sources initiales                                   |
 | `force_sources`   | Intensité de la force des sources                             |
 | `env_width`       | Largeur de l'environnement                                    |
 | `env_height`      | Hauteur de l'environnement                                    |
@@ -244,7 +244,7 @@ Ou en utilisant le fichier de configuration fourni dans `utils/` :
 source utils/config.sh
 ```
 
-N'hésitez pas à  utiliser notre configuration lors de votre premier lancement du logiciel !
+N'hésitez à utiliser notre configuration lors de votre premier lancement du logiciel !
 
 ## Documentation
 
@@ -264,7 +264,7 @@ doxygen/html/index.html
 
 ## Captures d'écran
 
-Les captures d'écran vont des plus récente aux plus ancienne
+Les captures d'écran vont de la plus récente à la plus ancienne.
 
 <img src="assets/image/screenshot/particule_skyvoid_4.png"/>
 
