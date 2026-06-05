@@ -61,13 +61,18 @@ Le but est d'intégrer la lib Nuklear (GUI immédiat) branchée sur GLFW et Open
 
 **Responsable** : Maxence TOURNAUD
 
-Développement de nouvelle fonctionnalité temps réelle de l'environnement
+Développement du lien entre l'GUI et l'environement avec l'ajout de fonctionnalité de l'environement 
 
 - Ajout / suppression de particule
+- Ajout / suppression de source
+- Mise en place d'un buffer dinamique pour la creation de perticule et des sources 
+- Modification en temps réel de la masse (loi normal avec min/max)/ rayon d'interaction / intensité des sources
 - Gestion du temps en temps réelle avec un delta time dépendant des images par seconde.
 - Modification facteur temps sur la simulation (simulation x2 plus rapide plus lente)
 - Rénitialisation de la simulation.
-- Modification des paramêtre de l'env  en temps réel
+- Mise en pause / Start de la simulation
+- Modification des paramêtre de l'env en temps réel
+- Changement de la taille de l'environement
 
 
 ### Tache H.5 : Bibliothèque d'abstraction entrée et sortie système
