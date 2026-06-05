@@ -100,6 +100,41 @@ Voici une vision globale de la répartition des taches vous pouvez les consulter
 
 ## Compilation
 
+
+Tout d'abord veuillez cloner le projet en local et allez dans le dossier courant.
+
+Pour compiler le lot H veuillez allez dans la branche `lot_h`.
+
+```bash
+git clone https://gitlab.pedago.ensiie.fr/arthur.pinel/prin
+cd prin
+git checkout lot_h
+```
+
+La compilation se fait avec les outils `Make` et `CMake` en fonction des plateforme, notamment Window qui fonctionne uniquement avec `CMake`.
+
+L'installation d'**un des deux outils** est donc requise sur la système afin de pouvoir compiler.
+
+**Linux**
+
+`Make`
+
+```bash
+apt install make    # Debian
+sudo pacman -S make # Archlinux
+```
+
+`CMake`
+
+```bash
+apt install cmake    # Debian
+sudo pacman -S cmake # Archlinux
+```
+
+**Windows**
+- [CMake](https://cmake.org/download/) Recommandé !!
+- [Make](https://gnuwin32.sourceforge.net/packages/make.html)
+
 ### Avec Make
 
 > **Prérequis système :** OpenGL et GLFW doivent être installés.
@@ -112,8 +147,11 @@ sudo pacman -S mesa glfw                       # Arch Linux
 
 **Windows :** rien à installer, OpenGL est fourni par les drivers GPU et GLFW par le submodule.
 
+Pour lancer la compilation sur Window ou linux :
+
 ```bash
-make clean && make
+make clean # Nettoyer les fichier de build actuelle
+make       # Compiler le programme
 ```
 
 ### Avec CMake
@@ -126,7 +164,7 @@ sudo apt install libgl-dev       # Debian/Ubuntu
 sudo pacman -S mesa              # Arch Linux
 ```
 
-**Windows / Mac :** rien à installer.
+**Windows** rien à installer.
 
 GLFW peut être compilé localement via le submodule :
 ```bash
@@ -134,20 +172,48 @@ git submodule init
 git submodule update
 ```
 
+Mais si vous préférez l'avoir sur le système vous pouvez [installer GLFW](https://www.glfw.org/).
+
 Puis :
 ```bash
-cmake -B build
-cmake --build build
+cmake -B build      # Générer les fichiers de build
+cmake --build build # Compiler le programme
 ```
 
-Ou via le wrapper fourni :
+Ou via le wrapper si vous avez installer `Make` :
 ```bash
-make cmake
+make clean # Nettoyer les fichiers de build
+make cmake # Lancer CMake
 ```
+
+### Lancement du programme
+
+Après la compilation terminé, l'executable se trouve dans le dossier `bin` à la racine du projet.
+
+```bash
+.
+├── assets
+├── bin     <--- ICI !!
+├── build
+├── README.md
+├── src
+└── ...
+```
+
+Vous aurez donc l'exeutable nommé `prin_groupe_1` que vous pouvez lancer dans le terminal avec cette commande :
+
+```bash
+./bin/prin_groupe_1     # Sur linux
+.\bin\prin_groupe_1.exe # Sur Windows
+```
+
+Et paf ! Magie le programme se lance !
 
 ## Configuration
 
 Au lancement, le programme demande interactivement les paramètres de la simulation. Il est possible de les définir à l'avance via des variables d'environnement pour éviter cette étape.
+
+NOTE: Malheuresement cette fonctionnalité est uniquement disponible sur linux.
 
 ### Variables d'environnement
 
@@ -177,6 +243,9 @@ Ou en utilisant le fichier de configuration fourni dans `utils/` :
 ```bash
 source utils/config.sh
 ```
+
+Hésitez à utiliser notre configuration lors de votre premier lancement du logiciel !
+
 ## Documentation
 
 La documentation du projet est générée avec Doxygen.
