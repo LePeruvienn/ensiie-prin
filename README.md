@@ -108,7 +108,7 @@ Pour compiler le lot H, veuillez allez dans la branche `lot_h`.
 ```bash
 git clone https://gitlab.pedago.ensiie.fr/arthur.pinel/prin
 cd prin
-git checkout lot_h
+git checkout main # Ou lot_h
 ```
 
 La compilation se fait avec les outils `Make` et `CMake` en fonction des plateformes, notamment Windows qui fonctionne uniquement avec `CMake`.
