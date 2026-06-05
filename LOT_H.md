@@ -65,6 +65,37 @@ Le but est d'intégrer la lib Nuklear (GUI immédiat) branchée sur GLFW et Open
 
 **Responsable** : Maxence TOURNAUD
 
+Développement de nouvelle fonctionnalité temps réelle de l'environnement
+
+- Ajout / suppression de particule
+- Gestion du temps en temps réelle avec un delta time dépendant des images par seconde.
+- Modification facteur temps sur la simulation (simulation x2 plus rapide plus lente)
+- Rénitialisation de la simulation.
+- Modification des paramêtre de l'env  en temps réel
+
+
 ### Tache H.5 : Bibliothèque d'abstraction entrée et sortie système
 
 **Responsable** : Soan GVOKA
+
+L'objectif de cette tâche est de mettre en place une couche d'abstraction au-dessus de GLFW afin d'isoler le reste de l'application des détails liés à la gestion de la fenêtre, des événements système et des périphériques d'entrée.
+
+Cette bibliothèque fournit une API indépendante de GLFW permettant aux autres modules du projet d'interagir avec le système de fenêtrage sans dépendre directement d'une bibliothèque externe.
+
+Structure `window` :
+
+* Créer une fenêtre avec ses dimensions, son titre et son contexte OpenGL
+* Gérer l'initialisation et la destruction des ressources associées
+* Détecter les événements système (fermeture de fenêtre, redimensionnement, etc.)
+* Mettre à jour les dimensions du framebuffer lors d'un redimensionnement
+* Fournir les informations nécessaires aux autres modules (taille de la fenêtre, temps écoulé, handle natif, etc.)
+* Centraliser la gestion de la boucle d'événements du système d'exploitation
+
+Structure `input` :
+
+* Associer un gestionnaire d'entrées à une fenêtre
+* Mettre à jour l'état des entrées à chaque image
+* Exposer les actions de déplacement de la caméra : avancer, reculer, gauche, droite, monter et descendre
+* Exposer les actions de rotation de la caméra : lacet (*yaw*) et tangage (*pitch*)
+* Masquer l'utilisation directe des codes de touches GLFW au reste de l'application
+* Permettre une éventuelle modification des contrôles sans impact sur les autres modules
