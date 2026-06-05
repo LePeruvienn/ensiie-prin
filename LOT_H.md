@@ -2,9 +2,9 @@
 
 ## Description
 
-Notre but est de faire évoluer le logicielle vers du rendu temps réelle avec un rendu plus moderne.
+L'objectif est de transformer le simulateur de particules développé lors des lots précédents en une application interactive temps réel.
 
-Pour cela nous avons intégrer plusieurs librarie système (GLFW, OpenGL) afin de pouvoir créer une application moderne.
+Alors que les versions précédentes produisaient uniquement des images hors-ligne au format `.pbm`, ce lot introduit un moteur de rendu 3D OpenGL permettant de visualiser la simulation en direct. Il ajoute également une interface graphique pour modifier les paramètres pendant l'exécution, ainsi qu'une couche d'abstraction des entrées et du système de fenêtrage afin de faciliter l'interaction avec l'application.
 
 ## Répartition des taches
 
