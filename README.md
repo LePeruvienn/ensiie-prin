@@ -70,7 +70,7 @@ Voici le résultat des tests que nous avont réaliser sur les machines de l'éco
 | 500        | 50      | 40  | 25 ms       | 0.1 ms       |
 | 1000       | 100     | 10  | 100 ms      | 0.15 ms      |
 
-Nous remarquons que le temps de calcul lié à la phyisique est exponentielle, néanmoins le temps de rendu reste plutot stable et évolue peu.
+Nous remarquons que le temps de calcul lié à la phyisique est quadratique, néanmoins le temps de rendu reste plutot stable et évolue peu.
 
 Après une analyse des appel de fonction avec l'outil `callgrind` de `valgrind` nous avons pu constater que les calcul de distance représente **30%** de notre temps de calcul CPU.
 
@@ -244,7 +244,7 @@ Ou en utilisant le fichier de configuration fourni dans `utils/` :
 source utils/config.sh
 ```
 
-Hésitez à utiliser notre configuration lors de votre premier lancement du logiciel !
+N'hésitez pas à  utiliser notre configuration lors de votre premier lancement du logiciel !
 
 ## Documentation
 
