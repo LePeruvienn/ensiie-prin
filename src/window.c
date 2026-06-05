@@ -37,8 +37,21 @@ static void framebuffer_size_callback(GLFWwindow* handle, int width, int height)
 	}
 }
 
+/**
+ * \brief Affiche les érreurs GLFW dans la console
+ *
+ * \param error code d'érrreur
+ * \param desc message d'erreur
+ */
+static void error_callback(int error, const char* desc)
+{
+	LOG("[GLFW ERROR] %d: %s", error, desc);
+}
+
 window create_window(int width, int height, const char* title)
 {
+	glfwSetErrorCallback(error_callback);
+
 	if (!glfwInit()) {
 		LOG_ERROR("Failed to initialize GLFW.");
 		exit(EXIT_FAILURE);

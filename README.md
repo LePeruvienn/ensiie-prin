@@ -206,7 +206,11 @@ Vous aurez donc l'exécutable nommé `prin_groupe_1` que vous pouvez lancer dans
 
 ```bash
 ./bin/prin_groupe_1     # Sur linux
+```
+
+```cmd
 .\bin\prin_groupe_1.exe # Sur Windows
+.\bin\Debug\prin_groupe_1.exe 
 ```
 
 Et paf ! Magie le programme se lance !

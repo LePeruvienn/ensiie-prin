@@ -31,8 +31,11 @@
 
 /**
 * \brief Permet de définir si les assses sont charger à l'execution ou à la compilation
+* \attention cette valeur est définit sans valeur lors de la compilation sous Window avec MSVC
 */
-#define ASSET_ON_RUNTIME 0
+#ifndef ASSET_ON_RUNTIME 
+	#define ASSET_ON_RUNTIME 0
+#endif
 
 /**
 * \brief Type représentatant une ressource du système

@@ -11,6 +11,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Tout les binaire sont mis dans le dossier bin/
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bin)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_CURRENT_SOURCE_DIR}/bin)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_CURRENT_SOURCE_DIR}/bin)
 
 # IMPORTANT !! A mettre à jour à chaque fois qu'on rajoute un fichier .c au programme
 add_executable(${EXECUTABLE_NAME}
@@ -38,6 +40,7 @@ add_executable(${EXECUTABLE_NAME}
 	src/window.c
 	src/input.c
 	src/asset.c
+	src/read_file.c
 )
 
 # Pour asset.c on as besoin du dossier assets qui se trouve à la racine du projet
@@ -49,6 +52,9 @@ set_property(SOURCE src/asset.c PROPERTY
 if(MSVC)
 	# Flag de warnings
 	# target_compile_options(${EXECUTABLE_NAME} PRIVATE /W4 /WX)
+
+	# INCBIN ne fonctionnement pas sur MSCV on active alors le chargement du assets au runtime
+	target_compile_definitions(${EXECUTABLE_NAME} PRIVATE ASSET_ON_RUNTIME)
 else()
 	# Flag warnings
 	target_compile_options(${EXECUTABLE_NAME} PRIVATE -Wall -Werror -Wextra)
